@@ -33,6 +33,7 @@ function tool(kind, a, b, ang, s, dir) {
   const cx = c(); cx.save(); cx.lineCap = 'round'; K.line([a, b], '#8a5a3c', 14 * s);
   cx.translate(b[0], b[1]); cx.rotate(ang * DEG * dir + (dir < 0 ? Math.PI : 0)); cx.scale(s, s);
   if (kind === 'axe') { cx.fillStyle = '#ced4da'; cx.beginPath(); cx.moveTo(-14, -18); cx.lineTo(14, -18); cx.quadraticCurveTo(52, 0, 14, 40); cx.lineTo(-14, 18); cx.closePath(); cx.fill(); cx.fillStyle = '#868e96'; cx.fillRect(-16, -18, 12, 36); }
+  else if (kind === 'shovel') { cx.fillStyle = '#adb5bd'; cx.beginPath(); cx.moveTo(-6, -26); cx.lineTo(40, -22); cx.quadraticCurveTo(52, 0, 40, 22); cx.lineTo(-6, 26); cx.closePath(); cx.fill(); }
   else if (kind === 'sledge') { cx.fillStyle = '#495057'; cx.fillRect(-20, -34, 40, 68); cx.fillStyle = '#868e96'; cx.fillRect(-20, -34, 40, 10); }
   else { cx.fillStyle = '#868e96'; cx.fillRect(-14, -24, 28, 48); }
   cx.restore();
