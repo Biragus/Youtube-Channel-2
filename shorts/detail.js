@@ -31,4 +31,6 @@ function finish(t, o = {}) { const cx = c(); cx.save(); cx.setTransform(1, 0, 0,
   if (!GRAIN) { const { createCanvas } = require('@napi-rs/canvas'); GRAIN = createCanvas(256, 256); const gx = GRAIN.getContext('2d'); const img = gx.createImageData(256, 256); for (let i = 0; i < img.data.length; i += 4) { const v = Math.random() * 255; img.data[i] = img.data[i + 1] = img.data[i + 2] = v; img.data[i + 3] = 14; } gx.putImageData(img, 0, 0); }
   const ox = Math.floor(rnd(Math.floor(t * 24)) * 256); const oy = Math.floor(rnd(Math.floor(t * 24) + 7) * 256); for (let y = -oy; y < 1920; y += 256) for (let x = -ox; x < 1080; x += 256) cx.drawImage(GRAIN, x, y);
   cx.restore(); }
-module.exports = { grad, hgrad, glow, shadow, blurred, cone, bricks, win, bulbs, bokeh, finish };
+// turn everything drawn so far into one dark hue (the background), so the colourful subjects drawn after it stand out
+function mono(hue = '#25304d', dim = 0.35) { const cx = c(); cx.save(); cx.setTransform(1, 0, 0, 1, 0, 0); cx.globalCompositeOperation = 'color'; cx.fillStyle = hue; cx.fillRect(0, 0, 1080, 1920); cx.globalCompositeOperation = 'source-over'; cx.fillStyle = `rgba(6,8,14,${dim})`; cx.fillRect(0, 0, 1080, 1920); cx.restore(); }
+module.exports = { mono, grad, hgrad, glow, shadow, blurred, cone, bricks, win, bulbs, bokeh, finish };

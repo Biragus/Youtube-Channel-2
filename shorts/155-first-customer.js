@@ -66,7 +66,7 @@ function cart(t, sales) {
 module.exports = makeShort(CUT, (t) => {
   const sold = t > PAY; const busy = t > LINE; const sales = busy ? Math.floor(lerp(1, 48, prog(t, LINE, 6.6) ** 1.3)) : (sold ? 1 : 0);
   camera({ x: lerp(560, 580, t / CUT), y: lerp(1170, 1190, t / CUT), z: lerp(1.16, 1.22, t / CUT), t }, () => {
-    street(t);
+    street(t); foreground(t); D.mono('#25304d', 0.45);
     // Kai behind the counter (drawn before the cart)
     if (busy) { const reach = Math.abs(Math.sin(t * 3)); A.work('kai2', SX + 150, FY - 34, S, t, { handR: [SX + 260 + reach * 30, FY - 230], handL: [SX + 120, FY - 210], expr: 'happy' }); }
     else { const give = prog(t, HAND - 0.35, HAND); const back = prog(t, HAND + 0.2, HAND + 0.5); const hr = sold && t < HAND + 0.5 ? [lerp(SX + 200, SX + 300, give) - back * 100, FY - 230] : [SX + 190, FY - 214];
@@ -84,7 +84,6 @@ module.exports = makeShort(CUT, (t) => {
     } else for (let i = 0; i < 3; i++) A.work(P[(i + 3) % 5], 690 + i * 84, FY, S, t + i, { flip: true, armR: [14, 10], expr: 'happy', look: -0.3 });
     if (sold && t < PAY + 1.1) K.alpha(1 - prog(t, PAY + 0.7, PAY + 1.1), () => { D.glow(SX + 228, FY - 330 - prog(t, PAY, PAY + 1.1) * 60, 80, 'rgba(57,255,20,0.35)'); label('+$9', SX + 228, FY - 330 - prog(t, PAY, PAY + 1.1) * 60, 44, GREEN, { glow: GREEN }); });
     if (busy) confetti(t, LINE, 520, 760, 600);
-    foreground(t);
   });
   D.finish(t, { vignette: 0.6 });
   K.at(540, 430, 1, () => pill(`SALES: ${sales}`, 0, 0, 32, sold ? GREEN : '#ffffff', { border: sold ? GREEN : undefined }));
