@@ -8,8 +8,8 @@ module.exports = makeShort(CUT, (t) => {
   const hitT = (i) => i * P + P * 0.35; let swing = 0; for (let i = Math.max(0, n - 4); i <= n; i++) if (t > hitT(i)) swing += Math.sin((t - hitT(i)) * 10) * Math.exp(-(t - hitT(i)) * 4) * 0.06;
   camera({ x: 540, y: 1110, z: 1.06, shake: impact(t, LAST + 0.1, 20), t }, () => {
     BD.gym(t, FY); D.mono('#272b3c', 0.3);
-    line([[60, FY], [1020, FY]], 'rgba(255,255,255,0.15)', 4); line([[BXc - 160, 560], [BXc + 160, 560]], '#495057', 14);
-    if (!burst) at(BXc, 560, 1, () => { line([[0, 0], [0, 160]], '#adb5bd', 4); card(-70, 160, 140, 420, '#7a2e07', 40, '#4a1c04', 4); label('FEAR', 0, 370, 30, '#ffd8a8', { spacing: 3 }); }, swing);
+    line([[60, FY], [1020, FY]], 'rgba(255,255,255,0.15)', 4); D.grad(BXc - 180, 548, 360, 24, '#4a4f5e', '#2b2f3a', 6); for (const sx of [BXc - 170, BXc + 170]) D.grad(sx - 8, 548, 16, 120, '#3a3f4b', '#23262e', 4); D.shadow(BXc, FY + 4, 90, 0.4);
+    if (!burst) at(BXc, 560, 1, () => D.P.bag('FEAR'), swing);
     else { const k = prog(t, LAST + 0.1, LAST + 1.2); for (let i = 0; i < 40; i++) circle(BXc + (rnd(i) - 0.5) * 300 * k, 900 + rnd(i + 5) * 300 * k + k * k * 400, 7, '#d9b38c'); for (const sd of [-1, 1]) at(BXc + sd * k * 220, 900 + k * k * 500, 1, () => card(-70, -200, 70, 400, '#7a2e07', 30), sd * k * 1.4); spot(BXc, 900, 300 * k, 'rgba(255,214,120,0.3)'); }
     // a guard, then one hand snaps out to the bag and back: alternating hands
     const near = n % 2 === 0; const ext = u < 0.35 ? M.smooth(u / 0.35) : 1 - M.smooth((u - 0.35) / 0.5); const sh = FY - 150 * S - 130 * S;

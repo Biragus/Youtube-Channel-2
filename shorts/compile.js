@@ -8,17 +8,18 @@ const { createCanvas } = require('@napi-rs/canvas');
 const K = require('../engine/kit');
 const { lifestyle, shade } = require('./lib');
 
-const [name, ...ids] = process.argv.slice(2);
+const args = process.argv.slice(2); const NOCTA = args.includes('--no-cta'); // --no-cta: end on the last clip (fade out), no car and LINK IN BIO
+const [name, ...ids] = args.filter((a) => a !== '--no-cta');
 const parts = ids.map((id) => require(path.join(__dirname, id)));
 const END = 3.6; const FPS = 30; const W = 1080; const H = 1920;
-const starts = []; let total = 0; for (const p of parts) { starts.push(total); total += p.cut; } const DURATION = total + END;
+const starts = []; let total = 0; for (const p of parts) { starts.push(total); total += p.cut; } const DURATION = total + (NOCTA ? 0 : END);
 const canvas = createCanvas(W, H); const ctx = canvas.getContext('2d'); K.use(ctx);
 
 function frame(T) {
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.filter = 'none'; ctx.shadowBlur = 0; K.setTime(T); ctx.save();
   if (T >= total) { lifestyle(T - total); shade('#000000', K.prog(T, DURATION - 0.4, DURATION)); }
   else { let i = parts.length - 1; while (starts[i] > T) i--; const t = T - starts[i]; parts[i].draw(Math.max(t, i ? 0.3 : t)); // later parts skip their fade-in from black
-    if (i > 0) shade('#ffffff', 0.85 * (1 - K.prog(t, 0, 0.25))); }
+    if (i > 0) shade('#ffffff', 0.85 * (1 - K.prog(t, 0, 0.25))); if (NOCTA) shade('#000000', K.prog(T, DURATION - 0.5, DURATION)); }
   ctx.restore();
 }
 (async () => {

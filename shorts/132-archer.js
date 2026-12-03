@@ -8,9 +8,9 @@ module.exports = makeShort(CUT, (t) => {
   camera({ x: 540, y: 1120, z: 1.04, shake: impact(t, SHOTS[2][0] + FLY, 12), t }, () => {
     BD.field(t, FY); D.mono('#24304a', 0.3);
     line([[60, FY], [1020, FY]], 'rgba(255,255,255,0.15)', 4);
-    line([[TX, TY + 120], [TX - 40, FY]], '#6b4a2f', 8); line([[TX, TY + 120], [TX + 40, FY]], '#6b4a2f', 8);
+    for (const sd of [-1, 1]) { line([[TX + sd * 20, TY + 80], [TX + sd * 60, FY]], '#5c3d24', 12); line([[TX + sd * 20, TY + 80], [TX + sd * 60, FY]], '#8a5a3c', 6); }
     if (bull) spot(TX, TY, 260, 'rgba(57,255,20,0.35)');
-    [[100, '#f1f3f5'], [80, '#e03131'], [60, '#f1f3f5'], [40, '#e03131'], [20, GOLD]].forEach(([r, col]) => circle(TX, TY, r, col)); label('GOAL', TX, TY - 130, 30, '#ffffff', { spacing: 4 });
+    D.shadow(TX, FY + 4, 110, 0.45); at(TX, TY, 1, () => D.P.target(100)); label('GOAL', TX, TY - 130, 30, '#ffffff', { spacing: 4 });
     // Kai: the bow hand is held out toward the target, the string hand pulls back to the cheek, then lets go
     const cur = SHOTS.find(([a]) => t < a + 1.0) ?? SHOTS[2]; const [ta, aimDy] = cur; const k = t - ta; const draw = k < -0.7 ? 0 : (k < 0 ? M.smooth((k + 0.7) / 0.5) : Math.max(0, 1 - k / 0.12));
     const aim = (fired < 2 ? aimDy : 0) * 0.08 + (t > SHOTS[1][0] + 0.4 && t < SHOTS[2][0] ? Math.sin(t * 3) * 2 : 0);

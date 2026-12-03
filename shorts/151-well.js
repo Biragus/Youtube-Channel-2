@@ -10,7 +10,7 @@ module.exports = makeShort(CUT, (t) => {
     card(-200, FY, 1500, 1200, '#2a2018', 0); line([[-200, FY], [1300, FY]], '#5c4433', 6); card(WX - 70, FY, 140, DEPTH + 120, '#0d0a08', 0); line([[WX - 70, FY], [WX - 70, FY + DEPTH + 120]], '#5c4433', 6); line([[WX + 70, FY], [WX + 70, FY + DEPTH + 120]], '#5c4433', 6);
     card(WX - 100, FY - 90, 30, 90, '#6b4a2f', 4); card(WX + 70, FY - 90, 30, 90, '#6b4a2f', 4); line([[WX - 110, FY - 300], [WX + 110, FY - 300]], '#6b4a2f', 12); line([[WX - 90, FY - 90], [WX - 90, FY - 300]], '#6b4a2f', 10); line([[WX + 90, FY - 90], [WX + 90, FY - 300]], '#6b4a2f', 10); circle(WX, FY - 300, 22, '#495057');
     // the bucket
-    at(WX, by, 1, () => { card(-44, -50, 88, 70, '#8a5a3c', 8, '#5c3d24', 3); for (let i = 0; i < 3; i++) coin(-24 + i * 24, -54, 14, t * 4 + i); }); line([[WX, FY - 278], [WX, by - 50]], '#ced4da', 4);
+    at(WX, by, 1, () => { for (let i = 0; i < 3; i++) coin(-24 + i * 24, -54, 14, t * 4 + i); D.P.bucket(); }); line([[WX, FY - 278], [WX, by - 50]], '#ced4da', 4);
     if (up) { spot(WX, FY - 100, 300, 'rgba(242,193,78,0.4)'); for (let i = 0; i < 6; i++) coin(WX - 60 + i * 24, FY - 140 - Math.abs(Math.sin(t * 4 + i)) * 40, 18, t * 5 + i); M.celebrate('kai2', 360, FY, S, t, DONE + 0.1); confetti(t, DONE, WX, FY - 800, 300); }
     else { // hand over hand: one hand reaches up the rope while the other pulls down, then they swap
       const ph = (t * 1.6) % 1; const a = ph < 0.5 ? M.smooth(ph * 2) : 1 - M.smooth((ph - 0.5) * 2); const rx = WX - 120;

@@ -11,7 +11,7 @@ module.exports = makeShort(CUT, (t) => {
     card(-200, TOP, 1500, 1200, '#3b2a20', 0); for (let i = 0; i < 40; i++) circle(rnd(i) * 1080, TOP + 40 + rnd(i + 7) * 900, 6 + rnd(i + 3) * 8, 'rgba(0,0,0,0.18)');
     line([[-200, TOP], [1300, TOP]], '#5c4433', 6);
     card(330, TOP, 330, depth, '#120d0a', 0); line([[330, TOP], [330, floor]], '#5c4433', 5); line([[660, TOP], [660, floor]], '#5c4433', 5);
-    at(560, CHEST, 1, () => { if (found) spot(0, 0, 260, 'rgba(242,193,78,0.5)'); card(-80, -50, 160, 100, '#8a5a3c', 10, GOLD, 5); card(-80, -16, 160, 10, GOLD, 0); if (found) for (let k = 0; k < 4; k++) coin(-50 + k * 34, -70 - Math.abs(Math.sin(t * 5 + k)) * 30, 18, t * 5 + k); });
+    at(560, CHEST, 1, () => { if (found) spot(0, 0, 260, 'rgba(242,193,78,0.5)'); D.P.chest(found ? M.smooth(prog(t, HIT, HIT + 0.5)) : 0); if (found) for (let k = 0; k < 4; k++) coin(-50 + k * 34, -70 - Math.abs(Math.sin(t * 5 + k)) * 30, 18, t * 5 + k); });
     if (found) { M.celebrate('kai2', KX, floor, S, t, HIT + 0.25); confetti(t, HIT + 0.2, 500, floor - 500, 300); }
     else { const r = A.chop('kai', KX, floor, S, t, { tool: 'shovel', period: P, t0: 0.3, low: 66, len: 170, expr: t > 3 ? 'tired' : 'determined' }); const sp = ((t - 0.3) / P) % 1;
       if (sp > 0.62 && sp < 0.95) for (let i = 0; i < 6; i++) { const k = (sp - 0.62) / 0.33; circle(r.head[0] - k * (120 + i * 30), r.head[1] - Math.sin(k * Math.PI) * (160 + i * 20), 9, '#5c4433'); } }

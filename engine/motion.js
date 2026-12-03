@@ -57,6 +57,7 @@ function figure(o) {
   const c = K.ctx(); c.save();
   if (o.squash) { c.translate(o.hip[0], g); c.scale(1 + o.squash * 0.6, 1 - o.squash); c.translate(-o.hip[0], -g); }
   if (o.glow) { c.shadowColor = o.glow; c.shadowBlur = 28 * s; }
+  if (!o.hidden && o.shadow !== false) { const fy = Math.max((o.footL ?? [0, g])[1], (o.footR ?? [0, g])[1]); if (fy > g - 12) { const sc = K.ctx(); sc.save(); sc.translate(o.hip[0], g + 4); sc.scale(1, 0.2); const gr = sc.createRadialGradient(0, 0, 0, 0, 0, 110 * s); gr.addColorStop(0, 'rgba(0,0,0,0.38)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); sc.fillStyle = gr; sc.fillRect(-110 * s, -110 * s, 220 * s, 220 * s); sc.restore(); } }
   if (!o.hidden) K.who(o.spec, { x: o.hip[0], y: g, s, flip: o.flip, pose, expr: o.expr, look: o.look, still: true, prop: o.prop, profile: o.profile });
   c.restore();
   return { hip: o.hip, handL: hands.armL, handR: hands.armR };
