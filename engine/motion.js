@@ -4,6 +4,7 @@
 // (walk and run with planted feet and a body bob), a jump with anticipation and landing squash, and a
 // simple spring for secondary motion. Everything is a pure function of time, so frames render independently.
 const K = require('./kit');
+let CAP = null; // when set, figure() records the solved pose instead of drawing it (used to blend between two actions)
 
 const DEG = 180 / Math.PI;
 const B = { thigh: 78, shin: 78, upArm: 72, foreArm: 68, shoulderX: 48, shoulderY: -138, hipX: 22 };
@@ -57,6 +58,7 @@ function figure(o) {
   const c = K.ctx(); c.save();
   if (o.squash) { c.translate(o.hip[0], g); c.scale(1 + o.squash * 0.6, 1 - o.squash); c.translate(-o.hip[0], -g); }
   if (o.glow) { c.shadowColor = o.glow; c.shadowBlur = 28 * s; }
+  if (CAP) { c.restore(); CAP.push({ spec: o.spec, x: o.hip[0], g, s, flip: o.flip, pose, expr: o.expr, look: o.look, prop: o.prop, profile: o.profile, glow: o.glow, feetUp: Math.max((o.footL ?? [0, g])[1], (o.footR ?? [0, g])[1]) < g - 12 }); return { hip: o.hip, handL: hands.armL, handR: hands.armR }; }
   if (!o.hidden && o.shadow !== false) { const fy = Math.max((o.footL ?? [0, g])[1], (o.footR ?? [0, g])[1]); if (fy > g - 12) { const sc = K.ctx(); sc.save(); sc.translate(o.hip[0], g + 4); sc.scale(1, 0.2); const gr = sc.createRadialGradient(0, 0, 0, 0, 0, 110 * s); gr.addColorStop(0, 'rgba(0,0,0,0.38)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); sc.fillStyle = gr; sc.fillRect(-110 * s, -110 * s, 220 * s, 220 * s); sc.restore(); } }
   if (!o.hidden) K.who(o.spec, { x: o.hip[0], y: g, s, flip: o.flip, pose, expr: o.expr, look: o.look, still: true, prop: o.prop, profile: o.profile });
   c.restore();
@@ -135,3 +137,18 @@ Object.assign(module.exports, { walk, idle, celebrate, sit });
 // stepping at a fixed x (walking toward or away from the camera, or on a treadmill); dist drives the step cycle
 function march(spec, x, ground, s, dist, o = {}) { const p = gait(0, dist, ground, s, o.run ? 'run' : 'walk', { lean: o.lean, profile: o.profile }); const dx = x - p.hip[0]; const q = { ...p, hip: [x, p.hip[1]], footL: [p.footL[0] + dx, p.footL[1]], footR: [p.footR[0] + dx, p.footR[1]] }; figure({ spec, ...q, flip: o.flip, expr: o.expr, look: o.look, glow: o.glow, armL: o.armL ?? p.armL, armR: o.armR ?? p.armR, prop: o.prop }); return q; }
 module.exports.march = march;
+
+// ---- blending between two actions ----------------------------------------------------------------
+// capture(fn): run fn without drawing anything and return the last figure pose it produced
+function capture(fn) { const c = K.ctx(); CAP = []; c.save(); c.globalAlpha = 0; try { fn(); } finally { c.restore(); } const r = CAP; CAP = null; return r[r.length - 1]; }
+const mixArr = (a, b, k) => (a && b ? a.map((v, i) => v + (b[i] - v) * k) : (k < 0.5 ? a : b));
+function drawPose(q) { const c = K.ctx(); if (!q.feetUp) { c.save(); c.translate(q.x, q.g + 4); c.scale(1, 0.2); const gr = c.createRadialGradient(0, 0, 0, 0, 0, 110 * q.s); gr.addColorStop(0, 'rgba(0,0,0,0.38)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = gr; c.fillRect(-110 * q.s, -110 * q.s, 220 * q.s, 220 * q.s); c.restore(); }
+  c.save(); if (q.glow) { c.shadowColor = q.glow; c.shadowBlur = 28 * q.s; } K.who(q.spec, { x: q.x, y: q.g, s: q.s, flip: q.flip, pose: q.pose, expr: q.expr, look: q.look, still: true, prop: q.prop, profile: q.profile }); c.restore(); }
+// transition(t, t0, dur, fnA, fnB): fnA before t0, fnB after t0 + dur, and in between the figure's joints, position and lean blend smoothly
+function transition(t, t0, dur, fnA, fnB) {
+  if (t <= t0) return fnA(); if (t >= t0 + dur) return fnB();
+  const a = capture(fnA); const b = capture(fnB); if (!a || !b) return fnB(); const k = smoother((t - t0) / dur);
+  const pose = {}; for (const key of ['lean', 'tilt', 'drop']) pose[key] = (a.pose[key] ?? 0) + ((b.pose[key] ?? 0) - (a.pose[key] ?? 0)) * k; for (const key of ['legL', 'legR', 'armL', 'armR']) pose[key] = mixArr(a.pose[key], b.pose[key], k);
+  drawPose({ ...(k < 0.5 ? a : b), x: a.x + (b.x - a.x) * k, g: a.g + (b.g - a.g) * k, s: a.s + (b.s - a.s) * k, pose, feetUp: k < 0.5 ? a.feetUp : b.feetUp });
+}
+Object.assign(module.exports, { capture, transition, drawPose });

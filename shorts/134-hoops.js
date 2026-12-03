@@ -1,10 +1,12 @@
 // 1,000 SHOTS. Kai shoots: off the rim, short, off the board. The count climbs. Then: swish.
-const K = require('../engine/kit'); const M = require('../engine/motion'); const A = require('../engine/actions'); const BD = require('./backdrops'); const D = require('./detail');
+const K = require('../engine/kit'); const PH = require('../engine/physics'); const M = require('../engine/motion'); const A = require('../engine/actions'); const BD = require('./backdrops'); const D = require('./detail');
 const { GREEN, GOLD, lerp, prog, at, card, line, circle } = K;
 const { dark, label, makeShort, title, camera, impact, pill, confetti, spot } = require('./lib');
 const CUT = 6.8; const FY = 1420; const S = 1.0; const KX = 250; const RX = 760; const RY = 820; const SH = [0.9, 2.3, 3.7, 5.0]; const FL = 0.85;
 // where each shot ends up: rim-out, short, off the board, swish
-const END = [[RX + 50, RY - 10], [RX - 120, RY + 80], [RX + 110, RY - 120], [RX, RY + 10]];
+const AIMS = [[RX + 58, RY - 6], [RX - 92, RY + 4], [RX + 96, RY - 130], [RX + 2, RY - 4]];
+const SIMS = SH.map((a, i) => { const p0 = [KX + 90, FY - 400]; const [vx, vy] = PH.aim(p0, AIMS[i], FL); const b = PH.body({ x: p0[0], y: p0[1], vx, vy, w: -6, r: 34, mass: 1, e: 0.6, f: 0.3, name: 'ball' });
+  return PH.simulate([b], { floor: FY, walls: [[RX + 96, -1]], statics: [[RX - 64, RY, 6], [RX + 70, RY, 6]], zones: [{ x0: RX - 60, x1: RX + 64, y0: RY, y1: RY + 84, drag: 6 }] }, a, a + 2.4); });
 const ball = (x, y, t) => { if (y > 1300) D.shadow(x, 1424, 40, 0.4); at(x, y, 1, () => D.P.basketball(34, t * 8)); };
 module.exports = makeShort(CUT, (t) => {
  const swish = t > SH[3] + FL; const count = Math.floor(lerp(1, 1000, prog(t, 0.5, SH[3] + FL) ** 3));
@@ -22,8 +24,7 @@ module.exports = makeShort(CUT, (t) => {
     const hb = [KX + 40 + push * 40, FY - 260 * S + dip * 50 - push * 110];
     if (swish) M.celebrate('kai2', KX, FY, S, t, SH[3] + FL);
     else A.work('kai', KX, FY, S, t, { crouch: dip * 40 - push * 6, lean: -2, handR: hb, handL: [hb[0] - 18, hb[1] + 24], expr: 'determined' });
-    SH.forEach((a, i) => { if (t < a - 0.6) return; if (t < a) { if (i === Math.max(0, cur) && !swish) ball(hb[0] + 10, hb[1] - 36, 0); return; } const f = (t - a) / FL; const [ex, ey] = END[i];
-      if (f < 1) ball(lerp(KX + 90, ex, f), lerp(FY - 400, ey, f) - Math.sin(f * Math.PI) * 420, t); else if (f < 1.8) { const g = f - 1; ball(ex + (i === 3 ? 0 : (i === 1 ? -60 : 90)) * g, ey + g * g * 700 + (i === 3 ? 80 * g : -200 * g), t); } });
+    SH.forEach((a, i) => { if (t < a - 0.6) return; if (t < a) { if (i === Math.max(0, cur) && !swish) ball(hb[0] + 10, hb[1] - 36, 0); return; } if (t > a + 2.4 || (i < 3 && t > SH[i + 1] - 0.6)) return; const [x, y, r] = SIMS[i].at(t, 0); ball(x, y, r / 8); });
     if (swish) confetti(t, SH[3] + FL, RX, RY - 500, 300);
   });
   K.at(540, 420, 1, () => pill(`SHOTS: ${count.toLocaleString('en-US')}`, 0, 0, 32, swish ? GREEN : '#ffffff', { border: swish ? GREEN : undefined }));

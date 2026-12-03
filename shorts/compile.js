@@ -10,7 +10,8 @@ const { lifestyle, shade } = require('./lib');
 
 const args = process.argv.slice(2); const NOCTA = args.includes('--no-cta'); // --no-cta: end on the last clip (fade out), no car and LINK IN BIO
 const [name, ...ids] = args.filter((a) => a !== '--no-cta');
-const parts = ids.map((id) => require(path.join(__dirname, id)));
+// id@seconds ends that clip earlier (tight cut right after its payoff)
+const parts = ids.map((spec) => { const [id, cut] = spec.split('@'); const m = require(path.join(__dirname, id)); return cut ? { ...m, cut: Math.min(m.cut, +cut) } : m; });
 const END = 3.6; const FPS = 30; const W = 1080; const H = 1920;
 const starts = []; let total = 0; for (const p of parts) { starts.push(total); total += p.cut; } const DURATION = total + (NOCTA ? 0 : END);
 const canvas = createCanvas(W, H); const ctx = canvas.getContext('2d'); K.use(ctx);
