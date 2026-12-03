@@ -1,11 +1,12 @@
 // THE SHOT YOU DON'T TAKE. A goal, a keeper labelled FEAR. Kai places the ball, steps back, runs up, swings the leg through. Top corner.
-const K = require('../engine/kit'); const M = require('../engine/motion'); const A = require('../engine/actions');
+const K = require('../engine/kit'); const M = require('../engine/motion'); const A = require('../engine/actions'); const BD = require('./backdrops'); const D = require('./detail');
 const { GREEN, lerp, prog, at, card, line, circle } = K;
 const { dark, label, makeShort, title, camera, impact, confetti, spot, npc } = require('./lib');
 const CUT = 6.8; const FY = 1420; const S = 0.95; const BALL = 430; const RUN = 2.0; const KICK = 2.9; const GOAL = 3.5; const GX = 760;
 module.exports = makeShort(CUT, (t) => {
-  dark(900); const scored = t > GOAL; const c = K.ctx();
+ const scored = t > GOAL; const c = K.ctx();
   camera({ x: lerp(500, 600, prog(t, KICK, GOAL)), y: 1120, z: 1.0, shake: impact(t, GOAL, 12), t }, () => {
+    BD.stadium(t, FY); D.mono('#22304a', 0.3);
     line([[-100, FY], [1200, FY]], 'rgba(255,255,255,0.15)', 4);
     // the goal seen from the side: post, crossbar, net
     line([[GX, FY], [GX, FY - 420]], '#f1f3f5', 10); line([[GX, FY - 420], [GX + 160, FY - 420]], '#f1f3f5', 10); for (let i = 0; i < 8; i++) line([[GX + i * 20, FY - 420], [GX + 160, FY - 420 + i * 60]], 'rgba(255,255,255,0.25)', 2);
@@ -21,5 +22,6 @@ module.exports = makeShort(CUT, (t) => {
     at(ballP[0], ballP[1], 1, () => { circle(0, 0, 26, '#f8f9fa'); K.ctx().rotate(t * (t > KICK ? 12 : 0)); circle(0, 0, 9, '#212529'); for (let i = 0; i < 5; i++) circle(Math.cos(i * 1.26) * 18, Math.sin(i * 1.26) * 18, 5, '#212529'); });
     if (scored) confetti(t, GOAL, GX, FY - 900, 300);
   });
+  D.finish(t, { vignette: 0.55 });
   title(scored ? 'TAKE THE SHOT.' : 'YOU MISS EVERY SHOT YOU DON\'T TAKE.', scored ? GREEN : '#ffffff', 300, scored ? 84 : 44, scored ? GREEN : undefined);
 });

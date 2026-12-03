@@ -17,12 +17,11 @@ function street(t) {
   D.bricks(-120, 620, 560, FY - 620, [96, 54, 42], 3); D.grad(-120, 600, 560, 30, '#3a2a24', '#24191a');
   D.win(-60, 700, 150, 170, true); D.win(170, 700, 150, 170, true); D.win(-40, 1010, 300, 260, true, { top: '#ffd89a', bottom: '#e08a3c' });
   for (let i = 0; i < 6; i++) { const x = -60 + i * 56; D.grad(x, 960, 56, 46, i % 2 ? '#f1f3f5' : '#b03a2e', i % 2 ? '#c9ccd2' : '#7a2620'); cx.fillStyle = i % 2 ? '#c9ccd2' : '#7a2620'; cx.beginPath(); cx.arc(x + 28, 1006, 28, 0, Math.PI); cx.fill(); }
-  label('CAFÉ', 110, 935, 26, '#ffe3a1', { spacing: 6, glow: 'rgba(255,200,120,0.8)' });
   // right building: darker, a shutter and a flickering neon sign, fire escape
   D.bricks(450, 560, 760, FY - 560, [70, 62, 74], 8); D.win(520, 640, 130, 150, rnd(Math.floor(t * 0.5)) > 0.3); D.win(720, 640, 130, 150, false); D.win(520, 880, 130, 150, false); D.win(720, 880, 130, 150, true, { top: '#cfe3ff', bottom: '#7aa0d6' });
   for (let i = 0; i < 3; i++) { line([[500, 820 + i * 240], [880, 820 + i * 240]], '#1a1d24', 6); for (let q = 0; q < 10; q++) line([[500 + q * 42, 820 + i * 240], [500 + q * 42, 860 + i * 240]], '#1a1d24', 3); }
-  D.grad(600, 1110, 300, 270, '#5a5f6b', '#3a3f4b'); for (let i = 0; i < 12; i++) line([[600, 1120 + i * 22], [900, 1120 + i * 22]], 'rgba(0,0,0,0.25)', 3); label('CLOSED', 750, 1250, 22, '#adb5bd', { spacing: 4 });
-  const on = Math.sin(t * 13) > -0.85 || rnd(Math.floor(t * 9)) > 0.4; if (on) D.glow(860, 1060, 120, 'rgba(255,80,160,0.25)'); label('OPEN 24/7', 860, 1060, 24, on ? '#ff6fb5' : '#5a2a44', { spacing: 3, glow: on ? 'rgba(255,80,160,0.9)' : undefined });
+  D.grad(600, 1110, 300, 270, '#5a5f6b', '#3a3f4b'); for (let i = 0; i < 12; i++) line([[600, 1120 + i * 22], [900, 1120 + i * 22]], 'rgba(0,0,0,0.25)', 3); 
+  const on = Math.sin(t * 13) > -0.85 || rnd(Math.floor(t * 9)) > 0.4; if (on) D.glow(860, 1060, 120, 'rgba(255,80,160,0.25)'); 
   // pavement tiles, kerb, wet road with lamp reflections, a steaming manhole
   D.grad(-300, FY, 1700, 70, '#3a3f4b', '#2b2f3a'); for (let i = 0; i < 26; i++) line([[-300 + i * 70, FY], [-310 + i * 70, FY + 70]], 'rgba(0,0,0,0.3)', 2); D.grad(-300, FY + 66, 1700, 14, '#5a5f6b', '#3a3f4b');
   D.grad(-300, FY + 80, 1700, 700, '#12151c', '#07080c'); D.blurred(10, () => { for (const lx of [70, 990]) D.grad(lx, FY + 90, 50, 260, 'rgba(255,214,140,0.35)', 'rgba(255,214,140,0)'); D.grad(60, FY + 90, 260, 200, 'rgba(255,200,120,0.18)', 'rgba(0,0,0,0)'); });
@@ -64,26 +63,26 @@ function cart(t, sales) {
 }
 
 module.exports = makeShort(CUT, (t) => {
-  const sold = t > PAY; const busy = t > LINE; const sales = busy ? Math.floor(lerp(1, 48, prog(t, LINE, 6.6) ** 1.3)) : (sold ? 1 : 0);
+  const sold = t > PAY; const busy = t > LINE; const sales = sold ? Math.max(1, Math.floor(lerp(1, 48, prog(t, LINE, 6.6) ** 1.3))) : 0;
   camera({ x: lerp(560, 580, t / CUT), y: lerp(1170, 1190, t / CUT), z: lerp(1.16, 1.22, t / CUT), t }, () => {
     street(t); foreground(t); D.mono('#25304d', 0.45);
     // Kai behind the counter (drawn before the cart)
-    if (busy) { const reach = Math.abs(Math.sin(t * 3)); A.work('kai2', SX + 150, FY - 34, S, t, { handR: [SX + 260 + reach * 30, FY - 230], handL: [SX + 120, FY - 210], expr: 'happy' }); }
-    else { const give = prog(t, HAND - 0.35, HAND); const back = prog(t, HAND + 0.2, HAND + 0.5); const hr = sold && t < HAND + 0.5 ? [lerp(SX + 200, SX + 300, give) - back * 100, FY - 230] : [SX + 190, FY - 214];
+    { const give = prog(t, HAND - 0.35, HAND); const back = prog(t, HAND + 0.2, HAND + 0.5); const serve = t > LINE ? Math.max(0, Math.sin((t - LINE) * 3.2)) : 0;
+      const hr = sold && t < HAND + 0.5 ? [lerp(SX + 200, SX + 300, give) - back * 100, FY - 230] : [SX + 200 + serve * 90, FY - 214 - serve * 16];
       const r = A.work(sold ? 'kai2' : 'kai', SX + 150, FY - 34, S, t, { handR: hr, handL: [SX + 110, FY - 205], expr: sold ? 'happy' : (t > ARRIVE ? 'hopeful' : 'neutral'), look: t < ARRIVE ? Math.sin(t * 1.5) * 0.6 : 0.6 });
-      if (sold && t < HAND) booklet(r.handR[0] + 10, r.handR[1] - 8, 0.9, -0.2); }
+      if ((sold && t < HAND) || serve > 0.4) booklet(r.handR[0] + 10, r.handR[1] - 8, 0.9, -0.2); }
     cart(t, sales);
     // passers-by walk past, the customer stops, pays, takes the guide and leaves; then a queue
-    if (!busy) {
-      [[0, 0.0], [1, 1.1]].forEach(([pi, d]) => { const x = -140 + (t - d) * 250; if (x > -140 && x < 860) K.alpha(Math.min(1, (860 - x) / 90), () => { D.shadow(x, FY + 46, 60); M.walk(P[pi], x, FY + 44, S * 1.08, { expr: 'neutral' }); }); });
-      const spec = P[2]; let px; let r;
-      if (t < ARRIVE) { px = lerp(900, 720, M.smooth(prog(t, 1.2, ARRIVE))); if (t > 1.2) K.alpha(prog(t, 1.2, 1.6), () => { r = M.figure({ spec, ...M.gait(900, (900 - px), FY, S, 'walk', { profile: true, flip: true }), expr: 'neutral' }); }); }
-      else if (t < LEAVE) { const pay = prog(t, PAY - 0.35, PAY); const take = prog(t, HAND - 0.2, HAND + 0.1); r = A.work(spec, 720, FY, S, t, { flip: true, handR: t < PAY + 0.2 ? [lerp(680, 650, pay), FY - 230 + pay * 10] : [lerp(680, 640, take), FY - 230], expr: t > HAND ? 'happy' : 'hopeful' });
-        if (t > PAY - 0.35 && t < PAY) coin(lerp(650, SX + 228, pay), FY - 250 - Math.sin(pay * Math.PI) * 90, 14, t * 12); if (t > HAND) booklet(r.handR[0] - 6, r.handR[1] - 8, 0.9, 0.2); }
-      else { const d = (t - LEAVE) * 250; const p = M.gait(720, d, FY, S, 'walk', { profile: true }); const rr = M.figure({ spec, ...p, handR: [p.hip[0] + 30, p.hip[1] - 70], expr: 'happy' }); booklet(rr.handR[0] + 8, rr.handR[1] - 6, 0.9, 0.1); }
-    } else for (let i = 0; i < 3; i++) A.work(P[(i + 3) % 5], 690 + i * 84, FY, S, t + i, { flip: true, armR: [14, 10], expr: 'happy', look: -0.3 });
+    [[0, 0.0], [1, 1.1]].forEach(([pi, d]) => { const x = -140 + (t - d) * 250; if (x > -140 && x < 860) K.alpha(Math.min(1, (860 - x) / 90), () => { D.shadow(x, FY + 46, 60); M.walk(P[pi], x, FY + 44, S * 1.08, { expr: 'neutral' }); }); });
+    const spec = P[2]; let r;
+    if (t > 1.2 && t < ARRIVE) { const px = lerp(880, 720, M.smooth(prog(t, 1.2, ARRIVE))); K.alpha(prog(t, 1.2, 1.6), () => { r = M.figure({ spec, ...M.gait(880, 880 - px, FY, S, 'walk', { profile: true, flip: true }), expr: 'neutral' }); }); }
+    else if (t >= ARRIVE && t < LEAVE) { const pay = prog(t, PAY - 0.35, PAY); const take = prog(t, HAND - 0.2, HAND + 0.1); r = A.work(spec, 720, FY, S, t, { flip: true, handR: t < PAY + 0.2 ? [lerp(680, 650, pay), FY - 230 + pay * 10] : [lerp(680, 640, take), FY - 230], expr: t > HAND ? 'happy' : 'hopeful' });
+      if (t > PAY - 0.35 && t < PAY) coin(lerp(650, SX + 228, pay), FY - 250 - Math.sin(pay * Math.PI) * 90, 14, t * 12); if (t > HAND) booklet(r.handR[0] - 6, r.handR[1] - 8, 0.9, 0.2); }
+    else if (t >= LEAVE) { const d = (t - LEAVE) * 250; const x = 720 - d; if (x > -140) K.alpha(Math.min(1, (x + 140) / 120), () => { D.shadow(x, FY + 46, 60); const p = M.gait(720, d, FY + 44, S * 1.08, 'walk', { profile: true, flip: true }); const rr = M.figure({ spec, ...p, handR: [p.hip[0] - 30, p.hip[1] - 70], expr: 'happy' }); booklet(rr.handR[0] - 8, rr.handR[1] - 6, 0.9, -0.1); }); }
+    for (let i = 0; i < 3; i++) { const a0 = LEAVE - 0.3 + i * 0.6; if (t < a0) continue; const slot = 690 + i * 84; const k = M.smooth(prog(t, a0, a0 + 1.1)); const x = lerp(880, slot, k);
+      K.alpha(prog(t, a0, a0 + 0.3), () => { if (k < 1) M.figure({ spec: P[(i + 3) % 5], ...M.gait(880, 880 - x, FY, S, 'walk', { profile: true, flip: true }), expr: 'happy' }); else A.work(P[(i + 3) % 5], slot, FY, S, t + i, { flip: true, armR: [14, 10], expr: 'happy' }); }); }
     if (sold && t < PAY + 1.1) K.alpha(1 - prog(t, PAY + 0.7, PAY + 1.1), () => { D.glow(SX + 228, FY - 330 - prog(t, PAY, PAY + 1.1) * 60, 80, 'rgba(57,255,20,0.35)'); label('+$9', SX + 228, FY - 330 - prog(t, PAY, PAY + 1.1) * 60, 44, GREEN, { glow: GREEN }); });
-    if (busy) confetti(t, LINE, 520, 760, 600);
+    if (t > LINE + 1.2) confetti(t, LINE + 1.2, 520, 760, 600);
   });
   D.finish(t, { vignette: 0.6 });
   K.at(540, 430, 1, () => pill(`SALES: ${sales}`, 0, 0, 32, sold ? GREEN : '#ffffff', { border: sold ? GREEN : undefined }));

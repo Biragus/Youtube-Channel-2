@@ -1,11 +1,12 @@
 // OVER THE BAR. A bar labelled COMFORT ZONE. Kai sprints, plants the pole, swings up and over, lands on the mat.
-const K = require('../engine/kit'); const M = require('../engine/motion');
+const K = require('../engine/kit'); const M = require('../engine/motion'); const BD = require('./backdrops'); const D = require('./detail');
 const { GREEN, lerp, prog, at, card, line } = K;
 const { dark, label, makeShort, title, camera, impact, confetti, spot } = require('./lib');
 const CUT = 6.8; const FY = 1420; const S = 0.75; const X0 = 60; const PLANT = 2.4; const PX = 700; const OVER = 3.3; const LAND = 3.8; const BX = 820; const BH = FY - 560;
 module.exports = makeShort(CUT, (t) => {
-  dark(900); const landed = t > LAND;
+ const landed = t > LAND;
   camera({ x: lerp(540, 700, prog(t, 0.5, PLANT)), y: lerp(1160, 1060, M.smooth(prog(t, PLANT - 0.3, OVER))), z: lerp(1.0, 0.92, prog(t, PLANT, OVER)), shake: impact(t, LAND, 10), t }, () => {
+    BD.track(t, FY); D.mono('#26304a', 0.3);
     line([[-300, FY], [1600, FY]], 'rgba(255,255,255,0.15)', 4); card(BX + 10, FY - 70, 330, 70, '#1c7ed6', 14);
     for (const sx of [BX - 20, BX + 50]) line([[sx, FY], [sx, BH - 40]], '#adb5bd', 8); line([[BX - 40, BH], [BX + 70, BH]], '#ffd43b', 8); label('COMFORT ZONE', BX + 15, BH - 50, 22, '#ffd43b', { spacing: 2 });
     card(PX - 30, FY - 8, 60, 16, '#495057', 4);
@@ -20,5 +21,6 @@ module.exports = makeShort(CUT, (t) => {
     else { M.celebrate('kai2', BX + 160, FY - 70, S, t, LAND + 0.2); confetti(t, LAND + 0.2, BX + 150, FY - 900, 300); spot(BX + 160, FY - 300, 300, 'rgba(57,255,20,0.25)'); }
     if (pole) line(pole, '#e9ecef', 6);
   });
+  D.finish(t, { vignette: 0.55 });
   title(landed ? 'OVER IT.' : 'COMFORT ZONE?', landed ? GREEN : '#ffffff', 300, 84, landed ? GREEN : undefined);
 });

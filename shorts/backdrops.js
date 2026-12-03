@@ -1,0 +1,26 @@
+// Detailed backgrounds for the action shorts. Each is drawn, then pushed into one dark hue with D.mono, so the action stays the focus.
+const K = require('../engine/kit'); const D = require('./detail');
+const { line, circle, card, rnd } = K;
+const W0 = -400; const WW = 2000;
+const floodlight = (x, y) => { line([[x, y], [x, y + 500]], '#3a3f4b', 10); D.grad(x - 60, y - 40, 120, 50, '#4a4f5e', '#2b2f3a', 6); for (let i = 0; i < 4; i++) { circle(x - 42 + i * 28, y - 15, 10, '#fff4d6'); } D.glow(x, y - 15, 220, 'rgba(255,245,220,0.35)'); };
+const crowd = (y, seed) => { for (let r = 0; r < 4; r++) for (let i = 0; i < 40; i++) { const x = W0 + i * 52 + (r % 2) * 26; circle(x, y + r * 46, 16, `rgb(${60 + rnd(i + r * 40 + seed) * 50},${60 + rnd(i * 3 + r) * 40},${70 + rnd(i * 7 + r) * 50})`); } };
+const B = {
+  alley(t, FY) { D.grad(W0, -300, WW, FY + 300, '#1c1a26', '#2a2236'); for (let i = 0; i < 8; i++) { D.grad(W0 + 60 + i * 260, 520, 200, 160, '#2b2f3a', '#1a1d24', 10); D.glow(W0 + 160 + i * 260, 600, 120, 'rgba(255,120,200,0.18)'); } for (let i = 0; i < 20; i++) D.glow(W0 + i * 110, 460, 40, 'rgba(255,240,200,0.3)');
+    D.grad(W0, FY - 30, WW, 30, '#3a2a20', '#2a1d16'); D.grad(W0, FY, WW, 900, '#b98a5e', '#6b4a2f'); for (let i = 0; i < 40; i++) line([[W0 + i * 50, FY], [W0 + i * 50, FY + 900]], 'rgba(60,40,20,0.25)', 2); D.grad(W0, FY + 40, WW, 30, 'rgba(255,255,255,0.2)', 'rgba(255,255,255,0)'); },
+  field(t, FY) { D.grad(W0, -300, WW, FY + 300, '#151c30', '#3a3050'); D.glow(300, FY - 200, 400, 'rgba(255,170,120,0.18)'); D.blurred(3, () => { for (let i = 0; i < 14; i++) { const x = W0 + i * 150; K.ctx().fillStyle = '#1e2a24'; K.ctx().beginPath(); K.ctx().arc(x, FY - 120, 110 + rnd(i) * 50, Math.PI, 0); K.ctx().fill(); } });
+    for (let i = 0; i < 30; i++) { const x = W0 + i * 70; line([[x, FY - 70], [x, FY]], '#5c4433', 6); } line([[W0, FY - 60], [W0 + WW, FY - 60]], '#5c4433', 5); line([[W0, FY - 30], [W0 + WW, FY - 30]], '#5c4433', 5);
+    for (const hx of [80, 560]) { D.grad(hx, FY - 70, 120, 70, '#c9a24a', '#8a6a24', 14); for (let k = 0; k < 4; k++) line([[hx + 8, FY - 60 + k * 16], [hx + 112, FY - 60 + k * 16]], 'rgba(90,60,20,0.4)', 2); }
+    D.grad(W0, FY, WW, 900, '#3b5a2c', '#1c2a14'); for (let i = 0; i < 90; i++) { const x = W0 + i * 22; line([[x, FY], [x + 4, FY - 10 - rnd(i) * 12]], '#4e7538', 3); } },
+  gym(t, FY) { D.bricks(W0, 200, WW, FY - 200, [70, 66, 72], 21); for (let i = 0; i < 6; i++) { const x = W0 + 100 + i * 330; line([[x, 200], [x, 420]], '#2b2f3a', 4); D.grad(x - 50, 420, 100, 30, '#3a3f4b', '#23262e', 12); D.cone(x, 450, 360, FY - 450, 'rgba(255,240,210,0.08)'); D.glow(x, 440, 90, 'rgba(255,240,210,0.4)'); }
+    for (let i = 0; i < 4; i++) D.grad(W0 + 80 + i * 520, FY - 360, 160, 220, '#2b3142', '#1a1d26', 6); D.grad(W0, FY - 16, WW, 16, '#2b2f3a', '#1a1d24'); D.grad(W0, FY, WW, 900, '#2a2d35', '#14161b'); for (let i = 0; i < 30; i++) line([[W0 + i * 70, FY], [W0 + i * 70, FY + 900]], 'rgba(0,0,0,0.3)', 2); },
+  court(t, FY) { D.grad(W0, 200, WW, FY - 200, '#262a36', '#1c1f28'); for (let r = 0; r < 6; r++) { D.grad(W0, 520 + r * 90, WW, 70, '#3a3f4b', '#2b2f3a'); for (let i = 0; i < 40; i++) circle(W0 + i * 50 + (r % 2) * 25, 540 + r * 90, 12, `rgba(${90 + rnd(i + r * 9) * 60},${80 + rnd(i) * 40},100,0.6)`); }
+    for (let i = 0; i < 5; i++) { D.glow(W0 + 200 + i * 400, 330, 160, 'rgba(255,245,220,0.35)'); circle(W0 + 200 + i * 400, 330, 18, '#fff4d6'); } D.grad(W0, FY, WW, 900, '#c98a4a', '#7a4a24'); for (let i = 0; i < 40; i++) line([[W0 + i * 50, FY], [W0 + i * 50, FY + 900]], 'rgba(90,50,20,0.25)', 2); line([[W0, FY + 80], [W0 + WW, FY + 80]], '#f1f3f5', 6); },
+  country(t, FY) { D.grad(W0, -300, WW, FY + 300, '#0c1222', '#2a2a48'); for (let i = 0; i < 70; i++) circle(rnd(i) * 1500 - 200, rnd(i + 9) * 700 + 80, 1.5 + rnd(i) * 1.5, 'rgba(255,255,255,0.5)'); circle(860, 560, 36, '#e9e4d0'); D.glow(860, 560, 140, 'rgba(255,240,210,0.3)');
+    D.blurred(2, () => { K.ctx().fillStyle = '#1c2638'; K.ctx().beginPath(); K.ctx().moveTo(W0, FY); for (let x = W0; x < W0 + WW; x += 40) K.ctx().lineTo(x, FY - 120 - Math.sin(x / 260) * 90); K.ctx().lineTo(W0 + WW, FY); K.ctx().closePath(); K.ctx().fill(); });
+    for (let i = 0; i < 8; i++) { const x = W0 + 200 + i * 240; D.grad(x - 8, FY - 150, 16, 150, '#3a2a20', '#2a1d16'); K.ctx().fillStyle = '#1f3020'; K.ctx().beginPath(); K.ctx().arc(x, FY - 170, 60, 0, Math.PI * 2); K.ctx().fill(); }
+    D.grad(W0, FY, WW, 1200, '#2a2018', '#120d0a'); for (let i = 0; i < 80; i++) line([[W0 + i * 26, FY], [W0 + i * 26 + 4, FY - 8 - rnd(i) * 10]], '#3f5434', 3); },
+  stadium(t, FY) { D.grad(W0, -300, WW, FY + 300, '#0b1020', '#1c2238'); D.grad(W0, FY - 520, WW, 360, '#20263a', '#161a28'); crowd(FY - 500, 5); D.grad(W0, FY - 160, WW, 160, '#2a3046', '#1a1e2c'); floodlight(80, 420); floodlight(1000, 420);
+    D.grad(W0, FY, WW, 900, '#2b6a35', '#163a1c'); for (let i = 0; i < 12; i++) D.grad(W0 + i * 170, FY, 85, 900, 'rgba(255,255,255,0.04)', 'rgba(255,255,255,0.01)'); line([[W0, FY + 3], [W0 + WW, FY + 3]], 'rgba(255,255,255,0.6)', 4); },
+  track(t, FY) { B.stadium(t, FY); D.grad(W0, FY, WW, 900, '#8a3a2e', '#4a1c16'); for (let i = 0; i < 6; i++) line([[W0, FY + 30 + i * 60], [W0 + WW, FY + 30 + i * 60]], 'rgba(255,255,255,0.35)', 3); },
+};
+module.exports = B;

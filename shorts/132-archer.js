@@ -1,11 +1,12 @@
 // AIM. MISS. ADJUST. Kai draws the bow; the first arrow goes high, the second low. He adjusts, breathes, and hits the centre.
-const K = require('../engine/kit'); const M = require('../engine/motion'); const A = require('../engine/actions');
+const K = require('../engine/kit'); const M = require('../engine/motion'); const A = require('../engine/actions'); const BD = require('./backdrops'); const D = require('./detail');
 const { GREEN, GOLD, RED, lerp, prog, at, line, circle } = K;
 const { dark, label, makeShort, title, camera, impact, pill, confetti, spot } = require('./lib');
 const CUT = 6.8; const FY = 1400; const S = 1.0; const KX = 220; const TX = 820; const TY = 1080; const SHOTS = [[1.2, -170], [2.8, 150], [4.4, 0]]; const FLY = 0.32;
 module.exports = makeShort(CUT, (t) => {
-  dark(900); const c = K.ctx(); const fired = SHOTS.filter(([a]) => t > a).length; const bull = t > SHOTS[2][0] + FLY;
+ const c = K.ctx(); const fired = SHOTS.filter(([a]) => t > a).length; const bull = t > SHOTS[2][0] + FLY;
   camera({ x: 540, y: 1120, z: 1.04, shake: impact(t, SHOTS[2][0] + FLY, 12), t }, () => {
+    BD.field(t, FY); D.mono('#24304a', 0.3);
     line([[60, FY], [1020, FY]], 'rgba(255,255,255,0.15)', 4);
     line([[TX, TY + 120], [TX - 40, FY]], '#6b4a2f', 8); line([[TX, TY + 120], [TX + 40, FY]], '#6b4a2f', 8);
     if (bull) spot(TX, TY, 260, 'rgba(57,255,20,0.35)');
@@ -25,5 +26,6 @@ module.exports = makeShort(CUT, (t) => {
     if (bull) confetti(t, SHOTS[2][0] + FLY, TX, TY - 400, 300);
   });
   K.at(540, 420, 1, () => pill(bull ? 'BULLSEYE' : (fired === 0 ? 'SHOT 1' : (fired === 1 ? 'TOO HIGH' : (fired === 2 ? 'TOO LOW. ADJUST.' : 'BREATHE'))), 0, 0, 30, bull ? GREEN : '#ffffff', { border: bull ? GREEN : undefined }));
+  D.finish(t, { vignette: 0.55 });
   title(bull ? 'ADJUST. HIT.' : 'AIM. MISS. ADJUST.', bull ? GREEN : '#ffffff', 300, 72, bull ? GREEN : undefined);
 });
