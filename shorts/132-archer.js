@@ -21,8 +21,13 @@ module.exports = makeShort(CUT, (t) => {
     c.strokeStyle = '#e9ecef'; c.lineWidth = 2; c.beginPath(); c.moveTo(tipU[0], tipU[1]); c.lineTo(strH[0], strH[1]); c.lineTo(tipD[0], tipD[1]); c.stroke();
     if (k > -0.7 && k < 0) line([[strH[0], strH[1]], [strH[0] + 170, strH[1] - aim]], '#ced4da', 5);
     // arrows in flight and stuck where they landed
-    SHOTS.forEach(([a, dy], i) => { if (t < a) return; const f = Math.min(1, (t - a) / FLY); const ex = i < 2 ? TX + 20 : TX - 60; const ey = TY + dy; const x = lerp(KX + 290, ex, f); const y = lerp(sy, ey, f) - Math.sin(f * Math.PI) * 30; at(x, y, 1, () => { line([[-150, 0], [0, 0]], '#ced4da', 5); K.ctx().fillStyle = '#495057'; K.ctx().beginPath(); K.ctx().moveTo(8, 0); K.ctx().lineTo(-10, -8); K.ctx().lineTo(-10, 8); K.ctx().fill(); line([[-150, 0], [-130, -12]], RED, 4); line([[-150, 0], [-130, 12]], RED, 4); }, Math.atan2(ey - sy, ex - KX) * (1 - f) * 0.3);
-      if (f >= 1 && i < 2) label('MISS', ex - 80, ey + (dy < 0 ? -50 : 50), 26, '#ff8787', { spacing: 3 }); });
+    // arrows fly ballistically (gravity, nose follows the velocity): misses sail past the target, one over, one under into the ground; the last sticks in the centre
+    SHOTS.forEach(([a, dy], i) => { if (t < a) return; const g = 900; const p0 = [KX + 290, sy]; const aimP = [TX - 60, TY + dy * (i < 2 ? 1.05 : 0)]; const T = FLY; const vx = (aimP[0] - p0[0]) / T; const vy = (aimP[1] - p0[1]) / T - 0.5 * g * T;
+      let tau = t - a; const hit = i === 2 && tau >= T; const yAt = (u) => p0[1] + vy * u + 0.5 * g * u * u; let stuck = false;
+      if (hit) tau = T; else if (i === 1) { const tg = (-vy + Math.sqrt(vy * vy + 2 * g * (FY - 6 - p0[1]))) / g; if (tau >= tg) { tau = tg; stuck = true; } }
+      const x = p0[0] + vx * tau; const y = yAt(tau); if (x > 1300) return; const ang = Math.atan2(vy + g * tau, vx);
+      at(x, y, 1, () => { line([[-150, 0], [0, 0]], '#ced4da', 5); K.ctx().fillStyle = '#495057'; K.ctx().beginPath(); K.ctx().moveTo(8, 0); K.ctx().lineTo(-10, -8); K.ctx().lineTo(-10, 8); K.ctx().fill(); line([[-150, 0], [-130, -12]], RED, 4); line([[-150, 0], [-130, 12]], RED, 4); }, ang);
+      if (i < 2 && tau > T * 0.9) K.alpha(1 - prog(t, a + T + 0.8, a + T + 1.1), () => label('MISS', TX, TY + (dy < 0 ? -170 : 150), 26, '#ff8787', { spacing: 3 })); });
     if (bull) confetti(t, SHOTS[2][0] + FLY, TX, TY - 400, 300);
   });
   K.at(540, 420, 1, () => pill(bull ? 'BULLSEYE' : (fired === 0 ? 'SHOT 1' : (fired === 1 ? 'TOO HIGH' : (fired === 2 ? 'TOO LOW. ADJUST.' : 'BREATHE'))), 0, 0, 30, bull ? GREEN : '#ffffff', { border: bull ? GREEN : undefined }));
