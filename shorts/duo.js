@@ -17,6 +17,13 @@ function room(y0, t, o = {}) { const fy = fyOf(y0); const top = y0 ? 1020 : 110;
   line([[wx + 90, wy], [wx + 90, wy + 180]], '#4a4f5e', 6); line([[wx, wy + 90], [wx + 180, wy + 90]], '#4a4f5e', 6);
   if (o.lamp !== false) { const lx = o.lampX ?? 900; line([[lx, top - 40], [lx, fy - 330]], '#2b2f3a', 3); D.grad(lx - 40, fy - 340, 80, 40, '#4a4f5e', '#2b2f3a', 12); D.glow(lx, fy - 300, 220, 'rgba(255,220,150,0.18)'); } }
 
+// outdoors: sky, stars, moon, blurred far hills and a ground band from y = surface down
+function outdoor(y0, t, surface, o = {}) { const top = y0 ? 980 : 0; const cx = K.ctx();
+  D.grad(-300, top, 1680, surface - top + 10, o.sky ?? '#0e1426', o.sky2 ?? '#2e2c4a'); for (let i = 0; i < 30; i++) circle(rnd(i + y0) * 1300 - 100, top + 40 + rnd(i + 7) * (surface - top - 200), 1.6, 'rgba(255,255,255,0.45)');
+  if (o.moon !== false) { circle(o.moonX ?? 860, top + 230, 30, '#e9e4d0'); D.glow(o.moonX ?? 860, top + 230, 120, 'rgba(255,240,210,0.25)'); }
+  D.blurred(2, () => { cx.fillStyle = o.hill ?? '#232c44'; cx.beginPath(); cx.moveTo(-300, surface); for (let x = -300; x <= 1400; x += 40) cx.lineTo(x, surface - 70 - Math.abs(Math.sin(x / 230 + y0)) * 90); cx.lineTo(1400, surface); cx.closePath(); cx.fill(); });
+  D.grad(-300, surface, 1680, 1000, o.ground ?? '#3b2a20', o.ground2 ?? '#1a120d'); for (let i = 0; i < 70; i++) line([[-280 + i * 24, surface], [-276 + i * 24, surface - 8 - rnd(i + y0) * 10]], o.grass ?? '#3f5434', 3);
+  if (o.rocks) for (let i = 0; i < 40; i++) circle(rnd(i + 3) * 1300 - 100, surface + 40 + rnd(i + 11) * 500, 4 + rnd(i) * 7, 'rgba(0,0,0,0.2)'); }
 // ---- props (drawn after the mono pass, in colour) ----
 function desk(x, fy, w = 260) { D.shadow(x + w / 2, fy + 4, w * 0.6, 0.45); D.grad(x, fy - 150, w, 18, '#b98a5e', '#8a5a3c', 4); D.grad(x + 12, fy - 132, 14, 132, '#6b4a2f', '#3b2a20'); D.grad(x + w - 26, fy - 132, 14, 132, '#6b4a2f', '#3b2a20'); }
 function chair(x, fy) { D.grad(x - 50, fy - 108, 100, 14, '#3a3f4b', '#23262e', 6); D.grad(x - 46, fy - 200, 14, 100, '#3a3f4b', '#23262e', 4); line([[x - 36, fy - 96], [x - 44, fy]], '#23262e', 6); line([[x + 36, fy - 96], [x + 44, fy]], '#23262e', 6); }
@@ -33,7 +40,7 @@ function tag(y0, str, color) { if (HUD) return HUD.push(() => tag2(y0, str, colo
 function tag2(y0, str, color) { const top = y0 ? 1060 : 330; at(110, top, 1, () => { const w = K.textWidth(str, 22, false, 2) + 40; K.card(0, -20, w, 40, 'rgba(10,12,20,0.8)', 20, color, 3); K.T(str, w / 2, 1, 22, color, { spacing: 2 }); }); }
 // a counter at the top right of a lane; value is a number (formatted as money), with a little bump whenever it changes
 function counter(y0, caption, value, color, bump = 0) { if (HUD) return HUD.push(() => counter2(y0, caption, value, color, bump)); counter2(y0, caption, value, color, bump); }
-function counter2(y0, caption, value, color, bump = 0) { const top = y0 ? 1060 : 330; K.T(caption, 960, top - 4, 18, '#adb5bd', { align: 'right', spacing: 3 }); at(960, top + 40, 1 + bump * 0.18, () => K.T((value < 0 ? '-' : '') + K.money(Math.abs(Math.round(value))), 0, 0, 48, color, { align: 'right', glow: color, blur: 16 })); }
+function counter2(y0, caption, value, color, bump = 0) { const top = y0 ? 1060 : 330; K.T(caption, 960, top - 4, 18, '#adb5bd', { align: 'right', spacing: 3 }); at(960, top + 40, 1 + bump * 0.18, () => K.T(typeof value === 'string' ? value : (value < 0 ? '-' : '') + K.money(Math.abs(Math.round(value))), 0, 0, 48, color, { align: 'right', glow: color, blur: 16 })); }
 function chip(t, beats) { let i = 0; while (i < beats.length - 1 && t >= beats[i + 1][0]) i++; const k = M.smooth(prog(t, beats[i][0], beats[i][0] + 0.35));
   const draw = (s, a, dy) => K.alpha(a, () => at(540, 852 + dy, 1, () => { const w = K.textWidth(s, 26, false, 3) + 56; K.card(-w / 2, -26, w, 52, '#0d1018', 26, GOLD, 3); K.T(s, 0, 2, 26, GOLD, { spacing: 3 }); }));
   if (i > 0 && k < 1) draw(beats[i - 1][1], 1 - k, -20 * k); draw(beats[i][1], k, 20 * (1 - k)); }
@@ -50,4 +57,4 @@ function make(o) { return { cut: o.cut, duration: o.cut, draw: (t) => {
 } }; }
 // a value that steps up at event times, with a bump just after each step
 function steps(t, times, per) { let n = 0; let last = -9; for (const x of times) if (t >= x) { n++; last = x; } return { v: n * per, bump: Math.max(0, 1 - (t - last) / 0.3) }; }
-module.exports = { make, room, desk, chair, laptop, couch, jar, tag, counter, steps, him, TOPFY, BOTFY };
+module.exports = { make, outdoor, room, desk, chair, laptop, couch, jar, tag, counter, steps, him, TOPFY, BOTFY };
