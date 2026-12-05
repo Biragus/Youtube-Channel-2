@@ -58,3 +58,27 @@ function make(o) { return { cut: o.cut, duration: o.cut, draw: (t) => {
 // a value that steps up at event times, with a bump just after each step
 function steps(t, times, per) { let n = 0; let last = -9; for (const x of times) if (t >= x) { n++; last = x; } return { v: n * per, bump: Math.max(0, 1 - (t - last) / 0.3) }; }
 module.exports = { make, outdoor, room, desk, chair, laptop, couch, jar, tag, counter, steps, him, TOPFY, BOTFY };
+
+// ---- 3 or 4 lanes ---------------------------------------------------------------------------------
+// Lanes sit in the safe band under the headline. Each lane is designed in local units: LH tall, ground at GY;
+// draw(i, t, GY, w) gets the visible width w. Tags and counters (tagN, counterN) are drawn at a fixed size.
+const LH = 420; const GY = 360; let LANE = null;
+function tagN(str, color) { const L0 = LANE; LANE.hud.push(() => at(56, L0.y + 26, 1, () => { const w = K.textWidth(str, 18, false, 2) + 32; K.card(0, -17, w, 34, 'rgba(10,12,20,0.82)', 17, color, 3); K.T(str, w / 2, 1, 18, color, { spacing: 2 }); })); }
+function counterN(caption, value, color, bump = 0) { const L0 = LANE; LANE.hud.push(() => { K.T(caption, 1016, L0.y + 18, 15, '#adb5bd', { align: 'right', spacing: 2 }); at(1016, L0.y + 50, 1 + bump * 0.18, () => K.T(typeof value === 'string' ? value : (value < 0 ? '-' : '') + K.money(Math.abs(Math.round(value))), 0, 0, 36, color, { align: 'right', glow: color, blur: 14 })); }); }
+function chipTop(t, beats) { let i = 0; while (i < beats.length - 1 && t >= beats[i + 1][0]) i++; const k = M.smooth(prog(t, beats[i][0], beats[i][0] + 0.35));
+  const draw = (s, a, dx) => K.alpha(a, () => at(540 + dx, 430, 1, () => { const w = K.textWidth(s, 24, false, 3) + 52; K.card(-w / 2, -24, w, 48, '#0d1018', 24, GOLD, 3); K.T(s, 0, 2, 24, GOLD, { spacing: 3 }); }));
+  if (i > 0 && k < 1) draw(beats[i - 1][1], 1 - k, -40 * k); draw(beats[i][1], k, 40 * (1 - k)); }
+function makeN(o) { const n = o.n; const top = 470; const bot = 1490; const gap = 14; const h = (bot - top - gap * (n - 1)) / n; const sc = h / LH;
+  return { cut: o.cut, duration: o.cut, draw: (t) => {
+    L.dark(960);
+    for (let i = 0; i < n; i++) { const y = top + i * (h + gap); const c = K.ctx(); LANE = { y, hud: [] };
+      c.save(); c.beginPath(); c.roundRect(40, y, 1000, h, 18); c.clip(); c.translate(40, y); c.scale(sc, sc); o.draw(i, t, GY, 1000 / sc); c.restore();
+      c.save(); c.strokeStyle = i === (o.hero ?? n - 1) ? 'rgba(57,255,20,0.6)' : 'rgba(255,255,255,0.14)'; c.lineWidth = 3; c.beginPath(); c.roundRect(40, y, 1000, h, 18); c.stroke(); c.restore();
+      const hud = LANE.hud; LANE = null; hud.forEach((f) => f()); }
+    chipTop(t, o.beats); headline(...o.head); lesson(t, o.lessonAt, ...o.lesson);
+    D.finish(t, { vignette: 0.5 }); L.watermark(); L.shade('#000000', Math.max(1 - prog(t, 0, 0.3), prog(t, o.cut - 0.4, o.cut)));
+  } }; }
+// a simple lane backdrop in local units: wall (or sky) to the ground, floor below, an optional window
+function laneBg(w, o = {}) { D.grad(0, 0, w, GY, o.wall ?? '#3a3550', o.wall2 ?? '#262338'); if (o.window !== false) { const wx = o.wx ?? w - 260; D.grad(wx - 6, 70, 152, 142, '#4a4f5e', '#2b2f3a', 6); D.grad(wx, 76, 140, 130, o.sky ?? '#0e1a36', o.sky2 ?? '#1d2a4a'); circle(wx + 100, 110, 14, '#e9e4d0'); line([[wx + 70, 76], [wx + 70, 206]], '#4a4f5e', 5); }
+  D.grad(0, GY, w, LH - GY + 60, o.floor ?? '#5a4636', o.floor2 ?? '#2e231b'); for (let i = 0; i < w / 70; i++) line([[i * 70, GY], [i * 70, LH + 60]], 'rgba(0,0,0,0.25)', 2); }
+Object.assign(module.exports, { makeN, laneBg, tagN, counterN, LH, GY });
