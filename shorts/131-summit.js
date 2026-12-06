@@ -1,5 +1,5 @@
 // THE TOP IS QUIET. Kai climbs the mountain path step by step, flag on his shoulder. At the top there is nobody; he plants the flag.
-const K = require('../engine/kit'); const M = require('../engine/motion'); const A = require('../engine/actions');
+const K = require('../engine/kit'); const M = require('../engine/motion'); const A = require('../engine/actions'); const D = require('./detail');
 const { GREEN, GOLD, lerp, prog, at, line, circle } = K;
 const { dark, makeShort, title, camera, impact, confetti, spot } = require('./lib');
 const CUT = 6.8; const S = 0.7; const X0 = 120; const X1 = 900; const TOPAT = 4.6; const PLANT = 5.1;
@@ -16,5 +16,6 @@ module.exports = makeShort(CUT, (t) => {
     else if (!planted) { const k = M.smooth(prog(t, TOPAT, PLANT)); const r = A.work('kai', fx - 70, fy, S, t, { lean: 16 * k, crouch: 24 * k, handR: [fx - 6, fy - 210 + 120 * k], handL: [fx - 6, fy - 180 + 120 * k], expr: 'determined' }); line([[fx, fy - 90 + 90 * k + 30], [fx, fy - 390 + 90 * k + 30]], '#ced4da', 7); }
     else { flag(fx, fy, 1); spot(fx, fy - 200, 300, 'rgba(57,255,20,0.2)'); M.celebrate('kai2', fx - 110, fy, S, t, PLANT + 0.3); confetti(t, PLANT + 0.2, fx - 60, fy - 700, 300); }
   });
+  D.finish(t, { vignette: 0.55 });
   title(t > PLANT ? 'THE TOP IS QUIET.' : 'KEEP CLIMBING.', t > PLANT ? GREEN : '#ffffff', 300, 72, t > PLANT ? GREEN : undefined);
 });

@@ -1,5 +1,5 @@
 // DON'T WAIT FOR PERFECT. Three runners in the blocks. BANG. Kai explodes out; the others are still adjusting, still waiting.
-const K = require('../engine/kit'); const M = require('../engine/motion');
+const K = require('../engine/kit'); const M = require('../engine/motion'); const D = require('./detail');
 const { GREEN, lerp, prog, at, card, line, circle } = K;
 const { dark, label, makeShort, title, camera, impact, pill, confetti, npc } = require('./lib');
 const CUT = 6.8; const S = 0.62; const GUN = 1.4; const LANES = [1060, 1240, 1420];
@@ -16,5 +16,6 @@ module.exports = makeShort(CUT, (t) => {
     if (t > GUN - 0.05 && t < GUN + 0.25) K.alpha(1 - prog(t, GUN, GUN + 0.25), () => label('BANG', camX, 760, 120, '#ffd43b', { spacing: 10 }));
   });
   if (!go) K.at(540, 430, 1, () => pill(t < 0.7 ? 'ON YOUR MARKS' : 'SET', 0, 0, 32, '#ffffff'));
+  D.finish(t, { vignette: 0.55 });
   title(go ? 'GO NOW.' : 'DON\'T WAIT FOR PERFECT.', go ? GREEN : '#ffffff', 300, go ? 90 : 58, go ? GREEN : undefined);
 });

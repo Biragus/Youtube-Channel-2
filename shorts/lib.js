@@ -3,11 +3,12 @@ const K = require('../engine/kit');
 const W = 1080; const H = 1920;
 function dark(cy = 900) { const c = K.ctx(); const g = c.createRadialGradient(W / 2, cy, 0, W / 2, cy, 1300); g.addColorStop(0, '#1c202c'); g.addColorStop(1, '#040506'); c.fillStyle = g; c.fillRect(0, 0, W, H); }
 function spot(x, y, r, color = 'rgba(120,140,190,0.22)') { const c = K.ctx(); const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, color); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2); }
-const label = (str, x, y, size, color = '#ffffff', o = {}) => { if (typeof checking !== 'undefined' && checking) { const w = K.textWidth(str, size, false, o.spacing ?? 4); track(str, o.align === 'left' ? x + w / 2 : (o.align === 'right' ? x - w / 2 : x), y, w, size); } K.T(str, x, y, size, color, { spacing: o.spacing ?? 4, glow: o.glow, blur: o.blur ?? 30, align: o.align, weight: o.weight }); };
+const QUIET = { on: false }; // quiet mode: only titles; small tags, counters and labels are hidden
+const label = (str, x, y, size, color = '#ffffff', o = {}) => { if (QUIET.on && size < 44) return; if (typeof checking !== 'undefined' && checking) { const w = K.textWidth(str, size, false, o.spacing ?? 4); track(str, o.align === 'left' ? x + w / 2 : (o.align === 'right' ? x - w / 2 : x), y, w, size); } K.T(str, x, y, size, color, { spacing: o.spacing ?? 4, glow: o.glow, blur: o.blur ?? 30, align: o.align, weight: o.weight }); };
 function watermark() { K.T('FROM ZERO', W / 2, 1885, 26, 'rgba(255,255,255,0.28)', { spacing: 8, weight: 800 }); }
 function linkTag(k) { if (k <= 0) return; K.at(W / 2, 1765, k, () => { K.card(-190, -44, 380, 88, K.GREEN, 44); K.T('LINK IN BIO', 0, 3, 40, K.INK, { spacing: 3 }); }); }
 function shade(color, a, x = 0, y = 0, w = W, h = H) { K.alpha(a, () => { K.ctx().fillStyle = color; K.ctx().fillRect(x, y, w, h); }); }
-module.exports = { W, H, dark, spot, label, watermark, linkTag, shade };
+module.exports = { QUIET, W, H, dark, spot, label, watermark, linkTag, shade };
 
 // arms tapping at a keyboard; phase offsets two people so they do not move in sync
 const typing = (t, phase = 0) => { const a = Math.sin(t * 17 + phase); const b = Math.sin(t * 17 + phase + 2.1); return { lean: 0, tilt: 6 + Math.sin(t * 3 + phase) * 1.5, armL: [34 + a * 5, -70 + a * 16], armR: [34 + b * 5, -70 + b * 16], legL: [5, 0], legR: [5, 0] }; };
@@ -110,7 +111,7 @@ function sun(x, y, r, t) { spot(x, y, r * 3, 'rgba(255,214,120,0.35)'); K.circle
 function cloud(x, y, s, col = '#4a5068') { K.at(x, y, s, () => { K.circle(-60, 10, 50, col); K.circle(0, -10, 65, col); K.circle(65, 10, 50, col); K.card(-110, 10, 220, 50, col, 25); }); }
 Object.assign(module.exports, { makeShort, title, halves, rain, sun, cloud, panelEnter, MID, PS });
 // a rounded tag sized to its text, so the words never spill out
-function pill(str, x, y, size, color = '#ffffff', o = {}) { const w = K.textWidth(str, size, false, o.spacing ?? 3) + (o.pad ?? 70); const h = size * 1.9; K.card(x - w / 2, y - h / 2, w, h, o.fill ?? '#0d1018', h / 2, o.border ?? 'rgba(255,255,255,0.5)', 3); label(str, x, y + 3, size, color, { spacing: o.spacing ?? 3 }); }
+function pill(str, x, y, size, color = '#ffffff', o = {}) { if (QUIET.on) return; const w = K.textWidth(str, size, false, o.spacing ?? 3) + (o.pad ?? 70); const h = size * 1.9; K.card(x - w / 2, y - h / 2, w, h, o.fill ?? '#0d1018', h / 2, o.border ?? 'rgba(255,255,255,0.5)', 3); label(str, x, y + 3, size, color, { spacing: o.spacing ?? 3 }); }
 module.exports.pill = pill;
 
 // ---- "which one are you?" stories: 4 stacked lanes ----------------------------------

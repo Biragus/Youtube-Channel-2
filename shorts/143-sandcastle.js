@@ -1,5 +1,5 @@
 // BUILD HIGHER. Kai builds a sandcastle; a wave washes it away. Again; gone. He moves up the beach and builds where the water can't reach.
-const K = require('../engine/kit'); const M = require('../engine/motion'); const A = require('../engine/actions');
+const K = require('../engine/kit'); const M = require('../engine/motion'); const A = require('../engine/actions'); const D = require('./detail');
 const { GREEN, GOLD, lerp, prog, at, card, line, circle } = K;
 const { dark, label, makeShort, title, camera, pill, confetti, spot } = require('./lib');
 const CUT = 6.8; const S = 0.8; const W1 = 1.7; const W2 = 3.4; const HIGHER = 3.9;
@@ -25,5 +25,6 @@ module.exports = makeShort(CUT, (t) => {
     else { const pat = Math.abs(Math.sin(t * 7)); A.work('kai', kx, beach(kx), S, t, { crouch: 55, lean: 30, handR: [cx - 70, beach(cx) - 30 - 140 * grow * 0.6 - pat * 20], handL: [cx - 74, beach(cx) - 10 - pat * 10], expr: washing ? 'shock' : 'determined' }); }
   });
   K.at(540, 430, 1, () => pill(['TRY 1', 'TRY 2', 'HIGHER GROUND'][stage], 0, 0, 30, stage === 2 ? GREEN : '#ffffff', { border: stage === 2 ? GREEN : undefined }));
+  D.finish(t, { vignette: 0.55 });
   title(stage === 2 ? 'BUILD WHERE IT LASTS.' : 'IT WASHED AWAY.', stage === 2 ? GREEN : '#ffffff', 300, 64, stage === 2 ? GREEN : undefined);
 });

@@ -8,8 +8,8 @@ const { createCanvas } = require('@napi-rs/canvas');
 const K = require('../engine/kit');
 const { lifestyle, shade } = require('./lib');
 
-const args = process.argv.slice(2); const NOCTA = args.includes('--no-cta'); // --no-cta: end on the last clip (fade out), no car and LINK IN BIO
-const [name, ...ids] = args.filter((a) => a !== '--no-cta');
+const args = process.argv.slice(2); if (args.includes('--quiet')) require('./lib').QUIET.on = true; const NOCTA = args.includes('--no-cta'); // --no-cta: end on the last clip (fade out), no car and LINK IN BIO
+const [name, ...ids] = args.filter((a) => a !== '--no-cta' && a !== '--quiet');
 // id@seconds ends that clip earlier (tight cut right after its payoff)
 const parts = ids.map((spec) => { const [id, cut] = spec.split('@'); const m = require(path.join(__dirname, id)); return cut ? { ...m, cut: Math.min(m.cut, +cut) } : m; });
 const END = 3.6; const FPS = 30; const W = 1080; const H = 1920;

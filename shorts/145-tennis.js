@@ -1,11 +1,12 @@
 // RETURN EVERYTHING. A machine fires balls labelled NO, NOT NOW, REJECTED. Kai steps in and swings a forehand at each one.
-const K = require('../engine/kit'); const M = require('../engine/motion'); const A = require('../engine/actions');
+const K = require('../engine/kit'); const M = require('../engine/motion'); const A = require('../engine/actions'); const BD = require('./backdrops'); const D = require('./detail');
 const { GREEN, lerp, prog, at, card, line, circle } = K;
 const { dark, label, makeShort, title, camera, impact, pill, confetti } = require('./lib');
 const CUT = 6.8; const FY = 1420; const S = 1.0; const KX = 260; const MX = 820; const SHOTS = [0.8, 1.9, 3.0, 4.1]; const FLY = 0.55; const WORDS = ['NO', 'NOT NOW', 'REJECTED', 'TOO LATE'];
 module.exports = makeShort(CUT, (t) => {
-  dark(900); const back = SHOTS.filter((a) => t > a + FLY).length; const done = t > SHOTS[3] + FLY + 0.6;
+  const back = SHOTS.filter((a) => t > a + FLY).length; const done = t > SHOTS[3] + FLY + 0.6;
   camera({ x: 540, y: 1130, z: 1.04, shake: SHOTS.reduce((s, a) => s + impact(t, a + FLY, 5, 0.2), 0), t }, () => {
+    BD.court(t, FY); D.mono('#2a2a40', 0.3);
     line([[60, FY], [1020, FY]], 'rgba(255,255,255,0.15)', 4); card(520, FY - 120, 10, 120, '#ced4da', 2); for (let i = 0; i < 6; i++) line([[490, FY - 120 + i * 20], [560, FY - 120 + i * 20]], 'rgba(255,255,255,0.25)', 2);
     card(MX - 50, FY - 180, 100, 180, '#495057', 14); circle(MX - 50, FY - 130, 22, '#212529'); label('DOUBT', MX, FY - 60, 18, '#ced4da', { spacing: 2 });
     // forehand: racket back early, step in, swing low to high across the body
@@ -24,5 +25,6 @@ module.exports = makeShort(CUT, (t) => {
     if (done) confetti(t, SHOTS[3] + FLY + 0.6, 540, 900, 400);
   });
   K.at(540, 430, 1, () => pill(`RETURNED: ${back}`, 0, 0, 30, done ? GREEN : '#ffffff', { border: done ? GREEN : undefined }));
+  D.finish(t, { vignette: 0.55 });
   title(done ? 'SEND IT ALL BACK.' : 'RETURN EVERYTHING.', done ? GREEN : '#ffffff', 300, 70, done ? GREEN : undefined);
 });

@@ -1,5 +1,5 @@
 // DON'T LOOK DOWN. Kai walks a rope between two cliffs, arms out. Gusts of DOUBT push; he wobbles, steadies, and makes it across.
-const K = require('../engine/kit'); const M = require('../engine/motion');
+const K = require('../engine/kit'); const M = require('../engine/motion'); const D = require('./detail');
 const { GREEN, lerp, prog, at, card, line, circle } = K;
 const { dark, label, makeShort, title, camera, confetti, spot } = require('./lib');
 const CUT = 6.8; const L0 = 230; const L1 = 850; const RY = 1050; const S = 0.72; const ARR = 5.2; const GUST = [1.6, 3.3];
@@ -16,5 +16,6 @@ module.exports = makeShort(CUT, (t) => {
       p.footL = [p.footL[0], (p.footL[0] < L0 || p.footL[0] > L1) ? p.footL[1] : Math.min(p.footL[1], sag(p.footL[0]))];
       M.figure({ spec: 'kai', ...p, lean: wob * 0.4, tilt: -wob * 0.3, armL: [-82 + wob, 4], armR: [82 + wob, 4], expr: Math.abs(wob) > 6 ? 'worried' : 'determined' }); }
   });
+  D.finish(t, { vignette: 0.55 });
   title(there ? 'YOU DIDN\'T LOOK DOWN.' : 'DON\'T LOOK DOWN.', there ? GREEN : '#ffffff', 300, 70, there ? GREEN : undefined);
 });

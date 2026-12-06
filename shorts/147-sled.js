@@ -1,5 +1,5 @@
 // PULL YOUR OWN WEIGHT. Kai drags a sled loaded with MY GOALS up a snowy hill, rope over his shoulder, leaning into every step.
-const K = require('../engine/kit'); const M = require('../engine/motion');
+const K = require('../engine/kit'); const M = require('../engine/motion'); const D = require('./detail');
 const { GREEN, lerp, prog, at, card, line, circle, rnd } = K;
 const { dark, label, makeShort, title, camera, confetti, spot } = require('./lib');
 const CUT = 6.8; const S = 0.72; const TOPX = 860; const DONE = 5.2;
@@ -15,5 +15,6 @@ module.exports = makeShort(CUT, (t) => {
     else { const p = M.onGround(M.gait(120, d, 0, S, 'walk', { profile: true, stride: 70, lean: 28 }), hill); const sh = [p.hip[0] + 60 * S, p.hip[1] - 120 * S];
       M.figure({ spec: 'kai', ...p, handR: [sh[0] + 10, sh[1] + 6], handL: [sh[0] - 4, sh[1] + 30], expr: 'determined' }); line([[sh[0] + 6, sh[1] + 8], [sx + 80, sy - 30]], '#ced4da', 4); }
   });
+  D.finish(t, { vignette: 0.55 });
   title(up ? 'YOU PULLED IT UP.' : 'PULL YOUR OWN WEIGHT.', up ? GREEN : '#ffffff', 300, 66, up ? GREEN : undefined);
 });

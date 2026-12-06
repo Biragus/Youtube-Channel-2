@@ -1,5 +1,5 @@
 // ONE MORE SKIP. Kai throws side-arm across the lake: 1 skip, sinks. 3 skips. Then one that skips, and skips, and skips to the far shore.
-const K = require('../engine/kit'); const M = require('../engine/motion');
+const K = require('../engine/kit'); const M = require('../engine/motion'); const D = require('./detail');
 const { GREEN, lerp, prog, at, card, line, circle } = K;
 const { dark, label, makeShort, title, camera, pill, confetti } = require('./lib');
 const CUT = 6.8; const WY = 1300; const S = 0.9; const KX = 200; const THROWS = [[0.6, 1], [2.0, 3], [3.4, 9]]; const FLY = 1.6;
@@ -20,5 +20,6 @@ module.exports = makeShort(CUT, (t) => {
     if (win) confetti(t, THROWS[2][0] + FLY, 900, 800, 300);
   });
   K.at(540, 430, 1, () => pill(win ? 'ALL THE WAY' : `SKIPS: ${best}`, 0, 0, 30, win ? GREEN : '#ffffff', { border: win ? GREEN : undefined }));
+  D.finish(t, { vignette: 0.55 });
   title(win ? 'ALL THE WAY ACROSS.' : 'ONE MORE SKIP.', win ? GREEN : '#ffffff', 300, 70, win ? GREEN : undefined);
 });

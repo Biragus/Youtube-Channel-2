@@ -1,11 +1,12 @@
 // CUT THROUGH. A log labelled PROCRASTINATION. Kai saws, stroke after stroke, the cut creeps down; the log splits and drops.
-const K = require('../engine/kit'); const M = require('../engine/motion'); const A = require('../engine/actions');
+const K = require('../engine/kit'); const M = require('../engine/motion'); const A = require('../engine/actions'); const BD = require('./backdrops'); const D = require('./detail');
 const { GREEN, lerp, prog, at, card, line, circle, rnd } = K;
 const { dark, label, makeShort, title, camera, impact, pill, confetti } = require('./lib');
 const CUT = 6.8; const FY = 1400; const S = 1.0; const KX = 280; const LX = 620; const LY = FY - 210; const DONE = 5.0;
 module.exports = makeShort(CUT, (t) => {
-  dark(900); const depth = Math.min(1, prog(t, 0.4, DONE)); const split = t > DONE; const st = Math.sin(t * 9);
+  const depth = Math.min(1, prog(t, 0.4, DONE)); const split = t > DONE; const st = Math.sin(t * 9);
   camera({ x: 560, y: 1120, z: 1.06, shake: impact(t, DONE, 14), t }, () => {
+    BD.country(t, FY); D.mono('#2a2a40', 0.3);
     line([[60, FY], [1020, FY]], 'rgba(255,255,255,0.15)', 4);
     for (const sx of [LX - 170, LX + 170]) { line([[sx - 60, FY], [sx, LY + 70]], '#6b4a2f', 12); line([[sx + 60, FY], [sx, LY + 70]], '#6b4a2f', 12); }
     const f = split ? prog(t, DONE, DONE + 0.7) : 0;
@@ -19,5 +20,6 @@ module.exports = makeShort(CUT, (t) => {
     if (split) confetti(t, DONE + 0.2, LX, LY - 500, 300);
   });
   K.at(540, 420, 1, () => pill(split ? 'DONE' : `${Math.round(depth * 100)}% THROUGH`, 0, 0, 30, split ? GREEN : '#ffffff', { border: split ? GREEN : undefined }));
+  D.finish(t, { vignette: 0.55 });
   title(split ? 'CUT THROUGH IT.' : 'ONE STROKE AT A TIME.', split ? GREEN : '#ffffff', 300, 66, split ? GREEN : undefined);
 });

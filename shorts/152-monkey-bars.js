@@ -1,5 +1,5 @@
 // DON'T LET GO. Monkey bars over a gap labelled QUIT. Kai swings bar to bar, hand over hand, arms shaking at the middle; he reaches the platform.
-const K = require('../engine/kit'); const M = require('../engine/motion');
+const K = require('../engine/kit'); const M = require('../engine/motion'); const D = require('./detail');
 const { GREEN, lerp, prog, at, card, line } = K;
 const { dark, label, makeShort, title, camera, confetti, spot } = require('./lib');
 const CUT = 6.8; const BY = 900; const S = 0.82; const X0 = 140; const GAPB = 95; const NB = 7; const PER = 0.65; const T0 = 0.4; const DONE = T0 + (NB - 1) * PER;
@@ -16,5 +16,6 @@ module.exports = makeShort(CUT, (t) => {
       const hMove = [lerp(bar(i), bar(Math.min(NB - 1, i + 1)), reach), BY - Math.sin(reach * Math.PI) * 30]; const hipX = lerp(bar(i), bar(Math.min(NB - 1, i + 1)), M.smooth(k)) - 10 + Math.sin(k * Math.PI * 2) * 14; const hy = BY + 222 + shake + swing * 8;
       const hcx = (hMove[0] + hBack[0]) / 2; M.figure({ spec: 'kai', hip: [hcx - 84, BY + 192 + shake], ground: BY + 300, s: S, profile: true, lean: Math.sin(k * Math.PI * 2) * 6, tilt: -12, footL: [hcx - 110 - swing * 30, BY + 300], footR: [hcx - 70 + swing * 30, BY + 290], handL: lead ? hMove : hBack, handR: lead ? hBack : hMove, elbow: 1, expr: v > 2.5 && v < 4 ? 'tired' : 'determined' }); }
   });
+  D.finish(t, { vignette: 0.55 });
   title(done ? 'YOU DIDN\'T LET GO.' : 'DON\'T LET GO.', done ? GREEN : '#ffffff', 300, 74, done ? GREEN : undefined);
 });

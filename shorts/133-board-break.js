@@ -1,12 +1,13 @@
 // BREAK THROUGH. A board labelled FEAR on two blocks. Kai raises his hand and stops short. Breathes. Second strike: it snaps in two.
-const K = require('../engine/kit'); const M = require('../engine/motion'); const A = require('../engine/actions');
+const K = require('../engine/kit'); const M = require('../engine/motion'); const A = require('../engine/actions'); const BD = require('./backdrops'); const D = require('./detail');
 const { GREEN, RED, lerp, prog, at, card, line, circle } = K;
 const { dark, label, makeShort, title, camera, impact, confetti, spot } = require('./lib');
 const CUT = 6.8; const FY = 1400; const S = 1.1; const KX = 380; const BX = 600; const BY = FY - 230; const T1 = 1.5; const T2 = 3.8;
 module.exports = makeShort(CUT, (t) => {
-  dark(900); const broke = t > T2 + 0.18;
+  const broke = t > T2 + 0.18;
   const raise = (a) => M.smooth(prog(t, a - 0.7, a - 0.1)); const strike = (a) => M.smoother(prog(t, a, a + 0.18));
   camera({ x: 540, y: lerp(1150, 1180, prog(t, T2 - 0.6, T2)), z: lerp(1.05, 1.18, M.smooth(prog(t, T2 - 0.8, T2))) - (broke ? 0.12 * M.smooth(prog(t, T2 + 0.2, T2 + 0.8)) : 0), shake: impact(t, T2 + 0.18, 22) + impact(t, T1 + 0.15, 4), t }, () => {
+    BD.gym(t, FY); D.mono('#272b3c', 0.3);
     line([[60, FY], [1020, FY]], 'rgba(255,255,255,0.15)', 4);
     for (const bx of [BX - 110, BX + 110]) card(bx - 45, BY + 20, 90, FY - BY - 20, '#495057', 6, '#343a40', 4);
     if (broke) spot(BX, BY, 300, 'rgba(255,214,120,0.35)');
@@ -22,5 +23,6 @@ module.exports = makeShort(CUT, (t) => {
     if (broke) for (let i = 0; i < 10; i++) { const k = prog(t, T2 + 0.18, T2 + 0.8); K.alpha(1 - k, () => circle(BX + Math.cos(i) * k * 200, BY + Math.sin(i * 1.7) * k * 140, 6, '#c9a77a')); }
     if (broke) confetti(t, T2 + 0.5, BX, BY - 600, 300);
   });
+  D.finish(t, { vignette: 0.55 });
   title(broke ? 'FEAR BREAKS.' : (t > T1 + 0.3 ? 'BREATHE. AGAIN.' : 'BREAK THROUGH.'), broke ? GREEN : '#ffffff', 300, 74, broke ? GREEN : undefined);
 });
