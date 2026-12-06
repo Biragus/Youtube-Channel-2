@@ -20,9 +20,12 @@ if (at > 0) { // stills for checking: --still 2,6,10
 }
 (async () => {
   const out = path.join(OUT, NOCTA ? `${name}-no-cta.mp4` : `${name}.mp4`);
+  // a short can bring its own sound (audio(sampleRate) -> mono Float32Array); otherwise the track is silent
+  let audioIn = ['-f', 'lavfi', '-i', 'anullsrc=r=44100:cl=stereo'];
+  if (short.audio) { const pcm = short.audio(44100); const raw = path.join(OUT, `${name}.f32`); fs.writeFileSync(raw, Buffer.from(pcm.buffer)); audioIn = ['-f', 'f32le', '-ar', '44100', '-ac', '1', '-i', raw]; }
   const ff = spawn('ffmpeg', ['-loglevel', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgba', '-s', `${W}x${H}`, '-r', String(FPS), '-i', '-',
-    '-f', 'lavfi', '-i', 'anullsrc=r=44100:cl=stereo', '-shortest', '-c:v', 'libx264', '-preset', 'medium', '-crf', '24', '-pix_fmt', 'yuv420p', '-c:a', 'aac', out], { stdio: ['pipe', 'inherit', 'inherit'] });
+    ...audioIn, '-shortest', '-c:v', 'libx264', '-preset', 'medium', '-crf', '24', '-pix_fmt', 'yuv420p', '-c:a', 'aac', out], { stdio: ['pipe', 'inherit', 'inherit'] });
   const n = Math.round(DUR * FPS);
   for (let i = 0; i < n; i++) { frame(i / FPS); if (!ff.stdin.write(canvas.data())) await new Promise((r) => ff.stdin.once('drain', r)); }
-  ff.stdin.end(); await new Promise((r) => ff.on('close', r)); console.log('wrote', out);
+  ff.stdin.end(); await new Promise((r) => ff.on('close', r)); try { fs.unlinkSync(path.join(OUT, `${name}.f32`)); } catch (e) {} console.log('wrote', out);
 })();
