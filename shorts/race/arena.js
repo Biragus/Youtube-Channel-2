@@ -5,7 +5,7 @@
 const { rng } = require('./cage');
 class Arena {
   constructor(o) { this.o = o; this.reset(); }
-  reset() { const o = this.o; this.t = 0; this.rand = rng(o.seed ?? 1); this.cap = o.cap ?? 6000; this.n = 0; this.virtual = 0;
+  reset() { const o = this.o; this.t = 0; this.rand = rng(o.seed ?? 1); this.cap = o.cap ?? 120000; this.n = 0; this.virtual = 0;
     this.layers = (o.layers ?? [{ size: o.size, hp: o.hp }]).map((l) => ({ ...l, hp0: l.hp, broke: null })); this.li = 0; this.outer = this.layers[this.layers.length - 1].size;
     this.x = new Float64Array(this.cap); this.y = new Float64Array(this.cap); this.vx = new Float64Array(this.cap); this.vy = new Float64Array(this.cap); this.r = new Float64Array(this.cap);
     this.free = false; this.broke = null; this.events = []; this.dealt = 0;
@@ -24,11 +24,11 @@ class Arena {
       if (this.y[i] < lo + r) { this.y[i] = 2 * (lo + r) - this.y[i]; this.vy[i] = Math.abs(this.vy[i]); hit = 1; } else if (this.y[i] > hi - r) { this.y[i] = 2 * (hi - r) - this.y[i]; this.vy[i] = -Math.abs(this.vy[i]); hit = 1; }
       // keep a ball inside even if it moved more than a cage width in one step
       this.x[i] = Math.min(hi - r, Math.max(lo + r, this.x[i])); this.y[i] = Math.min(hi - r, Math.max(lo + r, this.y[i]));
-      if (!hit) continue; hits++; w += o.grow ? (r / o.r) ** (o.wPow ?? 2) : (o.speedMul ? Math.hypot(this.vx[i], this.vy[i]) / o.speed : 1); // bigger and faster balls hit harder
+      if (!hit) continue; if (this.stopAt !== undefined && this.t >= this.stopAt) continue; hits++; w += 1; // every hit takes exactly 1 HP
       if (o.speedMul) { const sp = Math.hypot(this.vx[i], this.vy[i]); const k = Math.min(o.maxSpeed ?? 40000, sp * o.speedMul) / sp; this.vx[i] *= k; this.vy[i] *= k; }
       if (o.grow) this.r[i] = Math.min(maxR, r * o.grow);
-      if (o.clone && this.rand() < o.clone) { const a = (this.rand() - 0.5) * 1.6; const c = Math.cos(a); const s = Math.sin(a); const grp = this.virtual / this.n; if (this.add(this.x[i], this.y[i], this.vx[i] * c - this.vy[i] * s, this.vx[i] * s + this.vy[i] * c, r)) this.virtual += 1; else this.virtual += grp; } }
-    if (!this.free && hits) { const mult = Math.max(1, this.virtual / this.n); const dmg = w * (o.damage ?? 1) * mult; this.dealt += dmg; this.events.push([this.t, hits]);
+      if (o.clone && this.rand() < o.clone) { const a = (this.rand() - 0.5) * 1.6; const c = Math.cos(a); const s = Math.sin(a); if (this.add(this.x[i], this.y[i], this.vx[i] * c - this.vy[i] * s, this.vx[i] * s + this.vy[i] * c, r)) this.virtual += 1; else this.overflow = true; } }
+    if (!this.free && hits) { const dmg = w; this.dealt += dmg; this.events.push([this.t, hits]);
       const L = this.layers[this.li]; L.hp -= dmg; if (L.hp <= 0) { L.hp = 0; L.broke = this.t; if (this.li < this.layers.length - 1) this.li++; else { this.free = true; this.broke = this.t; } } }
     this.t += dt; }
   to(t) { if (t < this.t - 1e-9) this.reset(); const dt = 1 / 240; while (this.t + dt <= t + 1e-9) this.step(dt); }
