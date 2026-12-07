@@ -16,12 +16,13 @@ class Arena {
   bounds() { const L = this.layers[this.li].size; const off = (this.outer - L) / 2; return [off, off + L]; }
   hp() { return this.layers.reduce((s, l) => s + Math.max(0, l.hp), 0); }
   hp0() { return this.layers.reduce((s, l) => s + l.hp0, 0); }
-  step(dt) { const o = this.o; const n = this.n; let w = 0; let hits = 0; const [lo, hi] = this.bounds(); const maxR = (hi - lo) * 0.46;
+  step(dt) { const o = this.o; const n = this.n; let w = 0; let hits = 0; const [lo, hi] = this.bounds(); const maxR = (hi - lo) * (o.maxFrac ?? 0.46);
     for (let i = 0; i < n; i++) { this.x[i] += this.vx[i] * dt; this.y[i] += this.vy[i] * dt;
       if (this.free) { this.vy[i] += 1800 * dt; continue; }
       const r = this.r[i]; let hit = 0;
-      if (this.x[i] < lo + r) { this.x[i] = 2 * (lo + r) - this.x[i]; this.vx[i] = Math.abs(this.vx[i]); hit = 1; } else if (this.x[i] > hi - r) { this.x[i] = 2 * (hi - r) - this.x[i]; this.vx[i] = -Math.abs(this.vx[i]); hit = 1; }
-      if (this.y[i] < lo + r) { this.y[i] = 2 * (lo + r) - this.y[i]; this.vy[i] = Math.abs(this.vy[i]); hit = 1; } else if (this.y[i] > hi - r) { this.y[i] = 2 * (hi - r) - this.y[i]; this.vy[i] = -Math.abs(this.vy[i]); hit = 1; }
+      // a bounce counts only when the ball is moving into the wall (a ball that just grew into a wall is pushed back, not counted)
+      if (this.x[i] < lo + r) { if (this.vx[i] < 0) { this.x[i] = 2 * (lo + r) - this.x[i]; this.vx[i] = -this.vx[i]; hit = 1; } } else if (this.x[i] > hi - r) { if (this.vx[i] > 0) { this.x[i] = 2 * (hi - r) - this.x[i]; this.vx[i] = -this.vx[i]; hit = 1; } }
+      if (this.y[i] < lo + r) { if (this.vy[i] < 0) { this.y[i] = 2 * (lo + r) - this.y[i]; this.vy[i] = -this.vy[i]; hit = 1; } } else if (this.y[i] > hi - r) { if (this.vy[i] > 0) { this.y[i] = 2 * (hi - r) - this.y[i]; this.vy[i] = -this.vy[i]; hit = 1; } }
       // keep a ball inside even if it moved more than a cage width in one step
       this.x[i] = Math.min(hi - r, Math.max(lo + r, this.x[i])); this.y[i] = Math.min(hi - r, Math.max(lo + r, this.y[i]));
       if (!hit) continue; if (this.stopAt !== undefined && this.t >= this.stopAt) continue; hits++; w += 1; // every hit takes exactly 1 HP
