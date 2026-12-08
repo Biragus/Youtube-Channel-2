@@ -97,14 +97,14 @@ function mouth(ctx, x, y, kind, color = '#ffffff') {
 // short middle-part hair (curtains): volume on top, a centre part, two locks sweeping out to the temples, sheen strands
 function middlePart(ctx, hx, hy, R, look) {
   const px = hx + Math.max(-1, Math.min(1, look)) * 10 + (Math.abs(look) > 1 ? look * 5 : 0); const top = hy - R - 26;
-  const base = '#262932'; const dark = '#15161b';
+  const base = SKIN; const dark = SKIN; // same colour as the head; only the shine strands and rim show the hair
   ctx.save();
   // back and top volume
   ctx.fillStyle = dark; ctx.beginPath(); ctx.moveTo(hx - R - 6, hy + 4); ctx.bezierCurveTo(hx - R - 14, hy - R, hx - 30, top - 8, px, top - 6); ctx.bezierCurveTo(hx + 30, top - 8, hx + R + 14, hy - R, hx + R + 6, hy + 4);
   ctx.lineTo(hx + R - 4, hy + 4); ctx.lineTo(hx - R + 4, hy + 4); ctx.closePath(); ctx.fill();
   // the two curtains
   for (const sd of [-1, 1]) {
-    const g = ctx.createLinearGradient(px, top, hx + sd * R, hy); g.addColorStop(0, '#3a3e4a'); g.addColorStop(0.5, base); g.addColorStop(1, dark); ctx.fillStyle = g;
+    ctx.fillStyle = SKIN;
     ctx.beginPath(); ctx.moveTo(px, top + 2);
     ctx.bezierCurveTo(px + sd * 44, top - 10, hx + sd * (R + 20), hy - R + 2, hx + sd * (R + 9), hy - 6); // outer edge down to the temple
     ctx.quadraticCurveTo(hx + sd * (R + 4), hy + 14, hx + sd * (R - 12), hy + 6); // the tip curls in by the ear
@@ -147,8 +147,6 @@ function drawHead(ctx, c, hx, hy, exprName = 'neutral', look = 0) {
   }
 
   ctx.fillStyle = SKIN; ctx.beginPath(); ctx.arc(hx, hy, R, 0, Math.PI * 2); ctx.fill();
-  if (DETAIL.on) { const g = ctx.createRadialGradient(hx - R * 0.4, hy - R * 0.45, R * 0.1, hx, hy, R * 1.05); g.addColorStop(0, 'rgba(255,255,255,0.13)'); g.addColorStop(0.55, 'rgba(255,255,255,0.03)'); g.addColorStop(1, 'rgba(0,0,0,0.25)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(hx, hy, R, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = 'rgba(160,190,255,0.22)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(hx, hy, R - 2, rad(200), rad(260)); ctx.stroke(); }
 
   // hair on top of the head
   const cap = (a0, a1, extra = 3) => { ctx.beginPath(); ctx.arc(hx, hy, R + extra, rad(a0), rad(a1)); ctx.closePath(); ctx.fill(); };
@@ -186,6 +184,8 @@ function drawHead(ctx, c, hx, hy, exprName = 'neutral', look = 0) {
     for (const s of [-1, 1]) { ctx.beginPath(); ctx.arc(hx + s * (R - 4), hy + 44, 9, 0, Math.PI * 2); ctx.stroke(); }
   }
 
+  if (DETAIL.on) { const g = ctx.createRadialGradient(hx - R * 0.4, hy - R * 0.45, R * 0.1, hx, hy, R * 1.25); g.addColorStop(0, 'rgba(255,255,255,0.13)'); g.addColorStop(0.55, 'rgba(255,255,255,0.03)'); g.addColorStop(1, 'rgba(0,0,0,0.25)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(hx, hy, R + 14, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = 'rgba(160,190,255,0.22)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(hx, hy, R - 2, rad(200), rad(260)); ctx.stroke(); }
   // face
   const fx = hx + look * 9; const fy = hy - 2;
   eye(ctx, fx - 24, fy, -1, e.eyes); eye(ctx, fx + 24, fy, 1, e.eyes);
