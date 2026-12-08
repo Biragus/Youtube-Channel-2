@@ -80,10 +80,38 @@ const bigNum = (label, value, x, y, color) => { at(x, y, 1, () => { D.grad(-220,
 // the standard set: back wall (one hue), then desk, lamp, laptop and props in colour
 function set(t, o = {}) { roomBack(t); D.mono('#252c48', 0.3); const top = desk(380); lamp(400, top, o.lamp ?? 1); mug(860, top); if (o.noodles) noodles(470, top); laptop(700, top, 0.5, o.screen ?? ((tt) => terminal(t, 1))); return top; }
 
+// ---- the opening: DAY 1 on screen from the first frame, and a little pixel pet hopping across the letters --------------
+const PET = ['..XXXXXXXX..', '..XEXXXXEX..', 'XXXEXXXXEXXX', 'XXXXXXXXXXXX', '..XXXXXXXX..', '..X.X..X.X..'];
+// the pet, feet at (x, y); sq > 0 squashes (landing), sq < 0 stretches (in the air); blink closes the eyes
+function pet(x, y, sq = 0, blink = 0, px = 18) { const w = 12 * px; const h = 6 * px; const g = c(); g.save(); g.translate(x, y); g.scale(1 + sq * 0.5, 1 - sq);
+  g.fillStyle = 'rgba(0,0,0,0.35)'; g.beginPath(); g.ellipse(0, 4, w * 0.42, 9, 0, 0, Math.PI * 2); g.fill();
+  PET.forEach((row, r) => [...row].forEach((ch, q) => { if (ch === '.') return; const X = -w / 2 + q * px; const Y = -h + r * px;
+    if (ch === 'E') { g.fillStyle = '#d97757'; g.fillRect(X, Y, px + 0.5, px + 0.5); if (blink < 0.5 || r === 2) { g.fillStyle = '#1a1210'; g.fillRect(X + 2, Y + (blink >= 0.5 ? px * 0.5 : 0), px - 4, blink >= 0.5 ? 3 : px + 0.5); } return; }
+    g.fillStyle = r === 0 ? '#ec9a7c' : (r >= 4 ? '#b85c3f' : '#d97757'); g.fillRect(X, Y, px + 0.5, px + 0.5); }));
+  g.fillStyle = 'rgba(255,255,255,0.18)'; g.fillRect(-w / 2 + 2 * px, -h, 8 * px, 4); g.restore(); }
+function dayOne(t) {
+  const size = 260; const sp = 12; const word = 'DAY 1'; const g = c(); g.save(); g.font = `900 ${size}px Inter`; g.letterSpacing = `${sp}px`;
+  const ws = [...word].map((ch) => g.measureText(ch).width); g.restore(); const total = ws.reduce((a, b) => a + b, 0); let x0 = 540 - total / 2;
+  const cx = ws.map((w) => { const m = x0 + (w - sp) / 2; x0 += w; return m; }); const Y = 820; const TOP = Y - size * 0.36 - 10;
+  // hops: from below the left edge, onto D, A, Y, then the 1
+  const stops = [[-120, Y + 240, 0.05], [cx[0], TOP, 0.55], [cx[1], TOP, 1.0], [cx[2], TOP, 1.45], [cx[4], TOP, 2.05]];
+  const landed = (j) => t - stops[j][2]; let px = stops[0][0]; let py = stops[0][1]; let sq = 0; let air = false;
+  for (let j = 1; j < stops.length; j++) { const [ax, ay, ta] = stops[j - 1]; const [bx, by, tb] = stops[j]; const lift = ta + 0.08;
+    if (t >= ta && t < lift && j > 1) { sq = 0.22 * Math.sin((t - ta) / 0.08 * Math.PI / 2); px = ax; py = ay; break; } // crouch before the jump
+    if (t >= lift && t < tb) { const u = (t - lift) / (tb - lift); px = lerp(ax, bx, u); py = lerp(ay, by, u) - Math.sin(u * Math.PI) * (j === 1 ? 260 : 150); sq = -0.12 * Math.sin(u * Math.PI); air = true; break; }
+    if (t >= tb) { px = bx; py = by; const k = t - tb; sq = k < 0.25 ? 0.3 * Math.exp(-k * 14) * Math.cos(k * 30) : 0; } }
+  // the text pops in on the first frame; each letter dips when the pet lands on it
+  const k = t < 0.22 ? 1 + Math.sin(t / 0.22 * Math.PI) * 0.12 - (1 - t / 0.22) ** 3 * 0.4 : 1;
+  at(540, Y, k, () => { [...word].forEach((ch, i) => { if (ch === ' ') return; const j = [1, 2, 3, null, 4][i]; const lt = j ? landed(j) : -1; const dip = lt > 0 ? 18 * Math.exp(-lt * 8) * Math.cos(lt * 16) : 0;
+    T(ch, cx[i] - 540, dip, size, '#ffffff', { glow: GREEN, blur: 50 }); }); });
+  // after the last landing it settles, bobs gently and blinks
+  const settle = t > 2.4 ? Math.abs(Math.sin((t - 2.4) * 3)) * 0.04 : 0; const blink = (t > 2.6 && (t - 2.6) % 1.6 < 0.12) ? 1 : 0;
+  if (t > 0.05) pet(px, py + (air ? 0 : 0), sq + settle, blink); }
+
 // ---- the shots, one per line ---------------------------------------------------------------------
 const shots = [
-  (t, d) => { K.bg('#0b0d16', '#000000', 540, 960, 1300); const k = pop(t, 0.4); if (t > 0.4) at(540, 820, k, () => T('DAY 1', 0, 0, 260, '#ffffff', { spacing: 12, glow: GREEN, blur: 50 }));
-    alpha(prog(t, 1.4, 2.0), () => { at(540, 1260, 1, () => { K.laptop(0, 0, 0.75, () => terminal(t, Math.floor(prog(t, 1.6, 4.2) * 8))); }); D.glow(540, 1100, 420, 'rgba(81,207,102,0.18)'); }); },
+  (t, d) => { K.bg('#0b0d16', '#000000', 540, 960, 1300); dayOne(t);
+    alpha(prog(t, 2.6, 3.2), () => { at(540, 1260, 1, () => { K.laptop(0, 0, 0.75, () => terminal(t, Math.floor(prog(t, 2.8, 4.1) * 8))); }); D.glow(540, 1100, 420, 'rgba(81,207,102,0.18)'); }); },
   (t, d) => L.camera({ x: 560, y: 1080, z: lerp(1.0, 1.06, t / d), t }, () => { set(t); chair(560); standFront('kai', 520, t, 'wave', talk(t, 'happy', 'laugh'), { look: 0 }); }),
   (t, d) => { L.camera({ x: 540, y: 820, z: 2.6, t }, () => { set(t); chair(560); standFront('kai', 520, t, 'stand', t < 1.4 ? 'smile' : talk(t, 'smug', 'smile'), { look: M.keys(t, [[1.0, 0], [1.45, -0.75], [2.5, -0.75], [2.95, 0]]) }); }); },
   (t, d) => L.camera({ x: lerp(620, 560, sm(t / d)), y: 1100, z: lerp(1.25, 1.08, sm(t / d)), t }, () => { const top = set(t, { noodles: true }); sitAt('kai', 380, t, { typing: false, expr: 'tired', lean: 4, tilt: 10, handR: [560, top - 30], handL: [520, top - 20] });
@@ -113,7 +141,7 @@ const shots = [
 const TALK = new Set([1, 2, 9, 12]); // shots where Kai faces us and says the line on camera
 // sound for shorts/daily/mix.js: [name, line index, offset in the shot, multiplier (<= 1), max length]
 const music = [['curious', 0], ['drive', 25.0]];
-const sfx = [['boom', 0, 0.4, 0.6], ['typing', 4, 0.2, 1, 2.3], ['error', 5, 1.2, 0.33], ['counter', 6, 1.2, 1, 0.6], ['typing', 7, 0.6, 0.5, 3.6],
+const sfx = [['boom', 0, 0, 0.6], ['send', 0, 0.55, 0.6], ['send', 0, 1.0, 0.6], ['send', 0, 1.45, 0.6], ['send', 0, 2.05, 0.8], ['typing', 4, 0.2, 1, 2.3], ['error', 5, 1.2, 0.33], ['counter', 6, 1.2, 1, 0.6], ['typing', 7, 0.6, 0.5, 3.6],
   ['send', 7, 1.6], ['send', 7, 2.2], ['send', 7, 2.8], ['chime', 10, 0.7], ['notif', 12, 0.2], ['notif', 12, 2.2], ['typing', 13, 1.3, 0.5, 2.6]];
 module.exports = { cut: DUR, duration: DUR, lines, words, voice: VOICE, music, sfx, draw: (time) => {
   const i = Math.max(0, lines.findIndex((l) => time < l.end)); const l = lines[i === -1 ? lines.length - 1 : i]; const lt = time - l.start; K.setTime(lt);
@@ -121,5 +149,5 @@ module.exports = { cut: DUR, duration: DUR, lines, words, voice: VOICE, music, s
   c().fillStyle = '#000000'; c().fillRect(0, 0, 1080, 1920); shots[Math.min(i === -1 ? lines.length - 1 : i, shots.length - 1)](lt, l.end - l.start);
   D.finish(time, { vignette: 0.5 }); L.watermark();
   // a quick white flash on each cut, a fade in and out
-  const since = lt; if (i > 0 && since < 0.12) L.shade('#ffffff', 0.25 * (1 - since / 0.12)); L.shade('#000000', Math.max(1 - Math.min(1, time / 0.25), prog(time, DUR - 0.5, DUR)));
+  const since = lt; if (i > 0 && since < 0.12) L.shade('#ffffff', 0.25 * (1 - since / 0.12)); L.shade('#000000', Math.max(0, prog(time, DUR - 0.5, DUR)));
 } };
