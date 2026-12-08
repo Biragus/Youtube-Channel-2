@@ -4,6 +4,7 @@ const K = require('../../engine/kit'); const M = require('../../engine/motion');
 const { GREEN, GOLD, RED, lerp, prog, easeOut, pop, at, alpha, card, line, circle, T, rnd } = K;
 const L = require('../lib');
 const c = () => K.ctx(); const sm = M.smooth; const FL = 1440; const S = 1.5;
+const DET = require('../../engine/characters').DETAIL; DET.on = true; // shaded, detailed rig for this series
 
 // ---- the script (timing at ~2.7 words a second; retimed once the voice exists) ---------------------------
 const SCRIPT = [
@@ -35,7 +36,7 @@ function roomBack(t, o = {}) { // wall, window with the city, shelf, posters (la
   D.grad(110, 640, 220, 290, '#3a3550', '#2a2640', 6); K.ctx().strokeStyle = '#6b4a2f'; K.ctx().lineWidth = 8; K.ctx().strokeRect(110, 640, 220, 290); for (let i = 0; i < 3; i++) circle(170 + i * 50, 760 + (i % 2) * 40, 26, ['#ff6b6b', '#ffd43b', '#4dabf7'][i]);
   D.grad(-400, FL, 1900, 600, '#4a3a2e', '#241a14'); for (let i = 0; i < 20; i++) line([[-400 + i * 110, FL], [-420 + i * 110, FL + 600]], 'rgba(0,0,0,0.25)', 2);
 }
-function desk(x, s = S) { const top = FL - 205 * s; D.shadow(x + 230 * s, FL + 6, 300 * s, 0.5); D.grad(x, top, 470 * s, 22 * s, '#b98a5e', '#8a5a3c', 6); D.grad(x + 20 * s, top + 22 * s, 18 * s, 183 * s, '#6b4a2f', '#3b2a20'); D.grad(x + 430 * s, top + 22 * s, 18 * s, 183 * s, '#6b4a2f', '#3b2a20'); return top; }
+function desk(x, s = S) { const top = FL - 140 * s; D.shadow(x + 230 * s, FL + 6, 300 * s, 0.5); D.grad(x, top, 470 * s, 22 * s, '#b98a5e', '#8a5a3c', 6); D.grad(x + 20 * s, top + 22 * s, 18 * s, 118 * s, '#6b4a2f', '#3b2a20'); D.grad(x + 430 * s, top + 22 * s, 18 * s, 118 * s, '#6b4a2f', '#3b2a20'); return top; }
 function chair(x, s = S, seat = FL - 105 * s) { D.grad(x - 60 * s, seat, 130 * s, 16 * s, '#3a3f4b', '#23262e', 8); D.grad(x - 64 * s, seat - 170 * s, 18 * s, 180 * s, '#3a3f4b', '#23262e', 6); line([[x, seat + 16 * s], [x, FL - 20]], '#23262e', 8 * s); line([[x - 50 * s, FL - 6], [x + 50 * s, FL - 6]], '#23262e', 8 * s); }
 function lamp(x, top, on = 1) { line([[x, top], [x + 40, top - 200]], '#495057', 8); line([[x + 40, top - 200], [x + 110, top - 170]], '#495057', 8); D.grad(x + 80, top - 196, 90, 50, '#ffd43b', '#c99a1e', 20); if (on) { D.cone(x + 125, top - 150, 360, 170, 'rgba(255,214,140,0.22)'); D.glow(x + 125, top - 150, 160, 'rgba(255,220,150,0.35)'); } }
 function noodles(x, y) { D.shadow(x, y + 2, 40, 0.4); D.grad(x - 30, y - 60, 60, 60, '#f8f9fa', '#ced4da', 6); D.grad(x - 30, y - 60, 60, 18, '#e03131', '#a61e1e', 4); for (let i = 0; i < 2; i++) { const k = ((K.ctx().__t ?? 0) + i * 0.5) % 1; } line([[x - 6, y - 60], [x + 18, y - 110]], '#d9b38c', 4); }
@@ -45,12 +46,25 @@ function laptop(x, y, s, draw, glowCol = 'rgba(120,200,255,0.28)') { D.shadow(x,
 const terminal = (t, n = 8) => { D.grad(0, 0, 640, 400, '#0b0f14', '#05070a'); card(0, 0, 640, 30, '#1a1d24', 0); for (let i = 0; i < 3; i++) circle(18 + i * 22, 15, 6, ['#ff6b6b', '#ffd43b', '#51cf66'][i]);
   const rows = ['> claude', '  building your website...', '  ✓ index.html', '  ✓ styles.css', '  ✓ app.js', '  rendering video...', '  ✓ day-001.mp4', '  done in 41s'];
   rows.slice(0, n).forEach((r, i) => T(r, 24, 60 + i * 40, 24, i === 0 ? '#51cf66' : (r.includes('✓') ? '#69db7c' : '#adb5bd'), { align: 'left', mono: true, weight: 700 })); if (Math.floor(t * 2) % 2) card(24 + 14 * (rows[Math.min(n, rows.length) - 1] ?? '').length, 40 + Math.min(n, rows.length - 1) * 40 + 32, 14, 24, '#51cf66', 0); };
-// seated side-on at the desk, typing; scaled from the film numbers
-function sitAt(spec, x, t, o = {}) { const k = S / 1.05; chair(x - 10, S, FL - 155 * k + 30); const ty = Math.sin(t * 18) * (o.typing === false ? 0 : 1); M.sit(spec, x, FL, S, t, { seat: FL - 155 * k, lean: o.lean ?? 10, tilt: o.tilt, handL: o.handL ?? [x + 180 * k, FL - 232 * k + ty * 5], handR: o.handR ?? [x + 220 * k, FL - 232 * k - ty * 5], elbow: -1, expr: o.expr ?? 'determined', look: o.look ?? 0.4 }); }
+// seated side-on at the desk (profile), feet planted, hands on the keyboard; typing is a soft alternating tap with pauses
+const SEAT = FL - 88 * S;
+function sitAt(spec, x, t, o = {}) {
+  chair(x - 6, S, SEAT + 6); const top = FL - 140 * S; const br = Math.sin(t * 2.1) * 1.6;
+  const on = o.typing === false ? 0 : sm(0.5 + 0.5 * Math.sin(t * 0.9 + 1.3) * 1.6); // bursts of typing with short rests
+  const tap = (ph) => Math.max(0, Math.sin(t * 13 + ph)) ** 2 * 9 * on;
+  const kb = [x + 175, top - 10];
+  const hl = o.handL ?? [kb[0] - 14 + Math.sin(t * 3.1) * 3 * on, kb[1] - tap(0)];
+  const hr = o.handR ?? [kb[0] + 22 + Math.sin(t * 2.7 + 1) * 3 * on, kb[1] - tap(Math.PI)];
+  M.figure({ spec, hip: [x, SEAT + br], ground: FL, s: S, profile: true, footL: [x + 92 * S, FL], footR: [x + 112 * S, FL], lean: (o.lean ?? 12) + Math.sin(t * 1.3) * 1.2, tilt: (o.tilt ?? 6) + Math.sin(t * 0.8) * 2 + on * Math.sin(t * 6.5) * 0.8,
+    handL: hl, handR: hr, elbow: -1, expr: o.expr ?? 'determined' }); }
 // standing, facing the viewer, with a soft floor shadow (rig pose names: wave, crossed, shrug, point...)
 function standFront(spec, x, t, pose, expr, o = {}) { D.shadow(x, FL + 4, 130 * (o.s ?? S), 0.5); K.who(spec, { x, y: FL, s: o.s ?? S, pose, expr, look: o.look ?? 0 }); }
-// talking: the mouth opens and closes while the line plays
-const talk = (t, a = 'smile', b = 'laugh') => (Math.sin(t * 22) > 0.1 ? a : b);
+// talking: the mouth follows the syllables of the line (vowel groups spread over the line, with rests at punctuation)
+const talk = (t, a = 'smile') => a; // the expression stays; the mouth itself comes from DET.mouth
+function syllables(text, dur) { const units = []; for (const w of text.split(/\s+/)) { const n = Math.max(1, (w.toLowerCase().match(/[aeiouy]+/g) ?? []).length); for (let i = 0; i < n; i++) units.push(1); if (/[.!?…]$/.test(w)) units.push(-3); else if (/[,:]$/.test(w)) units.push(-1.5); }
+  const tot = units.reduce((a, u) => a + Math.abs(u), 0); const span = dur - 0.35; let at0 = 0.12; return units.map((u) => { const d = Math.abs(u) / tot * span; const r = { a: at0, b: at0 + d, on: u > 0 }; at0 += d; return r; }); }
+function mouthAt(text, dur, t) { const sy = syllables(text, dur); const k = sy.findIndex((q) => t >= q.a && t < q.b); if (k < 0 || !sy[k].on) return 0; const u = (t - sy[k].a) / (sy[k].b - sy[k].a); return Math.sin(u * Math.PI) ** 0.7 * (0.55 + 0.45 * rnd(k * 7 + text.length)); }
+const blinkAt = (time) => { const p = 3.4; const ph = ((time + 0.7) % p) / p * p; const k = ph < 0.16 ? Math.sin(ph / 0.16 * Math.PI) : 0; return k; };
 const bigNum = (label, value, x, y, color) => { at(x, y, 1, () => { D.grad(-220, -120, 440, 240, 'rgba(14,17,26,0.92)', 'rgba(8,10,16,0.92)', 28); K.ctx().strokeStyle = color; K.ctx().lineWidth = 4; K.ctx().beginPath(); K.ctx().roundRect(-220, -120, 440, 240, 28); K.ctx().stroke(); T(label, 0, -60, 30, '#adb5bd', { spacing: 6 }); T(value, 0, 30, 110, color, { glow: color, blur: 24 }); }); };
 // the standard set: back wall (one hue), then desk, lamp, laptop and props in colour
 function set(t, o = {}) { roomBack(t); D.mono('#252c48', 0.3); const top = desk(380); lamp(400, top, o.lamp ?? 1); mug(860, top); if (o.noodles) noodles(470, top); laptop(700, top, 0.5, o.screen ?? ((tt) => terminal(t, 1))); return top; }
@@ -60,7 +74,7 @@ const shots = [
   (t, d) => { K.bg('#0b0d16', '#000000', 540, 960, 1300); const k = pop(t, 0.4); if (t > 0.4) at(540, 820, k, () => T('DAY 1', 0, 0, 260, '#ffffff', { spacing: 12, glow: GREEN, blur: 50 }));
     alpha(prog(t, 1.4, 2.0), () => { at(540, 1260, 1, () => { K.laptop(0, 0, 0.75, () => terminal(t, Math.floor(prog(t, 1.6, 4.2) * 8))); }); D.glow(540, 1100, 420, 'rgba(81,207,102,0.18)'); }); },
   (t, d) => L.camera({ x: 560, y: 1080, z: lerp(1.0, 1.06, t / d), t }, () => { set(t); chair(560); standFront('kai', 520, t, 'wave', talk(t, 'happy', 'laugh'), { look: 0 }); }),
-  (t, d) => { L.camera({ x: 540, y: 820, z: 2.6, t }, () => { set(t); chair(560); standFront('kai', 520, t, 'stand', t < 1.4 ? 'smile' : talk(t, 'smug', 'smile'), { look: t > 1.0 && t < 2.6 ? Math.sin((t - 1) * 3) * 0.9 : 0 }); }); },
+  (t, d) => { L.camera({ x: 540, y: 820, z: 2.6, t }, () => { set(t); chair(560); standFront('kai', 520, t, 'stand', t < 1.4 ? 'smile' : talk(t, 'smug', 'smile'), { look: M.keys(t, [[1.0, 0], [1.45, -0.75], [2.5, -0.75], [2.95, 0]]) }); }); },
   (t, d) => L.camera({ x: lerp(620, 560, sm(t / d)), y: 1100, z: lerp(1.25, 1.08, sm(t / d)), t }, () => { const top = set(t, { noodles: true }); sitAt('kai', 380, t, { typing: false, expr: 'tired', lean: 4, tilt: 10, handR: [560, top - 30], handL: [520, top - 20] });
     at(640, top - 20, 1, () => { D.grad(-40, -10, 80, 14, '#111114', '#000000', 4); }); K.phone(260, 900, 0.42, prog(t, 1.4, 2.0), () => { D.grad(0, 0, 400, 720, '#0f1a2a', '#05080e'); T('BALANCE', 200, 220, 30, '#adb5bd', { spacing: 6 }); T('$0.00', 200, 320, 80, '#ff6b6b', { glow: RED, blur: 14 }); line([[40, 60], [300, 520], [360, 680]], 'rgba(255,255,255,0.35)', 3); }, -0.12); }),
   (t, d) => { const yr = ['2021', '2022', '2023', '2024'][Math.min(3, Math.floor(t / d * 4))]; L.camera({ x: 560, y: 1080, z: 1.1, t }, () => { set(t, { screen: () => terminal(0, 0) }); sitAt('kai', 380, t, { expr: 'determined' }); }); at(540, 380, pop(t % (d / 4), 0), () => T(yr, 0, 0, 120, '#ffffff', { glow: '#4dabf7', blur: 30, spacing: 8 })); },
@@ -81,12 +95,14 @@ const shots = [
   (t, d) => { L.camera({ x: 540, y: 960, z: 1.0, t }, () => { K.bg('#141828', '#05060a', 540, 960, 1300); for (const [i, col, up] of [[0, GREEN, 1], [1, RED, -1]]) at(540, 640 + i * 620, 1, () => { D.grad(-420, -250, 840, 500, 'rgba(14,17,26,0.92)', 'rgba(8,10,16,0.92)', 24); K.ctx().strokeStyle = col; K.ctx().lineWidth = 3; K.ctx().beginPath(); K.ctx().roundRect(-420, -250, 840, 500, 24); K.ctx().stroke();
       const k = prog(t, 0.3 + i * 2.4, 2.2 + i * 2.4); K.ctx().strokeStyle = col; K.ctx().lineWidth = 10; K.ctx().lineCap = 'round'; K.ctx().beginPath(); for (let x = 0; x <= 700 * k; x += 10) { const y = (up > 0 ? 160 - (x / 700) ** 1.6 * 320 : -120 + (x / 700) ** 1.4 * 300) + Math.sin(x / 25) * 10; x ? K.ctx().lineTo(-350 + x, y) : K.ctx().moveTo(-350 + x, y); } K.ctx().stroke(); D.glow(-350 + 700 * k, 0, 140, up > 0 ? 'rgba(81,207,102,0.2)' : 'rgba(255,107,107,0.2)'); }); }); },
   (t, d) => { L.camera({ x: 560, y: 1080, z: 1.1, t }, () => { set(t); standFront('kai', 520, t, 'shrug', talk(t, 'smile', 'happy'), { look: 0 }); }); const a = pop(t, 0.2); const b = pop(t, 1.6); if (t > 0.2) at(300, 420, a, () => bigNum('BALANCE', '$0', 0, 0, '#ff6b6b')); if (t > 1.6) at(780, 420, b, () => bigNum('FOLLOWERS', '0', 0, 0, '#4dabf7')); },
-  (t, d) => { L.camera({ x: lerp(560, 640, sm(t / d)), y: 1100, z: lerp(1.1, 1.3, sm(t / d)), t }, () => { set(t, { screen: (tt) => terminal(t, Math.floor(prog(t, 1.4, 3.6) * 8)) }); const crack = t < 1.2; sitAt('kai', 380, t, { expr: 'determined', typing: !crack, handL: crack ? [560, 1020] : undefined, handR: crack ? [590, 1010 + Math.sin(t * 20) * 6] : undefined }); });
+  (t, d) => { L.camera({ x: lerp(560, 640, sm(t / d)), y: 1100, z: lerp(1.1, 1.3, sm(t / d)), t }, () => { set(t, { screen: (tt) => terminal(t, Math.floor(prog(t, 1.4, 3.6) * 8)) }); const crack = t < 1.2; sitAt('kai', 380, t, { expr: 'determined', typing: !crack, handL: crack ? [545, 1150] : undefined, handR: crack ? [570, 1142 + Math.sin(t * 14) * 5] : undefined }); });
     if (t > 2.6) at(540, 400, pop(t, 2.6), () => { T('DAY 2 →', 0, 0, 120, GREEN, { glow: GREEN, blur: 40, spacing: 8 }); }); },
 ];
 
+const TALK = new Set([1, 2, 9, 12]); // shots where Kai faces us and says the line on camera
 module.exports = { cut: DUR, duration: DUR, lines, draw: (time) => {
   const i = Math.max(0, lines.findIndex((l) => time < l.end)); const l = lines[i === -1 ? lines.length - 1 : i]; const lt = time - l.start; K.setTime(lt);
+  DET.blink = blinkAt(time); DET.mouth = TALK.has(i) ? mouthAt(l.text, l.end - l.start, lt) : null;
   c().fillStyle = '#000000'; c().fillRect(0, 0, 1080, 1920); shots[Math.min(i === -1 ? lines.length - 1 : i, shots.length - 1)](lt, l.end - l.start);
   D.finish(time, { vignette: 0.5 }); L.watermark();
   // a quick white flash on each cut, a fade in and out

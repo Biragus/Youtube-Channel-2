@@ -9,6 +9,9 @@ let EYE = '#ffffff';
 let GLOW = false;
 function usePalette(c) { SKIN = c.skin ?? BLACK; EYE = c.eye ?? '#ffffff'; GLOW = !!c.eyeGlow; }
 const rad = (d) => (d * Math.PI) / 180;
+// DETAIL.on: shaded, textured drawing (hoodie seams, pocket, cords, cuffs, soles, head light). Off by default so older videos stay identical.
+// DETAIL.mouth: 0..1 how open the mouth is while talking (null = the expression's own mouth). DETAIL.blink: 0..1 eyelids closing.
+const DETAIL = { on: false, mouth: null, blink: 0 };
 
 function shade(hex, f) {
   const n = parseInt(hex.slice(1), 16);
@@ -68,10 +71,18 @@ function eye(ctx, x, y, side, kind) {
     ctx.lineTo(x + 32, y + (out > 0 ? 3 : -15)); ctx.lineTo(x - 32, y + (out > 0 ? -15 : 3)); ctx.closePath();
   }
   ctx.fill();
+  if (DETAIL.blink > 0) { ctx.fillStyle = SKIN; const h = (big ? 46 : 38) * DETAIL.blink; ctx.fillRect(x - 32, y - 24, 64, h); ctx.fillRect(x - 32, y + 24 - h * 0.35, 64, h); }
   ctx.restore();
 }
 
 function mouth(ctx, x, y, kind, color = '#ffffff') {
+  if (DETAIL.mouth !== null && DETAIL.mouth > 0.04) { // talking: an open mouth whose height follows the syllables
+    const v = Math.min(1, DETAIL.mouth); const glad = kind === 'smile' || kind === 'grin' || kind === 'smirk'; const w = (glad ? 17 : 14) - v * 3; const h = 3 + v * 15;
+    ctx.save(); ctx.fillStyle = color; ctx.beginPath();
+    if (glad) { ctx.moveTo(x - w - 2, y - 4); ctx.quadraticCurveTo(x, y + 2 - h * 0.1, x + w + 2, y - 4); ctx.quadraticCurveTo(x + w * 0.8, y - 2 + h * 1.6, x, y - 2 + h * 1.55); ctx.quadraticCurveTo(x - w * 0.8, y - 2 + h * 1.6, x - w - 2, y - 4); }
+    else ctx.ellipse(x, y + 2, w, h * 0.75, 0, 0, Math.PI * 2);
+    ctx.fill(); ctx.fillStyle = 'rgba(0,30,10,0.75)'; ctx.beginPath(); ctx.ellipse(x, y + 1 + h * (glad ? 0.55 : 0.15), Math.max(2, w - 6), Math.max(0.5, h * (glad ? 0.55 : 0.5) - 3), 0, 0, Math.PI * 2); ctx.fill(); ctx.restore(); return;
+  }
   ctx.save(); ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 5; ctx.lineCap = 'round';
   ctx.beginPath();
   if (kind === 'smile') { ctx.arc(x, y - 9, 16, rad(25), rad(155)); ctx.stroke(); }
@@ -107,6 +118,8 @@ function drawHead(ctx, c, hx, hy, exprName = 'neutral', look = 0) {
   }
 
   ctx.fillStyle = SKIN; ctx.beginPath(); ctx.arc(hx, hy, R, 0, Math.PI * 2); ctx.fill();
+  if (DETAIL.on) { const g = ctx.createRadialGradient(hx - R * 0.4, hy - R * 0.45, R * 0.1, hx, hy, R * 1.05); g.addColorStop(0, 'rgba(255,255,255,0.13)'); g.addColorStop(0.55, 'rgba(255,255,255,0.03)'); g.addColorStop(1, 'rgba(0,0,0,0.25)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(hx, hy, R, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = 'rgba(160,190,255,0.22)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(hx, hy, R - 2, rad(200), rad(260)); ctx.stroke(); }
 
   // hair on top of the head
   const cap = (a0, a1, extra = 3) => { ctx.beginPath(); ctx.arc(hx, hy, R + extra, rad(a0), rad(a1)); ctx.closePath(); ctx.fill(); };
@@ -175,12 +188,72 @@ function stroke(ctx, pts, color, width) {
   ctx.stroke();
 }
 
+// ---- detailed parts (DETAIL.on) -------------------------------------------
+// a sleeve: dark outline, cloth, a soft highlight along the top, an elbow crease and a ribbed cuff
+function sleeve(ctx, sh, a, color, far) {
+  const base = far ? shade(color, -0.3) : color; const pts = [sh, [a.mx, a.my], [a.ex, a.ey]];
+  stroke(ctx, pts, far ? shade(color, -0.55) : shade(color, -0.45), 34); stroke(ctx, pts, far ? shade(color, -0.3) : shade(color, -0.08), 29);
+  const n = (p, q, d) => { const L = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1; return [-(q[1] - p[1]) / L * d, (q[0] - p[0]) / L * d]; };
+  const o1 = n(sh, [a.mx, a.my], -7); const o2 = n([a.mx, a.my], [a.ex, a.ey], -7);
+  ctx.save(); ctx.globalAlpha = far ? 0.12 : 0.3; stroke(ctx, [[sh[0] + o1[0], sh[1] + o1[1]], [a.mx + (o1[0] + o2[0]) / 2, a.my + (o1[1] + o2[1]) / 2], [a.ex + o2[0], a.ey + o2[1]]], shade(color, 0.5), 7); ctx.restore();
+  ctx.strokeStyle = shade(color, -0.4); ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(a.mx, a.my, 9, Math.atan2(a.ey - a.my, a.ex - a.mx) + 2.2, Math.atan2(a.ey - a.my, a.ex - a.mx) + 3.4); ctx.stroke();
+  const cu = (k) => [a.mx + (a.ex - a.mx) * k, a.my + (a.ey - a.my) * k];
+  stroke(ctx, [cu(0.8), cu(0.97)], far ? shade(color, -0.45) : shade(color, -0.22), 30);
+  ctx.save(); ctx.globalAlpha = 0.35; for (const k of [0.84, 0.89, 0.94]) { const p = cu(k); const q = n(cu(0.8), cu(0.97), 13); stroke(ctx, [[p[0] - q[0], p[1] - q[1]], [p[0] + q[0], p[1] + q[1]]], shade(color, -0.5), 1.5); } ctx.restore();
+  void base;
+}
+// a hand: a rounded mitten pointing along the forearm, with a thumb and a soft highlight
+function drawHand(ctx, a, far) {
+  const ang = Math.atan2(a.ey - a.my, a.ex - a.mx); ctx.save(); ctx.translate(a.ex, a.ey); ctx.rotate(ang);
+  ctx.fillStyle = far ? shade(SKIN.length === 7 ? SKIN : BLACK, 0.05) : SKIN; ctx.beginPath(); ctx.ellipse(5, 0, 17, 14, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(0, -12, 7, 5, -0.6, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,0.12)'; ctx.beginPath(); ctx.ellipse(6, -5, 9, 4, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+}
+// a leg: outline, cloth, highlight, knee crease, hem; a shoe with a sole, a toe cap and laces
+function leg(ctx, hip, l, pants, shoes, far, dir = 1) {
+  const pts = [hip, [l.mx, l.my], [l.ex, l.ey - 8]];
+  stroke(ctx, pts, shade(pants, far ? -0.6 : -0.45), 34); stroke(ctx, pts, far ? shade(pants, -0.3) : pants, 29);
+  ctx.save(); ctx.globalAlpha = far ? 0.1 : 0.22; stroke(ctx, [[hip[0] - 6 * dir, hip[1]], [l.mx - 6 * dir, l.my], [l.ex - 6 * dir, l.ey - 14]], shade(pants, 0.5), 6); ctx.restore();
+  ctx.strokeStyle = shade(pants, -0.45); ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(l.mx - 8, l.my - 2); ctx.quadraticCurveTo(l.mx, l.my + 5, l.mx + 8, l.my - 2); ctx.stroke();
+  const sh = shoes ?? '#ffffff'; const sx = l.ex + 10 * dir; const sy = l.ey - 4;
+  ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.beginPath(); ctx.ellipse(sx, sy + 9, 28, 6, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = far ? shade(sh, -0.3) : sh; ctx.beginPath(); ctx.ellipse(sx, sy, 27, 14, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = shade(sh, far ? -0.5 : -0.3); ctx.beginPath(); ctx.ellipse(sx, sy + 8, 28, 5, 0, 0, Math.PI); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.beginPath(); ctx.ellipse(sx + 10 * dir, sy - 5, 9, 4, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = shade(sh, -0.35); ctx.lineWidth = 2; for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.moveTo(sx - 9 + i * 6, sy - 11); ctx.lineTo(sx - 5 + i * 6, sy - 5); ctx.stroke(); }
+}
+// the hoodie body: shaded cloth, side shadow, ribbed hem, kangaroo pocket with stitching, cords with metal tips
+function hoodieBody(ctx, t, prof) {
+  const T = -B.torso; const col = t.color;
+  const body = () => { ctx.beginPath(); ctx.moveTo(-34, T - 6); ctx.quadraticCurveTo(-58, T - 4, -56, T + 22); ctx.lineTo(-47, 4); ctx.quadraticCurveTo(0, 20, 47, 4); ctx.lineTo(56, T + 22); ctx.quadraticCurveTo(58, T - 4, 34, T - 6); ctx.closePath(); };
+  ctx.save(); body(); ctx.fillStyle = shade(col, -0.45); ctx.fill(); ctx.restore();
+  ctx.save(); ctx.translate(0, 0); ctx.scale(0.94, 0.97); ctx.translate(0, 2); body(); ctx.clip();
+  const g = ctx.createLinearGradient(-60, T, 60, 10); g.addColorStop(0, shade(col, 0.12)); g.addColorStop(0.55, col); g.addColorStop(1, shade(col, -0.25)); ctx.fillStyle = g; ctx.fillRect(-70, T - 20, 140, 200);
+  const sg = ctx.createLinearGradient(20, 0, 62, 0); sg.addColorStop(0, 'rgba(0,0,0,0)'); sg.addColorStop(1, 'rgba(0,0,0,0.28)'); ctx.fillStyle = sg; ctx.fillRect(20, T - 20, 50, 200);
+  const hg = ctx.createRadialGradient(0, T - 4, 4, 0, T, 60); hg.addColorStop(0, 'rgba(0,0,0,0.35)'); hg.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = hg; ctx.fillRect(-70, T - 20, 140, 80);
+  // folds
+  ctx.globalAlpha = 0.18; ctx.strokeStyle = shade(col, -0.6); ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-40, T + 40); ctx.quadraticCurveTo(-30, T + 70, -38, T + 96); ctx.moveTo(36, T + 50); ctx.quadraticCurveTo(28, T + 80, 34, T + 100); ctx.stroke(); ctx.globalAlpha = 1;
+  // ribbed hem
+  ctx.fillStyle = shade(col, -0.18); ctx.fillRect(-70, -16, 140, 40); ctx.strokeStyle = shade(col, -0.38); ctx.lineWidth = 1.5; for (let x = -60; x <= 60; x += 6) { ctx.beginPath(); ctx.moveTo(x, -14); ctx.lineTo(x, 16); ctx.stroke(); }
+  ctx.restore();
+  // pocket
+  const px = prof ? 18 : 0; ctx.fillStyle = shade(col, -0.1); ctx.beginPath(); ctx.moveTo(px - 34, -60); ctx.lineTo(px + 34, -60); ctx.lineTo(px + 44, -22); ctx.quadraticCurveTo(px, -18, px - 44, -22); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = shade(col, -0.35); ctx.lineWidth = 2; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(px - 30, -56); ctx.lineTo(px + 30, -56); ctx.lineTo(px + 39, -25); ctx.moveTo(px - 30, -56); ctx.lineTo(px - 39, -25); ctx.stroke(); ctx.setLineDash([]);
+  ctx.strokeStyle = shade(col, -0.45); ctx.lineWidth = 3.5; ctx.beginPath(); ctx.moveTo(px - 34, -60); ctx.lineTo(px - 44, -22); ctx.moveTo(px + 34, -60); ctx.lineTo(px + 44, -22); ctx.stroke();
+  // neckline and cords
+  ctx.fillStyle = shade(col, -0.35); ctx.beginPath(); ctx.ellipse(prof ? 14 : 0, T - 2, 26, 10, 0, 0, Math.PI); ctx.fill();
+  const cords = prof ? [38] : [-13, 13];
+  for (const x of cords) { const sw = (DETAIL.sway ?? 0) * 3; ctx.strokeStyle = 'rgba(0,0,0,0.3)'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(x + 1, T + 4); ctx.quadraticCurveTo(x + 3 + sw, T + 24, x + 1 + sw, T + 44); ctx.stroke();
+    ctx.strokeStyle = '#f1f3f5'; ctx.lineWidth = 4.5; ctx.beginPath(); ctx.moveTo(x, T + 2); ctx.quadraticCurveTo(x + 2 + sw, T + 22, x + sw, T + 40); ctx.stroke();
+    ctx.fillStyle = '#868e96'; ctx.beginPath(); ctx.roundRect(x - 3 + sw, T + 38, 6, 10, 2); ctx.fill(); }
+}
 function drawArm(ctx, c, side, limb) {
   const top = c.top; const a = seg(side * B.shoulderX, B.shoulderY, side, limb, B.upArm, B.foreArm);
   const sx = side * B.shoulderX;
   if (top.sleeves === 'short') {
     stroke(ctx, [[sx, B.shoulderY], [a.mx, a.my], [a.ex, a.ey]], SKIN, 15);
     stroke(ctx, [[sx, B.shoulderY], [(sx + a.mx) / 2, (B.shoulderY + a.my) / 2]], top.color, 32);
+  } else if (DETAIL.on) { sleeve(ctx, [sx, B.shoulderY], a, top.color, false); drawHand(ctx, a); return a;
   } else {
     stroke(ctx, [[sx, B.shoulderY], [a.mx, a.my], [a.ex, a.ey]], top.color, 30);
   }
@@ -193,8 +266,9 @@ function drawArm(ctx, c, side, limb) {
   return a;
 }
 
-function drawTorso(ctx, c) {
+function drawTorso(ctx, c, prof = false) {
   const t = c.top; const T = -B.torso;
+  if (DETAIL.on && t.type === 'hoodie') { hoodieBody(ctx, t, prof); return; }
   ctx.fillStyle = t.color; ctx.beginPath();
   ctx.moveTo(-34, T - 6); ctx.quadraticCurveTo(-58, T - 4, -56, T + 22);
   if (t.type === 'dress') { ctx.lineTo(-46, -20); ctx.lineTo(-78, 74); ctx.quadraticCurveTo(0, 90, 78, 74); ctx.lineTo(46, -20); }
@@ -247,6 +321,8 @@ function drawCharacter(ctx, c, opts = {}) {
   // The far leg and arm are drawn first and a little darker, so the two sides read as one in front of the other.
   const prof = !!opts.profile;
   for (const [side, limb] of [[-1, p.legL], [1, p.legR]]) {
+    if (prof && DETAIL.on) { const l = seg(side * 4, -hipH, 1, limb, B.thigh, B.shin); leg(ctx, [side * 4, -hipH], l, c.pants, c.shoes, side < 0, 1); continue; }
+    if (!prof && DETAIL.on && !dress) { const l = seg(side * 22, -hipH, side, limb, B.thigh, B.shin); leg(ctx, [side * 22, -hipH], l, c.pants, c.shoes, false, side); continue; }
     if (prof) { const l = seg(side * 4, -hipH, 1, limb, B.thigh, B.shin); const far = side < 0;
       stroke(ctx, [[side * 4, -hipH], [l.mx, l.my], [l.ex, l.ey - 8]], far ? shade(c.pants, -0.3) : c.pants, 30);
       ctx.fillStyle = far ? shade(c.shoes ?? '#ffffff', -0.25) : (c.shoes ?? '#ffffff'); ctx.beginPath(); ctx.ellipse(l.ex + 12, l.ey - 4, 27, 14, 0, 0, Math.PI * 2); ctx.fill(); continue; }
@@ -257,12 +333,16 @@ function drawCharacter(ctx, c, opts = {}) {
 
   // upper body leans around the hips
   ctx.translate(0, -hipH); ctx.rotate(rad(p.lean ?? 0));
-  if (c.top.type === 'hoodie') { ctx.fillStyle = shade(c.top.color, -0.25); ctx.beginPath(); ctx.ellipse(0, -B.torso - 12, 56, 30, 0, 0, Math.PI * 2); ctx.fill(); }
+  if (c.top.type === 'hoodie' && DETAIL.on) { // the hood lies bunched behind the neck: outer shell, a lighter fold, a dark lining
+    const hc = c.top.color; const hx = prof ? -14 : 0; ctx.fillStyle = shade(hc, -0.42); ctx.beginPath(); ctx.ellipse(hx, -B.torso - 14, 60, 33, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = shade(hc, -0.12); ctx.beginPath(); ctx.ellipse(hx, -B.torso - 16, 54, 27, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = shade(hc, -0.62); ctx.beginPath(); ctx.ellipse(hx + (prof ? 8 : 0), -B.torso - 12, 36, 15, 0, 0, Math.PI * 2); ctx.fill();
+  } else if (c.top.type === 'hoodie') { ctx.fillStyle = shade(c.top.color, -0.25); ctx.beginPath(); ctx.ellipse(0, -B.torso - 12, 56, 30, 0, 0, Math.PI * 2); ctx.fill(); }
   stroke(ctx, [[0, -B.torso + 6], [0, -B.torso - 30]], SKIN, 16); // neck
   let hand;
   if (prof) {
-    const arm = (limb, far) => { const a = seg(0, B.shoulderY + 4, 1, limb, B.upArm, B.foreArm); stroke(ctx, [[0, B.shoulderY + 4], [a.mx, a.my], [a.ex, a.ey]], far ? shade(c.top.color, -0.3) : c.top.color, 30); ctx.fillStyle = far ? shade(SKIN, -0.3) : SKIN; ctx.beginPath(); ctx.arc(a.ex, a.ey, 15, 0, Math.PI * 2); ctx.fill(); return a; };
-    arm(p.armL, true); ctx.save(); ctx.scale(0.62, 1); drawTorso(ctx, c); ctx.restore(); hand = arm(p.armR, false);
+    const arm = (limb, far) => { const a = seg(0, B.shoulderY + 4, 1, limb, B.upArm, B.foreArm); if (DETAIL.on) { sleeve(ctx, [0, B.shoulderY + 4], a, c.top.color, far); drawHand(ctx, a, far); return a; } stroke(ctx, [[0, B.shoulderY + 4], [a.mx, a.my], [a.ex, a.ey]], far ? shade(c.top.color, -0.3) : c.top.color, 30); ctx.fillStyle = far ? shade(SKIN, -0.3) : SKIN; ctx.beginPath(); ctx.arc(a.ex, a.ey, 15, 0, Math.PI * 2); ctx.fill(); return a; };
+    arm(p.armL, true); ctx.save(); ctx.scale(0.62, 1); drawTorso(ctx, c, true); ctx.restore(); hand = arm(p.armR, false);
   } else {
     drawTorso(ctx, c);
     drawArm(ctx, c, -1, p.armL);
@@ -328,4 +408,4 @@ const CAST = {
   },
 };
 
-module.exports = { BLACK, EXPRESSIONS, POSES, CAST, HEAD_R, shade, drawHead, drawCharacter };
+module.exports = { BLACK, EXPRESSIONS, POSES, CAST, HEAD_R, shade, drawHead, drawCharacter, DETAIL };
