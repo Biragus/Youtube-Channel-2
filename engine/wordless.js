@@ -86,7 +86,7 @@ function typingAt(spec, x, lt, screenFn, o = {}) { desk(x + 260); chair(x); lapt
   const k = Math.sin(lt * 18) * (o.typing === false ? 0 : 1); M.sit(spec, x + 10, FLOOR, 1.05, lt, { seat: 745, lean: o.lean ?? 8, handL: [x + 190, 668 + k * 4], handR: [x + 230, 668 - k * 4], elbow: -1, expr: o.expr ?? 'determined', look: 0.4 }); }
 function film(S) { let t = 0; for (const s of S) { s.start = t; t += s.d; } const duration = t;
   function draw(time) { const i = Math.max(0, S.findIndex((s) => time < s.start + s.d)); const s = S[i === -1 ? S.length - 1 : i]; const lt = time - s.start;
-    K.setTime(lt); TAG = null; s.draw(lt); if (TAG) { c().setTransform(1, 0, 0, 1, 0, 0); drawTag(...TAG); }
+    K.setTime(lt); TAG = null; c().save(); c().setTransform(1, 0, 0, 1, 0, 0); c().fillStyle = '#000000'; c().fillRect(0, 0, W, H); c().restore(); s.draw(lt); if (TAG) { c().setTransform(1, 0, 0, 1, 0, 0); drawTag(...TAG); }
     const fi = s.fadeIn ?? 0.18; const fo = s.fadeOut ?? 0; const a = Math.max(1 - lt / fi, fo ? prog(lt, s.d - fo, s.d) : 0); if (a > 0) { c().fillStyle = `rgba(0,0,0,${Math.min(1, a)})`; c().fillRect(0, 0, W, H); } }
   return { S, duration, draw, W, H }; }
 module.exports = { W, H, FLOOR, sm, c, room, glow, vignette, cam, dayTag, caption, whisper, demon, bed, nightstand, desk, chair, laptopAt, screen, poofAt, guideScene, sunriseScene, strikeScene, typingAt, film };

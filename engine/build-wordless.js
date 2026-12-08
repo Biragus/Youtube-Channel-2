@@ -22,7 +22,7 @@ function decode(file, filter) { const a = ['-loglevel', 'error', '-i', file]; if
 const SFX_GAIN = 0.5;
 const LEVEL = { whoosh: 0.26, boom: 1.0, slam: 0.55, riser: 0.4, heartbeat: 0.9, buzz: 0.16 * 3, counter: 0.075, laugh: 0.1, cash: 0.55, notif: 0.8, typing: 0.27, paper: 0.1625 * 0.2,
   poof: 0.7, chime: 0.7, glass: 0.7, pen: 0.36, send: 0.8, clock: 0.075 / SFX_GAIN,
-  alarm: 0.35, rain: 0.9, thunder: 0.6, rumble: 0.55, punch: 0.5 };
+  alarm: 0.35, rain: 0.9, thunder: 0.6, rumble: 0.55, punch: 0.5, error: 0.5 * 0.33 };
 const TAIL = { boom: 'aecho=0.8:0.7:90|180:0.45|0.3', slam: 'aecho=0.8:0.7:90|180:0.45|0.3' };
 const MUSIC_LEVEL = 0.42; // no narration: the music carries the video, effects sit under it
 
