@@ -141,7 +141,7 @@ const shots = [
 const TALK = new Set([1, 2, 9, 12]); // shots where Kai faces us and says the line on camera
 // sound for shorts/daily/mix.js: [name, line index, offset in the shot, multiplier (<= 1), max length]
 const music = [['curious', 0], ['drive', 25.0]];
-const sfx = [['boom', 0, 0, 0.6], ['send', 0, 0.55, 0.6], ['send', 0, 1.0, 0.6], ['send', 0, 1.45, 0.6], ['send', 0, 2.05, 0.8], ['typing', 4, 0.2, 1, 2.3], ['error', 5, 1.2, 0.33], ['counter', 6, 1.2, 1, 0.6], ['typing', 7, 0.6, 0.5, 3.6],
+const sfx = [['send', 0, 0.55, 0.6], ['send', 0, 1.0, 0.6], ['send', 0, 1.45, 0.6], ['send', 0, 2.05, 0.8], ['typing', 4, 0.2, 1, 2.3], ['error', 5, 1.2, 0.33], ['counter', 6, 1.2, 1, 0.6], ['typing', 7, 0.6, 0.5, 3.6],
   ['send', 7, 1.6], ['send', 7, 2.2], ['send', 7, 2.8], ['chime', 10, 0.7], ['notif', 12, 0.2], ['notif', 12, 2.2], ['typing', 13, 1.3, 0.5, 2.6]];
 module.exports = { cut: DUR, duration: DUR, lines, words, voice: VOICE, music, sfx, draw: (time) => {
   const i = Math.max(0, lines.findIndex((l) => time < l.end)); const l = lines[i === -1 ? lines.length - 1 : i]; const lt = time - l.start; K.setTime(lt);
