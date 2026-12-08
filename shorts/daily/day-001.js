@@ -4,7 +4,7 @@ const K = require('../../engine/kit'); const M = require('../../engine/motion');
 const { GREEN, GOLD, RED, lerp, prog, easeOut, pop, at, alpha, card, line, circle, T, rnd } = K;
 const L = require('../lib');
 const c = () => K.ctx(); const sm = M.smooth; const FL = 1440; const S = 1.5;
-const DET = require('../../engine/characters').DETAIL; DET.on = true; // shaded, detailed rig for this series
+const DET = require('../../engine/characters').DETAIL; DET.on = true; DET.hair = 'middle'; // shaded, detailed rig for this series
 
 // ---- the script (timing at ~2.7 words a second; retimed once the voice exists) ---------------------------
 const SCRIPT = [
@@ -56,7 +56,7 @@ function sitAt(spec, x, t, o = {}) {
   const hl = o.handL ?? [kb[0] - 14 + Math.sin(t * 3.1) * 3 * on, kb[1] - tap(0)];
   const hr = o.handR ?? [kb[0] + 22 + Math.sin(t * 2.7 + 1) * 3 * on, kb[1] - tap(Math.PI)];
   M.figure({ spec, hip: [x, SEAT + br], ground: FL, s: S, profile: true, footL: [x + 92 * S, FL], footR: [x + 112 * S, FL], lean: (o.lean ?? 12) + Math.sin(t * 1.3) * 1.2, tilt: (o.tilt ?? 6) + Math.sin(t * 0.8) * 2 + on * Math.sin(t * 6.5) * 0.8,
-    handL: hl, handR: hr, elbow: -1, expr: o.expr ?? 'determined' }); }
+    handL: hl, handR: hr, elbow: 1, expr: o.expr ?? 'determined' }); }
 // standing, facing the viewer, with a soft floor shadow (rig pose names: wave, crossed, shrug, point...)
 function standFront(spec, x, t, pose, expr, o = {}) { D.shadow(x, FL + 4, 130 * (o.s ?? S), 0.5); K.who(spec, { x, y: FL, s: o.s ?? S, pose, expr, look: o.look ?? 0 }); }
 // talking: the mouth follows the syllables of the line (vowel groups spread over the line, with rests at punctuation)

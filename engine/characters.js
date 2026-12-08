@@ -94,6 +94,35 @@ function mouth(ctx, x, y, kind, color = '#ffffff') {
   ctx.restore();
 }
 
+// short middle-part hair (curtains): volume on top, a centre part, two locks sweeping out to the temples, sheen strands
+function middlePart(ctx, hx, hy, R, look) {
+  const px = hx + Math.max(-1, Math.min(1, look)) * 10 + (Math.abs(look) > 1 ? look * 5 : 0); const top = hy - R - 26;
+  const base = '#262932'; const dark = '#15161b';
+  ctx.save();
+  // back and top volume
+  ctx.fillStyle = dark; ctx.beginPath(); ctx.moveTo(hx - R - 6, hy + 4); ctx.bezierCurveTo(hx - R - 14, hy - R, hx - 30, top - 8, px, top - 6); ctx.bezierCurveTo(hx + 30, top - 8, hx + R + 14, hy - R, hx + R + 6, hy + 4);
+  ctx.lineTo(hx + R - 4, hy + 4); ctx.lineTo(hx - R + 4, hy + 4); ctx.closePath(); ctx.fill();
+  // the two curtains
+  for (const sd of [-1, 1]) {
+    const g = ctx.createLinearGradient(px, top, hx + sd * R, hy); g.addColorStop(0, '#3a3e4a'); g.addColorStop(0.5, base); g.addColorStop(1, dark); ctx.fillStyle = g;
+    ctx.beginPath(); ctx.moveTo(px, top + 2);
+    ctx.bezierCurveTo(px + sd * 44, top - 10, hx + sd * (R + 20), hy - R + 2, hx + sd * (R + 9), hy - 6); // outer edge down to the temple
+    ctx.quadraticCurveTo(hx + sd * (R + 4), hy + 14, hx + sd * (R - 12), hy + 6); // the tip curls in by the ear
+    ctx.quadraticCurveTo(hx + sd * (R - 6), hy - 14, hx + sd * 46, hy - 26); // inner edge back up along the forehead
+    ctx.bezierCurveTo(px + sd * 26, hy - 44, px + sd * 6, hy - R + 6, px + sd * 1, top + 14); ctx.closePath(); ctx.fill();
+    // sheen strands following the sweep
+    ctx.lineCap = 'round';
+    for (let i = 0; i < 4; i++) { const k = i / 3; if (i % 2) continue; ctx.strokeStyle = `rgba(150,165,200,${0.26 - k * 0.12})`; ctx.lineWidth = 3 - k; ctx.beginPath();
+      ctx.moveTo(px + sd * (4 + i * 5), top + 6 + i * 3); ctx.bezierCurveTo(px + sd * (30 + i * 6), top + 4 + i * 6, hx + sd * (R - 8 + i * 2), hy - R + 18 + i * 8, hx + sd * (R - 2 - i * 3), hy - 18 + i * 6); ctx.stroke(); }
+    // one loose strand falling over the forehead
+    ctx.strokeStyle = base; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(px + sd * 8, top + 16); ctx.quadraticCurveTo(px + sd * 26, hy - 40, px + sd * 20, hy - 22); ctx.stroke();
+  }
+  // the part line and a rim light on top
+  ctx.strokeStyle = 'rgba(0,0,0,0.7)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(px, top + 2); ctx.lineTo(px, top + 16); ctx.stroke();
+  ctx.strokeStyle = 'rgba(170,190,255,0.28)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(hx, hy - 4, R + 11, rad(205), rad(262)); ctx.stroke();
+  ctx.restore();
+}
+
 // Draws the head centred on (hx, hy). look is -1..1 (which way the face is turned).
 function drawHead(ctx, c, hx, hy, exprName = 'neutral', look = 0) {
   const e = EXPRESSIONS[exprName] ?? EXPRESSIONS.neutral;
@@ -124,7 +153,8 @@ function drawHead(ctx, c, hx, hy, exprName = 'neutral', look = 0) {
   // hair on top of the head
   const cap = (a0, a1, extra = 3) => { ctx.beginPath(); ctx.arc(hx, hy, R + extra, rad(a0), rad(a1)); ctx.closePath(); ctx.fill(); };
   ctx.fillStyle = hair.color ?? SKIN;
-  if (hair.type === 'tuft') {
+  if (DETAIL.on && DETAIL.hair === 'middle' && hair.type === 'tuft') middlePart(ctx, hx, hy, R, look);
+  else if (hair.type === 'tuft') {
     ctx.fillStyle = SKIN;
     for (const [dx, h, w] of [[-20, 22, 15], [2, 34, 16], [24, 20, 14]]) {
       ctx.beginPath(); ctx.moveTo(hx + dx - w, hy - R + 12); ctx.quadraticCurveTo(hx + dx + 4, hy - R - h - 10, hx + dx + 10, hy - R - h); ctx.quadraticCurveTo(hx + dx + 8, hy - R - 6, hx + dx + w, hy - R + 12); ctx.closePath(); ctx.fill();
