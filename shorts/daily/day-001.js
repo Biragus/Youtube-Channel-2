@@ -4,7 +4,7 @@ const K = require('../../engine/kit'); const M = require('../../engine/motion');
 const { GREEN, GOLD, RED, lerp, prog, easeOut, pop, at, alpha, card, line, circle, T, rnd } = K;
 const L = require('../lib');
 const c = () => K.ctx(); const sm = M.smooth; const FL = 1440; const S = 1.5;
-const DET = require('../../engine/characters').DETAIL; DET.on = true; DET.hair = 'middle'; // shaded, detailed rig for this series
+const DET = require('../../engine/characters').DETAIL; DET.on = true; // shaded, detailed rig for this series
 
 // ---- the script (timing at ~2.7 words a second; retimed once the voice exists) ---------------------------
 const SCRIPT = [

@@ -156,6 +156,9 @@ function drawHead(ctx, c, hx, hy, exprName = 'neutral', look = 0) {
     ctx.fillStyle = SKIN;
     for (const [dx, h, w] of [[-20, 22, 15], [2, 34, 16], [24, 20, 14]]) {
       ctx.beginPath(); ctx.moveTo(hx + dx - w, hy - R + 12); ctx.quadraticCurveTo(hx + dx + 4, hy - R - h - 10, hx + dx + 10, hy - R - h); ctx.quadraticCurveTo(hx + dx + 8, hy - R - 6, hx + dx + w, hy - R + 12); ctx.closePath(); ctx.fill();
+      if (DETAIL.on) { // a thin sheen along each spike and a small shadow where it meets the head
+        ctx.save(); ctx.strokeStyle = 'rgba(165,185,235,0.3)'; ctx.lineWidth = 2.5; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(hx + dx - w * 0.45, hy - R + 6); ctx.quadraticCurveTo(hx + dx + 2, hy - R - h * 0.75, hx + dx + 8, hy - R - h + 3); ctx.stroke();
+        ctx.strokeStyle = 'rgba(0,0,0,0.45)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(hx + dx + w * 0.55, hy - R + 8); ctx.quadraticCurveTo(hx + dx + 8, hy - R - h * 0.4, hx + dx + 9, hy - R - h * 0.8); ctx.stroke(); ctx.restore(); ctx.fillStyle = SKIN; }
     }
   } else if (hair.type === 'short') cap(212, 328);
   else if (hair.type === 'slick') cap(214, 336, 2);
@@ -184,7 +187,7 @@ function drawHead(ctx, c, hx, hy, exprName = 'neutral', look = 0) {
     for (const s of [-1, 1]) { ctx.beginPath(); ctx.arc(hx + s * (R - 4), hy + 44, 9, 0, Math.PI * 2); ctx.stroke(); }
   }
 
-  if (DETAIL.on) { const g = ctx.createRadialGradient(hx - R * 0.4, hy - R * 0.45, R * 0.1, hx, hy, R * 1.25); g.addColorStop(0, 'rgba(255,255,255,0.13)'); g.addColorStop(0.55, 'rgba(255,255,255,0.03)'); g.addColorStop(1, 'rgba(0,0,0,0.25)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(hx, hy, R + 14, 0, Math.PI * 2); ctx.fill();
+  if (DETAIL.on) { const g = ctx.createRadialGradient(hx - R * 0.4, hy - R * 0.45, R * 0.1, hx, hy, R * 1.05); g.addColorStop(0, 'rgba(255,255,255,0.13)'); g.addColorStop(0.55, 'rgba(255,255,255,0.03)'); g.addColorStop(1, 'rgba(0,0,0,0.25)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(hx, hy, R, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = 'rgba(160,190,255,0.22)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(hx, hy, R - 2, rad(200), rad(260)); ctx.stroke(); }
   // face
   const fx = hx + look * 9; const fy = hy - 2;
