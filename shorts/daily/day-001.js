@@ -23,7 +23,18 @@ const SCRIPT = [
   ['Balance: zero dollars. Followers: zero.', 3.4],
   ["Follow, and let's find out together. Day 2 tomorrow.", 4.2],
 ];
-let t0 = 0; const lines = SCRIPT.map(([text, d]) => { const l = { text, start: t0, end: t0 + d }; t0 += d; return l; }); const DUR = t0 + 0.6;
+// timing comes from the real voice: ElevenLabs word timings (audio/day-001-words.json); each shot starts just before its line's first word
+const fs = require('fs'); const path = require('path'); const VOICE = path.join(__dirname, 'audio', 'day-001-voice.mp3'); const WORDS_F = path.join(__dirname, 'audio', 'day-001-words.json');
+let lines; let DUR; const words = fs.existsSync(WORDS_F) ? JSON.parse(fs.readFileSync(WORDS_F, 'utf8')) : null;
+if (words) { let w = 0; lines = SCRIPT.map(([text]) => { const n = text.split(/\s+/).length; const ws = words.slice(w, w + n); w += n; return { text, words: ws, first: ws[0][1], last: ws[ws.length - 1][2] }; });
+  lines.forEach((l, i) => { l.start = i ? l.first - 0.15 : 0; }); lines.forEach((l, i) => { l.end = i + 1 < lines.length ? lines[i + 1].start : l.last + 0.9; }); DUR = lines[lines.length - 1].end + 0.2;
+} else { let t0 = 0; lines = SCRIPT.map(([text, d]) => { const l = { text, start: t0, end: t0 + d }; t0 += d; return l; }); DUR = t0 + 0.6; }
+// mouth: the voice's loudness, 25 ms windows, smoothed and normalised (0..1)
+let ENV = null; const ER = 40;
+if (fs.existsSync(VOICE)) { const r = require('child_process').spawnSync('ffmpeg', ['-loglevel', 'error', '-i', VOICE, '-f', 'f32le', '-ac', '1', '-ar', '16000', '-'], { maxBuffer: 1 << 28 }); const pcm = new Float32Array(r.stdout.buffer, r.stdout.byteOffset, r.stdout.byteLength / 4);
+  const win = 16000 / ER; const n = Math.floor(pcm.length / win); ENV = new Float32Array(n); for (let i = 0; i < n; i++) { let q = 0; for (let j = 0; j < win; j++) { const v = pcm[i * win + j]; q += v * v; } ENV[i] = Math.sqrt(q / win); }
+  const sorted = Array.from(ENV).sort((a, b) => a - b); const hi = sorted[Math.floor(n * 0.95)] || 1; for (let i = 0; i < n; i++) ENV[i] = Math.min(1, Math.max(0, (ENV[i] / hi - 0.08) / 0.92)); }
+const envAt = (time) => { if (!ENV) return 0; const x = time * ER; const i = Math.floor(x); const a = ENV[i] ?? 0; const b = ENV[i + 1] ?? 0; return (a + (b - a) * (x - i)) ** 0.8; };
 
 // ---- the room ------------------------------------------------------------------------------------
 function roomBack(t, o = {}) { // wall, window with the city, shelf, posters (later pushed into one hue)
@@ -78,7 +89,7 @@ const shots = [
   (t, d) => L.camera({ x: lerp(620, 560, sm(t / d)), y: 1100, z: lerp(1.25, 1.08, sm(t / d)), t }, () => { const top = set(t, { noodles: true }); sitAt('kai', 380, t, { typing: false, expr: 'tired', lean: 4, tilt: 10, handR: [560, top - 30], handL: [520, top - 20] });
     at(640, top - 20, 1, () => { D.grad(-40, -10, 80, 14, '#111114', '#000000', 4); }); K.phone(260, 900, 0.42, prog(t, 1.4, 2.0), () => { D.grad(0, 0, 400, 720, '#0f1a2a', '#05080e'); T('BALANCE', 200, 220, 30, '#adb5bd', { spacing: 6 }); T('$0.00', 200, 320, 80, '#ff6b6b', { glow: RED, blur: 14 }); line([[40, 60], [300, 520], [360, 680]], 'rgba(255,255,255,0.35)', 3); }, -0.12); }),
   (t, d) => { const yr = ['2021', '2022', '2023', '2024'][Math.min(3, Math.floor(t / d * 4))]; L.camera({ x: 560, y: 1080, z: 1.1, t }, () => { set(t, { screen: () => terminal(0, 0) }); sitAt('kai', 380, t, { expr: 'determined' }); }); at(540, 380, pop(t % (d / 4), 0), () => T(yr, 0, 0, 120, '#ffffff', { glow: '#4dabf7', blur: 30, spacing: 8 })); },
-  (t, d) => { const i = Math.min(2, Math.floor(t / d * 3)); const k = (t % (d / 3)) / (d / 3); L.camera({ x: 560, y: 1080, z: 1.15, t }, () => { set(t, { screen: () => {
+  (t, d) => { const cuts = [0, 1.15, 2.05, d]; const i = t < cuts[1] ? 0 : (t < cuts[2] ? 1 : 2); const k = (t - cuts[i]) / (cuts[i + 1] - cuts[i]); L.camera({ x: 560, y: 1080, z: 1.15, t }, () => { set(t, { screen: () => {
       if (i === 0) { D.grad(0, 0, 640, 400, '#fff4e6', '#ffe8cc'); T('YOUR STORE', 320, 50, 30, '#e8590c', { spacing: 4 }); T('0 ORDERS', 320, 200, 70, '#e03131'); }
       else if (i === 1) { D.grad(0, 0, 640, 400, '#0b0f14', '#05070a'); K.ctx().strokeStyle = '#ff6b6b'; K.ctx().lineWidth = 8; K.ctx().beginPath(); for (let x = 0; x <= 600; x += 20) { const y = 80 + (x < 300 ? -x * 0.1 : (x - 300) * 0.9 * k * 1.6) + Math.sin(x / 30) * 12; x ? K.ctx().lineTo(20 + x, y) : K.ctx().moveTo(20 + x, y); } K.ctx().stroke(); T('-87%', 520, 70, 40, '#ff6b6b'); }
       else { D.grad(0, 0, 640, 400, '#1a1d24', '#0b0d12'); T('BECOME RICH', 320, 90, 44, '#ffd43b', { spacing: 3 }); T('IN 30 DAYS', 320, 150, 34, '#ffffff', { spacing: 3 }); card(200, 240, 240, 80, '#e03131', 20); T('BUY NOW  $997', 320, 280, 28, '#ffffff'); } } });
@@ -94,15 +105,19 @@ const shots = [
     sitAt('kai', 380, t, { expr: 'determined' }); }); },
   (t, d) => { L.camera({ x: 540, y: 960, z: 1.0, t }, () => { K.bg('#141828', '#05060a', 540, 960, 1300); for (const [i, col, up] of [[0, GREEN, 1], [1, RED, -1]]) at(540, 640 + i * 620, 1, () => { D.grad(-420, -250, 840, 500, 'rgba(14,17,26,0.92)', 'rgba(8,10,16,0.92)', 24); K.ctx().strokeStyle = col; K.ctx().lineWidth = 3; K.ctx().beginPath(); K.ctx().roundRect(-420, -250, 840, 500, 24); K.ctx().stroke();
       const k = prog(t, 0.3 + i * 2.4, 2.2 + i * 2.4); K.ctx().strokeStyle = col; K.ctx().lineWidth = 10; K.ctx().lineCap = 'round'; K.ctx().beginPath(); for (let x = 0; x <= 700 * k; x += 10) { const y = (up > 0 ? 160 - (x / 700) ** 1.6 * 320 : -120 + (x / 700) ** 1.4 * 300) + Math.sin(x / 25) * 10; x ? K.ctx().lineTo(-350 + x, y) : K.ctx().moveTo(-350 + x, y); } K.ctx().stroke(); D.glow(-350 + 700 * k, 0, 140, up > 0 ? 'rgba(81,207,102,0.2)' : 'rgba(255,107,107,0.2)'); }); }); },
-  (t, d) => { L.camera({ x: 560, y: 1080, z: 1.1, t }, () => { set(t); standFront('kai', 520, t, 'shrug', talk(t, 'smile', 'happy'), { look: 0 }); }); const a = pop(t, 0.2); const b = pop(t, 1.6); if (t > 0.2) at(300, 420, a, () => bigNum('BALANCE', '$0', 0, 0, '#ff6b6b')); if (t > 1.6) at(780, 420, b, () => bigNum('FOLLOWERS', '0', 0, 0, '#4dabf7')); },
+  (t, d) => { L.camera({ x: 560, y: 1080, z: 1.1, t }, () => { set(t); standFront('kai', 520, t, 'shrug', talk(t, 'smile', 'happy'), { look: 0 }); }); const a = pop(t, 0.2); const b = pop(t, 2.2); if (t > 0.2) at(300, 420, a, () => bigNum('BALANCE', '$0', 0, 0, '#ff6b6b')); if (t > 2.2) at(780, 420, b, () => bigNum('FOLLOWERS', '0', 0, 0, '#4dabf7')); },
   (t, d) => { L.camera({ x: lerp(560, 640, sm(t / d)), y: 1100, z: lerp(1.1, 1.3, sm(t / d)), t }, () => { set(t, { screen: (tt) => terminal(t, Math.floor(prog(t, 1.4, 3.6) * 8)) }); const crack = t < 1.2; sitAt('kai', 380, t, { expr: 'determined', typing: !crack, handL: crack ? [545, 1150] : undefined, handR: crack ? [570, 1142 + Math.sin(t * 14) * 5] : undefined }); });
-    if (t > 2.6) at(540, 400, pop(t, 2.6), () => { T('DAY 2 →', 0, 0, 120, GREEN, { glow: GREEN, blur: 40, spacing: 8 }); }); },
+    if (t > 2.1) at(540, 400, pop(t, 2.1), () => { T('DAY 2 →', 0, 0, 120, GREEN, { glow: GREEN, blur: 40, spacing: 8 }); }); },
 ];
 
 const TALK = new Set([1, 2, 9, 12]); // shots where Kai faces us and says the line on camera
-module.exports = { cut: DUR, duration: DUR, lines, draw: (time) => {
+// sound for shorts/daily/mix.js: [name, line index, offset in the shot, multiplier (<= 1), max length]
+const music = [['curious', 0], ['drive', 25.0]];
+const sfx = [['boom', 0, 0.4, 0.6], ['typing', 4, 0.2, 1, 2.3], ['error', 5, 1.2, 0.33], ['counter', 6, 1.2, 1, 0.6], ['typing', 7, 0.6, 0.5, 3.6],
+  ['send', 7, 1.6], ['send', 7, 2.2], ['send', 7, 2.8], ['chime', 10, 0.7], ['notif', 12, 0.2], ['notif', 12, 2.2], ['typing', 13, 1.3, 0.5, 2.6]];
+module.exports = { cut: DUR, duration: DUR, lines, words, voice: VOICE, music, sfx, draw: (time) => {
   const i = Math.max(0, lines.findIndex((l) => time < l.end)); const l = lines[i === -1 ? lines.length - 1 : i]; const lt = time - l.start; K.setTime(lt);
-  DET.blink = blinkAt(time); DET.mouth = TALK.has(i) ? mouthAt(l.text, l.end - l.start, lt) : null;
+  DET.blink = blinkAt(time); DET.mouth = TALK.has(i) ? (ENV ? envAt(time) : mouthAt(l.text, l.end - l.start, lt)) : null;
   c().fillStyle = '#000000'; c().fillRect(0, 0, 1080, 1920); shots[Math.min(i === -1 ? lines.length - 1 : i, shots.length - 1)](lt, l.end - l.start);
   D.finish(time, { vignette: 0.5 }); L.watermark();
   // a quick white flash on each cut, a fade in and out

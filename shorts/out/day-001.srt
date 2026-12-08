@@ -1,55 +1,215 @@
 1
-00:00:00,000 --> 00:00:04,350
-Day 1 of finding out if Claude Code can actually make you rich.
+00:00:00,000 --> 00:00:01,280
+Day 1 of finding
 
 2
-00:00:04,400 --> 00:00:06,350
-Hi, my name is Kai!
+00:00:01,280 --> 00:00:02,320
+out if Claude Code
 
 3
-00:00:06,400 --> 00:00:11,150
-Well… actually it's not. But that's what you're gonna call me for now.
+00:00:02,320 --> 00:00:03,520
+can actually make you
 
 4
-00:00:11,200 --> 00:00:17,150
-I'm a guy in my twenties, and just like you, I'm tired of living a boring, cheap life.
+00:00:03,520 --> 00:00:04,320
+rich.
 
 5
-00:00:17,200 --> 00:00:20,150
-For years I tried to make money online.
+00:00:04,320 --> 00:00:04,880
+Hi,
 
 6
-00:00:20,200 --> 00:00:23,950
-Dropshipping. Crypto. Courses that promised everything.
+00:00:04,880 --> 00:00:05,930
+my name is Kai!
 
 7
-00:00:24,000 --> 00:00:26,750
-I made… basically nothing.
+00:00:06,160 --> 00:00:07,080
+Well…
 
 8
-00:00:26,800 --> 00:00:31,750
-Then I found Claude Code. An AI that doesn't just chat. It builds.
+00:00:07,080 --> 00:00:08,320
+actually it's not.
 
 9
-00:00:31,800 --> 00:00:35,350
-It even made the video you're watching right now.
+00:00:08,320 --> 00:00:08,960
+But that's what you're
 
 10
-00:00:35,400 --> 00:00:40,950
-And honestly? It feels like easy money. Which is exactly why I don't trust it.
+00:00:08,960 --> 00:00:09,600
+gonna call me for
 
 11
-00:00:41,000 --> 00:00:47,150
-So I'm documenting everything. Every day. Every dollar. Every mistake. Starting from zero.
+00:00:09,600 --> 00:00:10,280
+now.
 
 12
-00:00:47,200 --> 00:00:51,950
-If it works, you'll see how. If it doesn't, you'll see that too.
+00:00:10,280 --> 00:00:10,800
+I'm a guy in
 
 13
-00:00:52,000 --> 00:00:55,350
-Balance: zero dollars. Followers: zero.
+00:00:10,800 --> 00:00:11,720
+my twenties,
 
 14
-00:00:55,400 --> 00:00:59,550
-Follow, and let's find out together. Day 2 tomorrow.
+00:00:11,720 --> 00:00:12,880
+and just like you,
+
+15
+00:00:12,880 --> 00:00:13,880
+I'm tired of living
+
+16
+00:00:13,880 --> 00:00:14,800
+a boring,
+
+17
+00:00:14,800 --> 00:00:16,040
+cheap life.
+
+18
+00:00:16,040 --> 00:00:17,160
+For years I tried
+
+19
+00:00:17,160 --> 00:00:18,640
+to make money online.
+
+20
+00:00:18,640 --> 00:00:19,690
+Dropshipping.
+
+21
+00:00:19,720 --> 00:00:20,640
+Crypto.
+
+22
+00:00:20,640 --> 00:00:22,640
+Courses that promised everything.
+
+23
+00:00:22,640 --> 00:00:23,720
+I made…
+
+24
+00:00:23,720 --> 00:00:25,320
+basically nothing.
+
+25
+00:00:25,320 --> 00:00:26,400
+Then I found Claude
+
+26
+00:00:26,400 --> 00:00:27,120
+Code.
+
+27
+00:00:27,120 --> 00:00:28,200
+An AI that doesn't
+
+28
+00:00:28,200 --> 00:00:29,160
+just chat.
+
+29
+00:00:29,160 --> 00:00:30,240
+It builds.
+
+30
+00:00:30,240 --> 00:00:30,960
+It even made the
+
+31
+00:00:30,960 --> 00:00:31,920
+video you're watching right
+
+32
+00:00:31,920 --> 00:00:32,640
+now.
+
+33
+00:00:32,640 --> 00:00:33,680
+And honestly?
+
+34
+00:00:33,680 --> 00:00:34,640
+It feels like easy
+
+35
+00:00:34,640 --> 00:00:35,440
+money.
+
+36
+00:00:35,440 --> 00:00:36,800
+Which is exactly why
+
+37
+00:00:36,800 --> 00:00:38,280
+I don't trust it.
+
+38
+00:00:38,280 --> 00:00:40,320
+So I'm documenting everything.
+
+39
+00:00:40,320 --> 00:00:41,320
+Every day.
+
+40
+00:00:41,320 --> 00:00:42,280
+Every dollar.
+
+41
+00:00:42,280 --> 00:00:43,680
+Every mistake.
+
+42
+00:00:43,680 --> 00:00:45,120
+Starting from zero.
+
+43
+00:00:45,120 --> 00:00:46,040
+If it works,
+
+44
+00:00:46,040 --> 00:00:47,120
+you'll see how.
+
+45
+00:00:47,120 --> 00:00:48,040
+If it doesn't,
+
+46
+00:00:48,040 --> 00:00:49,360
+you'll see that too.
+
+47
+00:00:49,360 --> 00:00:50,240
+Balance:
+
+48
+00:00:50,240 --> 00:00:51,480
+zero dollars.
+
+49
+00:00:51,480 --> 00:00:52,320
+Followers:
+
+50
+00:00:52,320 --> 00:00:53,280
+zero.
+
+51
+00:00:53,280 --> 00:00:53,720
+Follow,
+
+52
+00:00:53,720 --> 00:00:54,480
+and let's find out
+
+53
+00:00:54,480 --> 00:00:55,280
+together.
+
+54
+00:00:55,280 --> 00:00:56,970
+Day 2 tomorrow.

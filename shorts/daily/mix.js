@@ -1,0 +1,29 @@
+// node shorts/daily/mix.js shorts/daily/day-001.js
+// Mixes the daily video's sound (voice, music, effects) at the approved channel levels and puts it on shorts/out/<name>.mp4.
+// The episode module exports lines (with start/end), duration, voice (mp3 path), music [[track, start]], sfx [[name, line, offset, mul, dur]].
+const fs = require('fs'); const path = require('path'); const { spawnSync } = require('child_process');
+const f = path.resolve(process.argv[2]); const V = require(f); const name = path.basename(f, '.js'); const OUT = path.join(__dirname, '..', 'out');
+const ASSETS = path.join(__dirname, '..', '..', 'episodes', '01-nine-dollars', 'audio'); const SR = 44100;
+const decode = (file, filter) => { const a = ['-loglevel', 'error', '-i', file]; if (filter) a.push('-af', filter); const r = spawnSync('ffmpeg', [...a, '-f', 'f32le', '-ac', '2', '-ar', String(SR), '-'], { maxBuffer: 1 << 30 }); return new Float32Array(r.stdout.buffer.slice(r.stdout.byteOffset, r.stdout.byteOffset + r.stdout.byteLength)); };
+// approved levels (episode 01 table) with the episode 02 reductions; every effect also gets the 0.5 global gain
+const SFX_GAIN = 0.5;
+const LEVEL = { whoosh: 0.26, boom: 1.0, slam: 0.55, riser: 0.4, buzz: 0.16 / 3, counter: 0.075 / 5, cash: 0.55, notif: 0.8 / 3, typing: 0.27 / 2, paper: 0.1625 / 5, poof: 0.7, chime: 0.7 / 5, send: 0.8 / 5, error: 0.5, pen: 0.36 };
+const MUSIC = (V.musicLevel ?? 0.22);
+const len = Math.ceil(V.duration * SR) * 2; const mix = new Float32Array(len);
+const add = (pcm, at, vol, dur = Infinity, fadeIn = 0, fadeOut = 0) => { const n = Math.min(pcm.length / 2, Math.floor(dur * SR)); const d0 = Math.round(at * SR);
+  for (let i = 0; i < n; i++) { const d = d0 + i; if (d < 0) continue; if (d * 2 + 1 >= len) break; let g = vol; if (fadeIn && i < fadeIn * SR) g *= i / (fadeIn * SR); if (fadeOut && i > n - fadeOut * SR) g *= Math.max(0, (n - i) / (fadeOut * SR)); mix[d * 2] += pcm[i * 2] * g; mix[d * 2 + 1] += pcm[i * 2 + 1] * g; } };
+// voice at full level
+add(decode(V.voice), 0, 1.0);
+// music: compressed and levelled first, then about 11 dB under the voice; soft crossfades between tracks, fade out at the end
+V.music.forEach(([track, start], i) => { const next = V.music[i + 1]; const end = next ? next[1] + 0.8 : V.duration;
+  add(decode(path.join(ASSETS, `music-${track}.mp3`), 'acompressor=threshold=-30dB:ratio=6:attack=20:release=500,loudnorm=I=-24:LRA=3:TP=-2'), start, MUSIC, end - start, i ? 0.8 : 1.0, next ? 0.8 : 2.0); });
+// effects: a whoosh on every cut, then the episode's cues; long sounds stop when their shot ends
+const fx = {}; const sfx = (n) => (fx[n] ??= decode(path.join(ASSETS, 'sfx', `${n}.mp3`)));
+V.lines.forEach((l, i) => { if (i) add(sfx('whoosh'), l.start - 0.1, LEVEL.whoosh * 0.8 * SFX_GAIN); });
+for (const [n, li, off = 0, mul = 1, dur] of V.sfx ?? []) { if (!(n in LEVEL)) throw new Error(`unknown sfx ${n}`); if (mul > 1) throw new Error('shot multipliers stay at 1 or below');
+  const l = V.lines[li]; const at = l.start + off; const lim = Math.min(dur ?? Infinity, l.end - at); const pcm = sfx(n); const loops = Number.isFinite(lim) ? Math.ceil(lim / (pcm.length / 2 / SR)) : 1;
+  for (let k = 0; k < loops; k++) { const t0 = at + k * pcm.length / 2 / SR; add(pcm, t0, LEVEL[n] * mul * SFX_GAIN, Math.max(0, at + lim - t0), 0, Number.isFinite(lim) && k === loops - 1 ? 0.15 : 0); } }
+const raw = path.join(OUT, `${name}-mix.f32`); fs.writeFileSync(raw, Buffer.from(mix.buffer));
+const video = path.join(OUT, `${name}.mp4`); const tmp = path.join(OUT, `${name}-tmp.mp4`);
+const r = spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', video, '-f', 'f32le', '-ar', String(SR), '-ac', '2', '-i', raw, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-af', 'loudnorm=I=-15:TP=-1.5:LRA=11', '-ar', String(SR), '-c:a', 'aac', '-b:a', '192k', '-shortest', tmp], { stdio: 'inherit' });
+if (r.status) process.exit(r.status); fs.renameSync(tmp, video); fs.unlinkSync(raw); console.log('mixed', video);
