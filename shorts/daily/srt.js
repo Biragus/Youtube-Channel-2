@@ -7,6 +7,6 @@ if (words) { let cur = [];
   const flush = () => { if (cur.length) cues.push({ text: cur.map((w) => w[0]).join(' '), start: cur[0][1], end: cur[cur.length - 1][2] }); cur = []; };
   for (const w of words) { cur.push(w); if (/[.!?…,:]$/.test(w[0]) || cur.length >= 4) flush(); } flush();
   cues.forEach((c, i) => { c.end = Math.min(c.end + 0.25, cues[i + 1] ? cues[i + 1].start : c.end + 0.6); });
-} else cues = lines.map((l) => ({ text: l.text, start: l.start, end: l.end - 0.05 }));
+} else cues = lines.filter((l) => l.text).map((l) => ({ text: l.text, start: l.start, end: l.end - 0.05 }));
 const out = cues.map((c, i) => `${i + 1}\n${ts(c.start)} --> ${ts(c.end)}\n${c.text}\n`).join('\n');
 const dst = path.join(__dirname, '..', 'out', path.basename(f, '.js') + '.srt'); fs.writeFileSync(dst, out); console.log(dst, cues.length, 'captions');
