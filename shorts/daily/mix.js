@@ -7,7 +7,7 @@ const ASSETS = path.join(__dirname, '..', '..', 'episodes', '01-nine-dollars', '
 const decode = (file, filter) => { const a = ['-loglevel', 'error', '-i', file]; if (filter) a.push('-af', filter); const r = spawnSync('ffmpeg', [...a, '-f', 'f32le', '-ac', '2', '-ar', String(SR), '-'], { maxBuffer: 1 << 30 }); return new Float32Array(r.stdout.buffer.slice(r.stdout.byteOffset, r.stdout.byteOffset + r.stdout.byteLength)); };
 // approved levels (episode 01 table) with the episode 02 reductions; every effect also gets the 0.5 global gain
 const SFX_GAIN = 0.5;
-const LEVEL = { whoosh: 0.26, boom: 1.0, slam: 0.55, riser: 0.4, buzz: 0.16 / 3, counter: 0.075 / 5, cash: 0.55, notif: 0.8 / 3, typing: 0.27 / 2, paper: 0.1625 / 5, poof: 0.7, chime: 0.7 / 5, send: 0.8 / 5, error: 0.5, pen: 0.36 };
+const LEVEL = { whoosh: 0.26, boom: 1.0, slam: 0.55, riser: 0.4, buzz: 0.16 / 3, counter: 0.075 / 5, cash: 0.55, notif: 0.8 / 3, typing: 0.27 / 2, paper: 0.1625 / 5, poof: 0.7, chime: 0.7 / 5, send: 0.8 / 5, blip: 0.5, error: 0.5, pen: 0.36 };
 const MUSIC = (V.musicLevel ?? 0.22);
 const len = Math.ceil(V.duration * SR) * 2; const mix = new Float32Array(len);
 const add = (pcm, at, vol, dur = Infinity, fadeIn = 0, fadeOut = 0) => { const n = Math.min(pcm.length / 2, Math.floor(dur * SR)); const d0 = Math.round(at * SR);
@@ -18,7 +18,10 @@ add(decode(V.voice), 0, 1.0);
 V.music.forEach(([track, start], i) => { const next = V.music[i + 1]; const end = next ? next[1] + 0.8 : V.duration;
   add(decode(path.join(ASSETS, `music-${track}.mp3`), 'acompressor=threshold=-30dB:ratio=6:attack=20:release=500,loudnorm=I=-24:LRA=3:TP=-2'), start, MUSIC, end - start, i ? 0.8 : 1.0, next ? 0.8 : 2.0); });
 // effects: a whoosh on every cut, then the episode's cues; long sounds stop when their shot ends
-const fx = {}; const sfx = (n) => (fx[n] ??= decode(path.join(ASSETS, 'sfx', `${n}.mp3`)));
+// 'blip': one clean synthesized pop (a short sine that drops in pitch), for jumps and things popping up
+function blip() { const n = Math.floor(0.11 * SR); const out = new Float32Array(n * 2); let ph = 0; for (let i = 0; i < n; i++) { const t = i / SR; const f = 1100 - 500 * (t / 0.11); ph += 2 * Math.PI * f / SR;
+  const env = Math.min(1, t / 0.004) * Math.exp(-t * 38); const v = Math.sin(ph) * env * 0.6; out[i * 2] = v; out[i * 2 + 1] = v; } return out; }
+const fx = {}; const sfx = (n) => (fx[n] ??= n === 'blip' ? blip() : decode(path.join(ASSETS, 'sfx', `${n}.mp3`)));
 V.lines.forEach((l, i) => { if (i) add(sfx('whoosh'), l.start - 0.1, LEVEL.whoosh * 0.8 * SFX_GAIN); });
 for (const [n, li, off = 0, mul = 1, dur] of V.sfx ?? []) { if (!(n in LEVEL)) throw new Error(`unknown sfx ${n}`); if (mul > 1) throw new Error('shot multipliers stay at 1 or below');
   const l = V.lines[li]; const at = l.start + off; const lim = Math.min(dur ?? Infinity, l.end - at); const pcm = sfx(n); const loops = Number.isFinite(lim) ? Math.ceil(lim / (pcm.length / 2 / SR)) : 1;
