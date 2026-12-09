@@ -24,8 +24,8 @@ function blip() { const n = Math.floor(0.11 * SR); const out = new Float32Array(
 const fx = {}; const sfx = (n) => (fx[n] ??= n === 'blip' ? blip() : decode(path.join(ASSETS, 'sfx', `${n}.mp3`)));
 V.lines.forEach((l, i) => { if (i) add(sfx('whoosh'), l.start - 0.1, LEVEL.whoosh * 0.8 * SFX_GAIN); });
 for (const [n, li, off = 0, mul = 1, dur] of V.sfx ?? []) { if (!(n in LEVEL)) throw new Error(`unknown sfx ${n}`); if (mul > 1) throw new Error('shot multipliers stay at 1 or below');
-  const l = V.lines[li]; const at = l.start + off; const lim = Math.min(dur ?? Infinity, l.end - at); const pcm = sfx(n); const loops = Number.isFinite(lim) ? Math.ceil(lim / (pcm.length / 2 / SR)) : 1;
-  for (let k = 0; k < loops; k++) { const t0 = at + k * pcm.length / 2 / SR; add(pcm, t0, LEVEL[n] * mul * SFX_GAIN, Math.max(0, at + lim - t0), 0, Number.isFinite(lim) && k === loops - 1 ? 0.15 : 0); } }
+  const l = V.lines[li]; const at = l.start + off; const lim = Math.min(dur ?? Infinity, l.end - at); const pcm = sfx(n); const loops = dur ? Math.ceil(lim / (pcm.length / 2 / SR)) : 1; // only long sounds with a set length loop; one-shots play once
+  for (let k = 0; k < loops; k++) { const t0 = at + k * pcm.length / 2 / SR; add(pcm, t0, LEVEL[n] * mul * SFX_GAIN, Math.max(0, at + lim - t0), 0, dur && k === loops - 1 ? 0.15 : 0); } }
 const raw = path.join(OUT, `${name}-mix.f32`); fs.writeFileSync(raw, Buffer.from(mix.buffer));
 const video = path.join(OUT, `${name}.mp4`); const tmp = path.join(OUT, `${name}-tmp.mp4`);
 const r = spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', video, '-f', 'f32le', '-ar', String(SR), '-ac', '2', '-i', raw, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-af', 'loudnorm=I=-15:TP=-1.5:LRA=11', '-ar', String(SR), '-c:a', 'aac', '-b:a', '192k', '-shortest', tmp], { stdio: 'inherit' });
