@@ -30,7 +30,7 @@ const words = fs.existsSync(WORDS_F) ? JSON.parse(fs.readFileSync(WORDS_F, 'utf8
 let lines; let DUR;
 if (words) { // real timing: each shot starts just before its first word; the drumroll beat sits in the pause the mixer opens in the voice
   let w = 0; lines = SCRIPT.map(([text, d]) => { if (!text) return { text, beat: d }; const n = text.split(/\s+/).length; const ws = words.slice(w, w + n); w += n; return { text, words: ws, first: ws[0][1], last: ws[ws.length - 1][2] }; });
-  let shift = 0; lines.forEach((l, i) => { if (!l.text) { const p = lines[i - 1]; l.first = p.last + 0.15 + shift; shift += l.beat; l.last = l.first + l.beat - 0.15; l.start = l.first; return; } l.first += shift; l.last += shift; l.start = i ? l.first - 0.15 : 0; if (l.words) l.words = l.words.map(([x, a, b]) => [x, a + shift, b + shift]); });
+  let shift = 0; lines.forEach((l, i) => { if (!l.text) { const p = lines[i - 1]; l.first = (p.last + 0.05) + shift; shift += l.beat; l.last = l.first + l.beat - 0.15; l.start = l.first; return; } l.first += shift; l.last += shift; l.start = i ? l.first - 0.15 : 0; if (l.words) l.words = l.words.map(([x, a, b]) => [x, a + shift, b + shift]); });
   lines.forEach((l, i) => { l.end = i + 1 < lines.length ? lines[i + 1].start : l.last + 0.9; }); DUR = lines[lines.length - 1].end + 0.2;
 } else { let t0 = 0; lines = SCRIPT.map(([text, d]) => { const l = { text, start: t0, end: t0 + d }; t0 += d; return l; }); DUR = t0 + 0.6; }
 
@@ -45,7 +45,7 @@ function reelPhone(x, y, s, k, mode, t) { K.phone(x, y, s, k, () => { D.grad(0, 
 // a stat card that pops in
 const stat = (label, value, x, y, color, k) => { if (k <= 0) return; at(x, y, k, () => bigNum(label, value, 0, 0, color)); };
 // an email on the laptop screen
-const emailScreen = (t) => { D.grad(0, 0, 640, 400, '#f8f9fa', '#e9ecef'); card(0, 0, 640, 44, '#1c7ed6', 0); T('Inbox', 30, 22, 22, '#ffffff', { align: 'left' }); const k = prog(t, 0.8, 1.2);
+const emailScreen = (t) => { D.grad(0, 0, 640, 400, '#f8f9fa', '#e9ecef'); card(0, 0, 640, 44, '#1c7ed6', 0); T('Inbox', 30, 22, 22, '#ffffff', { align: 'left' }); const k = prog(t, 1.4, 1.8);
   alpha(k, () => { card(24, 64 - (1 - k) * 20, 592, 150, '#ffffff', 12); circle(70, 110, 26, '#9c36b5'); T('C', 70, 112, 26, '#ffffff'); T('Client (existing)', 112, 98, 24, '#212529', { align: 'left' }); T('Can you build an app for us?', 112, 136, 22, '#495057', { align: 'left', weight: 700 }); card(560, 84, 14, 14, RED, 7); }); };
 const invoiceScreen = (t, stamp) => { D.grad(0, 0, 640, 400, '#ffffff', '#f1f3f5'); T('INVOICE', 40, 50, 30, '#212529', { align: 'left', spacing: 4 }); T('#0001', 600, 50, 22, '#868e96', { align: 'right' });
   card(40, 90, 560, 2, '#dee2e6', 0); T('App development', 40, 140, 24, '#495057', { align: 'left', weight: 700 }); T('€2,000', 600, 140, 30, '#212529', { align: 'right' }); card(40, 180, 560, 2, '#dee2e6', 0); T('TOTAL', 40, 225, 24, '#868e96', { align: 'left' }); T('€2,000', 600, 225, 44, '#2f9e44', { align: 'right' });
@@ -69,31 +69,31 @@ const shots = [
   (t, d) => L.camera({ x: 600, y: 1060, z: lerp(1.25, 1.45, t / d), t: t + 1 }, () => { set(t); const h = drum(t); sitAt('kai', 380, t, { expr: 'shock', typing: false, ...h }); reelPhone(870, 760, 0.6, 1, 'loading', t); }),
   (t, d) => L.camera({ x: 640, y: 900, z: lerp(1.5, 1.4, t / d), t }, () => { set(t, { lamp: 0.5 }); sitAt('kai', 380, t, { expr: 'sad', typing: false, lean: 22, tilt: 24 }); reelPhone(870, 760, 0.6, 1, 'insights', t); }),
   (t) => { L.camera({ x: 560, y: 1080, z: 1.1, t }, () => { set(t, { lamp: 0.6 }); sitAt('kai', 380, t, { expr: 'sad', typing: false, lean: 18, tilt: 16 }); });
-    stat('VIEWS', '111', 300, 430, '#4dabf7', pop(t, 0.15)); stat('WATCH TIME', '7s', 780, 430, '#ffd43b', pop(t, 1.75)); stat('FOLLOWS', '1', 540, 720, GREEN, pop(t, 3.4)); },
+    stat('VIEWS', '111', 300, 430, '#4dabf7', pop(t, 0.15)); stat('WATCH TIME', '7s', 780, 430, '#ffd43b', pop(t, 2.3)); stat('FOLLOWS', '1', 540, 720, GREEN, pop(t, 4.3)); },
   (t, d) => L.camera({ x: 560, y: 1040, z: lerp(1.25, 1.35, t / d), t }, () => { set(t); standFront('kai', 520, t, t < 1.6 ? 'shrug' : 'stand', 'smile', { look: 0 }); }),
   (t) => { const sh = t < 0.8 ? 0 : Math.sin(t * 60) * 7 * Math.exp(-(t - 0.8) * 3); L.camera({ x: 540 + sh, y: 840, z: lerp(2.4, 2.9, sm(prog(t, 0.7, 1.0))), t }, () => { set(t); standFront('kai', 520, t, 'stand', t < 0.8 ? 'worried' : 'shock', { look: 0 }); }); },
-  (t, d) => L.camera({ x: lerp(560, 700, sm(t / d)), y: lerp(1080, 1000, sm(t / d)), z: lerp(1.1, 1.55, sm(t / d)), t }, () => { set(t, { screen: () => emailScreen(t) }); sitAt('kai', 380, t, { expr: t > 1.2 ? 'shock' : 'determined', typing: t < 1.0 }); }),
+  (t, d) => L.camera({ x: lerp(560, 700, sm(t / d)), y: lerp(1080, 1000, sm(t / d)), z: lerp(1.1, 1.55, sm(t / d)), t }, () => { set(t, { screen: () => emailScreen(t) }); sitAt('kai', 380, t, { expr: t > 1.8 ? 'shock' : 'determined', typing: t < 1.4 }); }),
   (t, d) => L.camera({ x: 700, y: 1000, z: 1.55, t }, () => { set(t, { screen: () => invoiceScreen(t, 0) }); sitAt('kai', 380, t, { expr: 'determined' }); }),
-  (t) => { const yes = t > 0.9; const st = sm(prog(t, 0.9, 1.15)); L.camera({ x: lerp(700, 600, sm(prog(t, 1.0, 1.6))), y: 1040, z: lerp(1.55, 1.2, sm(prog(t, 1.0, 1.6))), t }, () => { set(t, { screen: () => invoiceScreen(t, st) });
+  (t) => { const yes = t > 0.9; const st = sm(prog(t, 0.75, 1.0)); L.camera({ x: lerp(700, 600, sm(prog(t, 1.0, 1.6))), y: 1040, z: lerp(1.55, 1.2, sm(prog(t, 1.0, 1.6))), t }, () => { set(t, { screen: () => invoiceScreen(t, st) });
     const seated = () => sitAt('kai', 380, t, { expr: 'worried', typing: false }); const cheer = () => M.celebrate('kai', 470, FL, S, t, 1.3, { expr: 'happy', height: 90 });
     if (t < 1.2) seated(); else M.transition(t, 1.2, 0.3, seated, cheer); }); void yes; },
   (t) => L.camera({ x: 540, y: 860, z: 2.2, t }, () => { set(t); standFront('kai', 520, t, 'crossed', 'smug', { look: 0 }); const [hx, hy] = headAt(520); shades(hx, hy - 18, sm(prog(t, 0.2, 0.7)), 9); }),
-  (t) => { L.camera({ x: 560, y: 1080, z: 1.1, t }, () => { set(t); sitAt('kai', 380, t, { expr: 'determined' }); }); at(290, 520, 0.72, () => notebook(t, [1.0, 2.6])); },
+  (t) => { L.camera({ x: 560, y: 1080, z: 1.1, t }, () => { set(t); sitAt('kai', 380, t, { expr: 'determined' }); }); at(290, 520, 0.72, () => notebook(t, [1.1, 4.3])); },
   (t) => L.camera({ x: 560, y: 1080, z: 1.15, t }, () => { set(t); standFront('kai', 520, t, 'point', 'smile', { look: 0 }); }),
   (t) => { L.camera({ x: 560, y: 1080, z: 1.1, t }, () => { set(t); standFront('kai', 520, t, 'shrug', 'neutral', { look: 0 }); });
-    stat('FOLLOWERS', '1', 300, 420, '#4dabf7', pop(t, 0.1)); stat('MONEY MADE', '€0', 780, 420, GREEN, pop(t, 1.0));
-    if (t > 2.0) at(780, 590, pop(t, 2.0), () => { card(-150, -30, 300, 60, 'rgba(255,212,59,0.15)', 30); T('€2,000 PENDING', 0, 2, 26, '#ffd43b', { spacing: 2 }); }); },
-  (t) => { const k = sm(prog(t, 2.3, 3.0)); L.camera({ x: 560, y: 1080, z: 1.1, t }, () => { set(t); standFront('kai', 520, t, 'stand', t > 2.3 ? 'worried' : 'neutral', { look: 0 }); });
+    stat('FOLLOWERS', '1', 300, 420, '#4dabf7', pop(t, 0.2)); stat('MONEY MADE', '€0', 780, 420, GREEN, pop(t, 1.7));
+    if (t > 3.3) at(780, 590, pop(t, 3.3), () => { card(-150, -30, 300, 60, 'rgba(255,212,59,0.15)', 30); T('€2,000 PENDING', 0, 2, 26, '#ffd43b', { spacing: 2 }); }); },
+  (t) => { const k = sm(prog(t, 3.2, 3.8)); L.camera({ x: 560, y: 1080, z: 1.1, t }, () => { set(t); standFront('kai', 520, t, 'stand', t > 3.2 ? 'worried' : 'neutral', { look: 0 }); });
     stat('MONEY MADE', k > 0 ? '−€' + Math.round(22 * k) : '€0', 540, 420, k > 0 ? '#ff6b6b' : GREEN, 1);
-    if (t > 1.6) at(540, 640, pop(t, 1.6), () => { D.grad(-210, -46, 420, 92, 'rgba(217,119,87,0.2)', 'rgba(217,119,87,0.1)', 46); T('CLAUDE CODE  −€22', 0, 2, 32, '#ec9a7c', { spacing: 2 }); }); },
+    if (t > 1.5) at(540, 640, pop(t, 1.5), () => { D.grad(-210, -46, 420, 92, 'rgba(217,119,87,0.2)', 'rgba(217,119,87,0.1)', 46); T('CLAUDE CODE  −€22', 0, 2, 32, '#ec9a7c', { spacing: 2 }); }); },
   (t, d) => { L.camera({ x: lerp(560, 640, sm(t / d)), y: 1100, z: lerp(1.1, 1.3, sm(t / d)), t }, () => { set(t, { screen: () => D1.kit.terminal(t, Math.floor(prog(t, 0.6, 2.4) * 8)) }); sitAt('kai', 380, t, { expr: t < 0.8 ? 'worried' : 'determined', typing: t > 0.8 }); });
-    if (t > 1.2) at(540, 400, pop(t, 1.2), () => T('DAY 3 →', 0, 0, 120, GREEN, { glow: GREEN, blur: 40, spacing: 8 })); },
+    if (t > 1.6) at(540, 400, pop(t, 1.6), () => T('DAY 3 →', 0, 0, 120, GREEN, { glow: GREEN, blur: 40, spacing: 8 })); },
 ];
 
 // sound for shorts/daily/mix.js: [name, line index, offset, multiplier (<= 1), max length]
 const music = [['curious', 0], ['drive', 13.0]];
-const sfx = [['blip', 0, 0.55, 0.6], ['blip', 0, 1.0, 0.6], ['blip', 0, 1.45, 0.6], ['blip', 0, 2.05, 0.8], ['drumroll', 2, 0], ['blip', 4, 0.15], ['blip', 4, 1.75], ['blip', 4, 3.4],
-  ['notif', 7, 0.8], ['typing', 8, 0.2, 0.5, 1.4], ['cash', 9, 0.9], ['blip', 13, 0.1], ['blip', 13, 1.0], ['error', 14, 2.3, 0.33], ['typing', 15, 0.9, 0.5, 1.6]];
+const sfx = [['blip', 0, 0.55, 0.6], ['blip', 0, 1.0, 0.6], ['blip', 0, 1.45, 0.6], ['blip', 0, 2.05, 0.8], ['drumroll', 2, 0], ['blip', 4, 0.15], ['blip', 4, 2.3], ['blip', 4, 4.3],
+  ['notif', 7, 1.4], ['typing', 8, 0.2, 0.5, 1.2], ['cash', 9, 0.75], ['blip', 13, 0.2], ['blip', 13, 1.7], ['error', 14, 3.2, 0.33], ['typing', 15, 0.9, 0.5, 1.6]];
 const TALK = new Set([5, 6, 10, 12]); // Kai faces us and says the line
 const ER = 40; let ENV = null;
 if (fs.existsSync(VOICE)) { const r = require('child_process').spawnSync('ffmpeg', ['-loglevel', 'error', '-i', VOICE, '-f', 'f32le', '-ac', '1', '-ar', '16000', '-'], { maxBuffer: 1 << 28 }); const pcm = new Float32Array(r.stdout.buffer, r.stdout.byteOffset, r.stdout.byteLength / 4);

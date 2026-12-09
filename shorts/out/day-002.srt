@@ -1,59 +1,203 @@
 1
-00:00:00,000 --> 00:00:03,950
-Day 2 of finding out if Claude Code can actually make you rich.
+00:00:00,000 --> 00:00:01,280
+Day 2 of finding
 
 2
-00:00:04,000 --> 00:00:06,950
-Yesterday we posted our very first video, and…
+00:00:01,280 --> 00:00:02,360
+out if Claude Code
 
 3
-00:00:08,800 --> 00:00:10,350
-…it flopped.
+00:00:02,360 --> 00:00:03,520
+can actually make you
 
 4
-00:00:10,400 --> 00:00:15,150
-A hundred and eleven views. Seven seconds of watch time. One follow.
+00:00:03,520 --> 00:00:04,560
+rich.
 
 5
-00:00:15,200 --> 00:00:19,150
-Now, I'm not worried. I knew this was gonna take some time.
+00:00:04,560 --> 00:00:05,680
+Yesterday we posted our
 
 6
-00:00:19,200 --> 00:00:21,350
-But… what the hell?!
+00:00:05,680 --> 00:00:06,960
+very first video,
 
 7
-00:00:21,400 --> 00:00:26,550
-Anyway. Today, a company we already work with asked us to build them an app.
+00:00:06,960 --> 00:00:08,090
+and…
 
 8
-00:00:26,600 --> 00:00:29,950
-We sent them our price. Two thousand euros.
+00:00:09,760 --> 00:00:10,920
+…it flopped.
 
 9
-00:00:30,000 --> 00:00:32,350
-And… they accepted.
+00:00:10,920 --> 00:00:12,120
+A hundred and eleven
 
 10
-00:00:32,400 --> 00:00:34,150
-Not a bad start.
+00:00:12,120 --> 00:00:13,080
+views.
 
 11
-00:00:34,200 --> 00:00:39,750
-Next steps: more outreach, and figuring out how to make these videos actually go viral.
+00:00:13,080 --> 00:00:14,280
+Seven seconds of watch
 
 12
-00:00:39,800 --> 00:00:41,350
-So, the numbers.
+00:00:14,280 --> 00:00:15,080
+time.
 
 13
-00:00:41,400 --> 00:00:46,550
-Followers: one. Money made: zero, because the payment still has to come through.
+00:00:15,080 --> 00:00:16,440
+One follow.
 
 14
-00:00:46,600 --> 00:00:50,950
-Oh, and by the way… Claude Code already cost me twenty-two euros.
+00:00:16,440 --> 00:00:16,800
+Now,
 
 15
-00:00:51,000 --> 00:00:53,550
-Ouch. See you on Day 3.
+00:00:16,800 --> 00:00:17,800
+I'm not worried.
+
+16
+00:00:17,800 --> 00:00:18,400
+I knew this was
+
+17
+00:00:18,400 --> 00:00:19,840
+gonna take some time.
+
+18
+00:00:19,840 --> 00:00:20,200
+But…
+
+19
+00:00:20,200 --> 00:00:21,680
+what the hell?!
+
+20
+00:00:21,680 --> 00:00:22,480
+Anyway.
+
+21
+00:00:22,480 --> 00:00:22,960
+Today,
+
+22
+00:00:22,960 --> 00:00:24,160
+a company we already
+
+23
+00:00:24,160 --> 00:00:25,120
+work with asked us
+
+24
+00:00:25,120 --> 00:00:25,720
+to build them an
+
+25
+00:00:25,720 --> 00:00:26,440
+app.
+
+26
+00:00:26,440 --> 00:00:27,000
+We sent them our
+
+27
+00:00:27,000 --> 00:00:27,800
+price.
+
+28
+00:00:27,800 --> 00:00:29,400
+Two thousand euros.
+
+29
+00:00:29,400 --> 00:00:29,920
+And…
+
+30
+00:00:29,920 --> 00:00:31,080
+they accepted.
+
+31
+00:00:31,080 --> 00:00:32,480
+Not a bad start.
+
+32
+00:00:32,480 --> 00:00:33,440
+Next steps:
+
+33
+00:00:33,440 --> 00:00:34,280
+more outreach,
+
+34
+00:00:34,280 --> 00:00:35,240
+and figuring out how
+
+35
+00:00:35,240 --> 00:00:36,200
+to make these videos
+
+36
+00:00:36,200 --> 00:00:37,960
+actually go viral.
+
+37
+00:00:37,960 --> 00:00:38,400
+So,
+
+38
+00:00:38,400 --> 00:00:39,440
+the numbers.
+
+39
+00:00:39,440 --> 00:00:40,320
+Followers:
+
+40
+00:00:40,320 --> 00:00:41,000
+one.
+
+41
+00:00:41,000 --> 00:00:42,080
+Money made:
+
+42
+00:00:42,080 --> 00:00:42,560
+zero,
+
+43
+00:00:42,560 --> 00:00:43,480
+because the payment still
+
+44
+00:00:43,480 --> 00:00:44,840
+has to come through.
+
+45
+00:00:44,840 --> 00:00:45,160
+Oh,
+
+46
+00:00:45,160 --> 00:00:46,200
+and by the way…
+
+47
+00:00:46,200 --> 00:00:47,560
+Claude Code already cost
+
+48
+00:00:47,560 --> 00:00:49,400
+me twenty-two euros.
+
+49
+00:00:49,400 --> 00:00:50,440
+Ouch.
+
+50
+00:00:50,440 --> 00:00:51,000
+See you on Day
+
+51
+00:00:51,000 --> 00:00:51,810
+3.
