@@ -89,8 +89,8 @@ function pet(x, y, sq = 0, blink = 0, px = 18) { const w = 12 * px; const h = 6 
     if (ch === 'E') { g.fillStyle = '#d97757'; g.fillRect(X, Y, px + 0.5, px + 0.5); if (blink < 0.5 || r === 2) { g.fillStyle = '#1a1210'; g.fillRect(X + 2, Y + (blink >= 0.5 ? px * 0.5 : 0), px - 4, blink >= 0.5 ? 3 : px + 0.5); } return; }
     g.fillStyle = r === 0 ? '#ec9a7c' : (r >= 4 ? '#b85c3f' : '#d97757'); g.fillRect(X, Y, px + 0.5, px + 0.5); }));
   g.fillStyle = 'rgba(255,255,255,0.18)'; g.fillRect(-w / 2 + 2 * px, -h, 8 * px, 4); g.restore(); }
-function dayOne(t) {
-  const size = 260; const sp = 12; const word = 'DAY 1'; const g = c(); g.save(); g.font = `900 ${size}px Inter`; g.letterSpacing = `${sp}px`;
+function dayOne(t, word = 'DAY 1') {
+  const size = 260; const sp = 12; const g = c(); g.save(); g.font = `900 ${size}px Inter`; g.letterSpacing = `${sp}px`;
   const ws = [...word].map((ch) => g.measureText(ch).width); g.restore(); const total = ws.reduce((a, b) => a + b, 0); let x0 = 540 - total / 2;
   const cx = ws.map((w) => { const m = x0 + (w - sp) / 2; x0 += w; return m; }); const Y = 820; const TOP = Y - size * 0.36 - 10;
   // hops: from below the left edge, onto D, A, Y, then the 1
@@ -149,7 +149,9 @@ const TALK = new Set([1, 2, 9, 12]); // shots where Kai faces us and says the li
 const music = [['curious', 0], ['drive', 25.0]];
 const sfx = [['blip', 0, 0.55, 0.6], ['blip', 0, 1.0, 0.6], ['blip', 0, 1.45, 0.6], ['blip', 0, 2.05, 0.8], ['typing', 4, 0.2, 1, 2.3], ['error', 5, 1.2, 0.33], ['counter', 6, 1.2, 1, 0.6],
   ['blip', 7, 1.6], ['blip', 7, 2.2], ['blip', 7, 2.8], ['chime', 10, 0.7], ['notif', 12, 0.2], ['notif', 12, 2.2], ['typing', 13, 1.3, 0.5, 2.6]];
-module.exports = { cut: DUR, duration: DUR, lines, words, voice: VOICE, music, sfx, draw: (time) => {
+// shared with the later days (shorts/daily/day-00N.js)
+const kit = { FL, S, SEAT, DET, set, sitAt, standFront, chair, desk, laptop, terminal, bigNum, pet, dayOne, calendar, blinkAt, mouthAt, talk };
+module.exports = { kit, cut: DUR, duration: DUR, lines, words, voice: VOICE, music, sfx, draw: (time) => {
   const i = Math.max(0, lines.findIndex((l) => time < l.end)); const l = lines[i === -1 ? lines.length - 1 : i]; const lt = time - l.start; K.setTime(lt);
   DET.blink = blinkAt(time); DET.mouth = TALK.has(i) ? (ENV ? envAt(time) : mouthAt(l.text, l.end - l.start, lt)) : null;
   c().fillStyle = '#000000'; c().fillRect(0, 0, 1080, 1920); shots[Math.min(i === -1 ? lines.length - 1 : i, shots.length - 1)](lt, l.end - l.start);
