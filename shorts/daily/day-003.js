@@ -8,21 +8,24 @@ const fs = require('fs'); const path = require('path'); const c = () => K.ctx();
 
 // ---- the script: one shot per line ------------------------------------------------------------
 const SCRIPT = [
-  'Day 3.',
-  'Still one follower.',
-  'Still minus twenty-two euros.',
-  'But Day 2 got a ton of comments on YouTube.',
-  'So YouTube gets our full attention.',
-  'Instagram? Not so much.',
-  'And now we have an actual plan.',
-  'Three ways to make money.',
-  'One: YouTube ad revenue.',
-  'Two: a digital product,',
-  'sharing everything we learn along the way.',
-  'Three: apps and videos for clients, on commission.',
-  'Three streams.',
+  'Day 3 of finding out',
+  'if Claude Code can actually make you rich.',
+  "So, quick update. We're still at one follower…",
+  '…and still minus twenty-two euros. Yeah.',
+  "But here's the thing.",
+  'Day 2 got a lot of comments on YouTube, way more than I expected.',
+  "So we're going all in on both, Instagram and YouTube.",
+  "YouTube's just doing better for now.",
+  'And honestly, we finally have a direction.',
+  "We're gonna make money in three ways.",
+  'First, YouTube ad revenue, once we get there.',
+  'Second, a digital product,',
+  'where we share everything we learn along the way.',
+  'And third, building apps and videos for clients, on commission.',
+  'Like the app from yesterday.',
+  'Three ways.',
   'Zero of them paying yet.',
-  "Let's fix that. See you on Day 4.",
+  "But hey, it's only Day 3. See you tomorrow.",
 ];
 const VOICE = path.join(__dirname, 'audio', 'day-003-voice.mp3'); const WORDS_F = path.join(__dirname, 'audio', 'day-003-words.json');
 const words = fs.existsSync(WORDS_F) ? JSON.parse(fs.readFileSync(WORDS_F, 'utf8')) : null;
@@ -61,7 +64,7 @@ const comments = (t) => { D.grad(0, 0, 400, 720, '#0f0f10', '#0f0f10'); T('Comme
   const off = t * 150; COMMENTS.forEach((s2, i) => { const y = 150 + i * 92 - off + 300; if (y < 100 || y > 700) return; circle(48, y, 24, ['#e8590c', '#1c7ed6', '#2f9e44', '#9c36b5'][i % 4]); T('@viewer' + (i * 37 % 90 + 10), 86, y - 14, 18, '#909296', { align: 'left' }); T(s2, 86, y + 14, 22, '#f1f3f5', { align: 'left', weight: 700 }); }); };
 
 // ---- the shots, one per line ---------------------------------------------------------------------
-const shots = [
+const old = [
   // 0 Day 3. — straight on Kai's face, DAY 3 slams in from frame 0
   (t) => { cam(t, 540, 860, 2.6, () => standing(t, 'stand', 'determined')); at(540, 470, slam(t, 0), () => T('DAY 3', 0, 0, 190, GREEN, { glow: GREEN, blur: 40, spacing: 10 })); },
   // 1 Still one follower.
@@ -107,14 +110,32 @@ const shots = [
     if (t > 1.1) at(540, 420, slam(t, 1.1), () => T('DAY 4 →', 0, 0, 120, GREEN, { glow: GREEN, blur: 40, spacing: 8 })); },
 ];
 
+const check = (x, y, k) => { if (k <= 0) return; at(x, y, k, () => { circle(0, 0, 34, GREEN); line([[-15, 0], [-4, 12], [16, -12]], '#0b0d16', 9); }); };
+const fresh = {
+  // if Claude Code can actually make you rich: typing, coins float up past the screen
+  rich: (t, d) => { cam(t, lerp(620, 700, sm(t / d)), 1060, 1.5, () => { set(t, { screen: () => D1.kit.terminal(t, Math.floor(prog(t, 0.1, 1.6) * 6)) }); sitAt('kai', 380, t, { expr: 'determined', typing: true }); });
+    [[300, 0.4], [760, 0.7], [520, 1.0], [860, 1.3]].forEach(([x, a0]) => { if (t > a0) alpha(1 - prog(t, a0 + 1.2, a0 + 1.6), () => coin(x, 760 - (t - a0) * 260, 40)); }); at(540, 420, slam(t, 1.0) * 0.8, () => T('RICH?', 0, 0, 130, '#ffd43b', { glow: '#ffd43b', blur: 30, spacing: 8 })); },
+  // But here's the thing
+  thing: (t) => cam(t, 600, 860, 2.4, () => standing(t, 'point', 'smug')),
+  // both platforms, both ticked
+  both: (t) => { cam(t, 560, 1000, 1.5, () => standing(t, 'wave', 'happy')); at(340, 470, pop(t, 0.4) * 0.85, () => camIcon(1)); at(740, 470, pop(t, 1.0) * 0.85, () => playIcon(1.15)); check(420, 560, pop(t, 0.8) * 0.8); check(840, 560, pop(t, 1.4) * 0.8); },
+  // YouTube is doing better: two bars
+  bars: (t) => { cam(t, 540, 880, 1.4, () => standing(t, 'hipHand', 'smile', { set: { lamp: 0.6 } }));
+    panel(540, 540, 700, 500, pop(t, 0.05), () => { T('RESULTS SO FAR', 0, -200, 36, '#adb5bd', { spacing: 6 }); const k = sm(prog(t, 0.2, 1.1)); const base = 180;
+      card(-200, base - 140 * k, 140, 140 * k, '#e8590c', 14); card(60, base - 330 * k, 140, 330 * k, '#ff3b30', 14); at(-130, base + 50, 0.32, () => camIcon(1)); at(130, base + 50, 0.32, () => playIcon(1)); }); },
+  // like the app from yesterday
+  app: (t) => { cam(t, 520, 880, 2.1, () => standing(t, 'crossed', 'smug')); at(540, 470, slam(t, 0.2) * 0.9, () => bigNum('FIRST CLIENT', '€2,000', 0, 0, '#ffd43b')); },
+};
+const shots = [old[0], fresh.rich, old[1], old[2], fresh.thing, old[3], fresh.both, fresh.bars, old[6], old[7], old[8], old[9], old[10], old[11], fresh.app, old[12], old[13], old[14]];
+
 // the DAY 3 tag in the corner, drawn in screen space after the first shot
 const tag = () => { card(64, 236, 170, 58, 'rgba(10,12,18,0.85)', 29); c().strokeStyle = GREEN; c().lineWidth = 3; c().beginPath(); c().roundRect(64, 236, 170, 58, 29); c().stroke(); T('DAY 3', 149, 266, 30, GREEN, { glow: GREEN, blur: 10, spacing: 4 }); };
 
 // sound for shorts/daily/mix.js: [name, line index, offset, multiplier (<= 1), max length]. Single clean hits only.
-const music = [['drive', 0]];
-const sfx = [['blip', 0, 0.02, 0.8], ['blip', 1, 0.2], ['error', 2, 0.3, 0.33], ['notif', 3, 0.5], ['blip', 4, 0.1], ['blip', 6, 0.7], ['blip', 7, 0.05],
-  ['cash', 8, 0.5, 0.6], ['paper', 9, 0.3], ['blip', 11, 0.4], ['blip', 11, 1.0], ['blip', 12, 0.9], ['error', 13, 0.4, 0.33], ['typing', 14, 0.1, 0.5, 1.2], ['blip', 14, 1.1, 0.8]];
-const TALK = new Set([0, 1, 2, 5, 6, 13]); // Kai faces us and says the line
+const music = [['curious', 0], ['drive', 16]];
+const sfx = [['blip', 0, 0.02, 0.8], ['blip', 1, 1.0], ['blip', 2, 0.2], ['error', 3, 0.3, 0.33], ['notif', 5, 0.5], ['blip', 6, 0.4], ['blip', 6, 1.0], ['blip', 8, 0.7], ['blip', 9, 0.05],
+  ['cash', 10, 0.5, 0.6], ['paper', 11, 0.3], ['blip', 13, 0.4], ['blip', 13, 1.0], ['cash', 14, 0.2, 0.5], ['blip', 15, 0.7], ['error', 16, 0.4, 0.33], ['typing', 17, 0.1, 0.5, 1.2], ['blip', 17, 1.1, 0.8]];
+const TALK = new Set([0, 2, 3, 4, 8, 14, 16]); // Kai faces us and says the line
 const ER = 40; let ENV = null;
 if (fs.existsSync(VOICE)) { const r = require('child_process').spawnSync('ffmpeg', ['-loglevel', 'error', '-i', VOICE, '-f', 'f32le', '-ac', '1', '-ar', '16000', '-'], { maxBuffer: 1 << 28 }); const pcm = new Float32Array(r.stdout.buffer, r.stdout.byteOffset, r.stdout.byteLength / 4);
   const win = 16000 / ER; const n = Math.floor(pcm.length / win); ENV = new Float32Array(n); for (let i = 0; i < n; i++) { let q = 0; for (let j = 0; j < win; j++) { const v = pcm[i * win + j]; q += v * v; } ENV[i] = Math.sqrt(q / win); }
