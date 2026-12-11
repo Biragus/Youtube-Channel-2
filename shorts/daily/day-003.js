@@ -83,7 +83,7 @@ const old = [
     at(540, 470 + k * 60, pop(t, 0.05), () => { const g = c(); g.rotate(-0.25 * k); g.globalAlpha = 1 - 0.55 * k; camIcon(1.2, k > 0.5 ? 1 : 0); }); arrow(800, 480, false, k, '#ff6b6b'); },
   // 6 And now we have an actual plan.
   (t, d) => { cam(t, 540, lerp(900, 860, sm(t / d)), lerp(2.0, 2.4, sm(t / d)), () => standing(t, 'crossed', 'smug'));
-    at(540, 470, slam(t, 2.2), () => { const g = c(); g.rotate(-0.08); g.strokeStyle = GREEN; g.lineWidth = 10; g.strokeRect(-260, -80, 520, 160); T('THE PLAN', 0, 4, 96, GREEN, { glow: GREEN, blur: 20, spacing: 8 }); }); },
+    at(540, 470, slam(t, 2.2), () => { const g = c(); g.rotate(-0.08); g.strokeStyle = GREEN; g.lineWidth = 10; g.strokeRect(-320, -80, 640, 160); T('THE PLAN', 0, 4, 88, GREEN, { glow: GREEN, blur: 20, spacing: 8 }); }); },
   // 7 Three ways to make money.
   (t) => { cam(t, 560, 1000, 1.45, () => standing(t, 'power', 'determined')); at(540, 470, slam(t, 1.15), () => T('3', 0, 0, 340, '#ffd43b', { glow: '#ffd43b', blur: 40 }));
     [[250, 0.5], [830, 0.7], [380, 0.9], [700, 1.1]].forEach(([x, a], i) => { if (t > a) coin(x, 300 + ((t - a) * 900) % 1400 - 100 + i * 20, 38); }); },
