@@ -71,9 +71,9 @@ const old = [
   // 0 Day 3. — straight on Kai's face, DAY 3 slams in from frame 0
   (t) => { cam(t, 540, 860, 2.6, () => standing(t, 'stand', 'determined')); at(540, 470, slam(t, 0), () => T('DAY 3', 0, 0, 190, GREEN, { glow: GREEN, blur: 40, spacing: 10 })); },
   // 1 Still one follower.
-  (t) => { cam(t, 600, 880, 2.1, () => standing(t, 'stand', 'neutral')); at(540, 470, slam(t, 0.2) * 0.9, () => bigNum('FOLLOWERS', '1', 0, 0, '#4dabf7')); },
+  (t) => { cam(t, 600, 880, 2.1, () => standing(t, 'stand', 'neutral')); at(540, 470, slam(t, 2.2) * 0.9, () => bigNum('FOLLOWERS', '1', 0, 0, '#4dabf7')); },
   // 2 Still minus twenty-two euros.
-  (t) => { cam(t, 480, 880, 2.3, () => standing(t, 'stand', 'worried', { set: { lamp: 0.6 } })); at(540, 470, slam(t, 0.3) * 0.9, () => bigNum('MONEY MADE', '−€22', 0, 0, '#ff6b6b')); },
+  (t) => { cam(t, 480, 880, 2.3, () => standing(t, 'stand', 'worried', { set: { lamp: 0.6 } })); at(540, 470, slam(t, 0.7) * 0.9, () => bigNum('MONEY MADE', '−€22', 0, 0, '#ff6b6b')); },
   // 3 But Day 2 got a ton of comments on YouTube.
   (t, d) => { cam(t, lerp(620, 760, sm(t / d)), 960, lerp(1.3, 1.6, sm(t / d)), () => { set(t); sitAt('kai', 380, t, { expr: t > 0.8 ? 'shock' : 'smile', typing: false, handR: [560, FL - 140 * S - 30] }); K.phone(860, 820, 0.62, 1, () => comments(t)); }); },
   // 4 So YouTube gets our full attention.
@@ -83,9 +83,9 @@ const old = [
     at(540, 470 + k * 60, pop(t, 0.05), () => { const g = c(); g.rotate(-0.25 * k); g.globalAlpha = 1 - 0.55 * k; camIcon(1.2, k > 0.5 ? 1 : 0); }); arrow(800, 480, false, k, '#ff6b6b'); },
   // 6 And now we have an actual plan.
   (t, d) => { cam(t, 540, lerp(900, 860, sm(t / d)), lerp(2.0, 2.4, sm(t / d)), () => standing(t, 'crossed', 'smug'));
-    at(540, 470, slam(t, 0.7), () => { const g = c(); g.rotate(-0.08); g.strokeStyle = GREEN; g.lineWidth = 10; g.strokeRect(-260, -80, 520, 160); T('THE PLAN', 0, 4, 96, GREEN, { glow: GREEN, blur: 20, spacing: 8 }); }); },
+    at(540, 470, slam(t, 2.2), () => { const g = c(); g.rotate(-0.08); g.strokeStyle = GREEN; g.lineWidth = 10; g.strokeRect(-260, -80, 520, 160); T('THE PLAN', 0, 4, 96, GREEN, { glow: GREEN, blur: 20, spacing: 8 }); }); },
   // 7 Three ways to make money.
-  (t) => { cam(t, 560, 1000, 1.45, () => standing(t, 'power', 'determined')); at(540, 470, slam(t, 0.05), () => T('3', 0, 0, 340, '#ffd43b', { glow: '#ffd43b', blur: 40 }));
+  (t) => { cam(t, 560, 1000, 1.45, () => standing(t, 'power', 'determined')); at(540, 470, slam(t, 1.15), () => T('3', 0, 0, 340, '#ffd43b', { glow: '#ffd43b', blur: 40 }));
     [[250, 0.5], [830, 0.7], [380, 0.9], [700, 1.1]].forEach(([x, a], i) => { if (t > a) coin(x, 300 + ((t - a) * 900) % 1400 - 100 + i * 20, 38); }); },
   // 8 One: YouTube ad revenue.
   (t) => { cam(t, 380, 1060, 1.25, () => { set(t, { lamp: 0.7 }); sitAt('kai', 380, t, { expr: 'smile', typing: false }); });
@@ -107,17 +107,17 @@ const old = [
     panel(540, 600, 820, 560, 1, () => { const xs = [-260, 0, 260]; xs.forEach((x, i) => at(x, -170, pop(t, 0.05 + i * 0.15) * 0.5, () => [() => playIcon(1), () => book(0.6), () => appPhone(0.9)][i]()));
       xs.forEach((x, i) => { const k = sm(prog(t, 0.5 + i * 0.1, 0.9 + i * 0.1)); if (k > 0) line([[x, -80], [lerp(x, 0, k), lerp(-80, 60, k)]], 'rgba(81,207,102,0.8)', 10); }); at(0, 150, pop(t, 0.7) * 0.6, () => jar(0)); }); },
   // 13 Zero of them paying yet.
-  (t) => { cam(t, 520, 880, 2.2, () => standing(t, 'slump', 'sad', { set: { lamp: 0.5 } })); at(540, 470, slam(t, 0.4) * 0.85, () => bigNum('PAYING', '0 / 3', 0, 0, '#ff6b6b')); },
+  (t) => { cam(t, 520, 880, 2.2, () => standing(t, 'slump', 'sad', { set: { lamp: 0.5 } })); at(540, 470, slam(t, 0.15) * 0.85, () => bigNum('PAYING', '0 / 3', 0, 0, '#ff6b6b')); },
   // 14 Let's fix that. See you on Day 4.
   (t, d) => { cam(t, lerp(560, 640, sm(t / d)), 1100, lerp(1.1, 1.3, sm(t / d)), () => { set(t, { screen: () => D1.kit.terminal(t, Math.floor(prog(t, 0.1, 1.4) * 8)) }); sitAt('kai', 380, t, { expr: 'determined', typing: true }); });
-    if (t > 1.1) at(540, 420, slam(t, 1.1), () => T('DAY 4 →', 0, 0, 120, GREEN, { glow: GREEN, blur: 40, spacing: 8 })); },
+    if (t > 1.9) at(540, 420, slam(t, 1.9), () => T('DAY 4 →', 0, 0, 120, GREEN, { glow: GREEN, blur: 40, spacing: 8 })); },
 ];
 
 const check = (x, y, k) => { if (k <= 0) return; at(x, y, k, () => { circle(0, 0, 34, GREEN); line([[-15, 0], [-4, 12], [16, -12]], '#0b0d16', 9); }); };
 const fresh = {
   // if Claude Code can actually make you rich: typing, coins float up past the screen
   rich: (t, d) => { cam(t, lerp(620, 700, sm(t / d)), 1060, 1.5, () => { set(t, { screen: () => D1.kit.terminal(t, Math.floor(prog(t, 0.1, 1.6) * 6)) }); sitAt('kai', 380, t, { expr: 'determined', typing: true }); });
-    [[300, 0.4], [760, 0.7], [520, 1.0], [860, 1.3]].forEach(([x, a0]) => { if (t > a0) alpha(1 - prog(t, a0 + 1.2, a0 + 1.6), () => coin(x, 760 - (t - a0) * 260, 40)); }); at(540, 420, slam(t, 1.0) * 0.8, () => T('RICH?', 0, 0, 130, '#ffd43b', { glow: '#ffd43b', blur: 30, spacing: 8 })); },
+    [[300, 0.4], [760, 0.7], [520, 1.0], [860, 1.3]].forEach(([x, a0]) => { if (t > a0) alpha(1 - prog(t, a0 + 1.2, a0 + 1.6), () => coin(x, 760 - (t - a0) * 260, 40)); }); at(540, 420, slam(t, 1.9) * 0.8, () => T('RICH?', 0, 0, 130, '#ffd43b', { glow: '#ffd43b', blur: 30, spacing: 8 })); },
   // But here's the thing
   thing: (t) => cam(t, 600, 860, 2.4, () => standing(t, 'point', 'smug')),
   // the nice comments
@@ -137,9 +137,9 @@ const shots = [old[0], fresh.rich, old[1], old[2], old[3], fresh.nice, fresh.mea
 const tag = () => { card(64, 236, 170, 58, 'rgba(10,12,18,0.85)', 29); c().strokeStyle = GREEN; c().lineWidth = 3; c().beginPath(); c().roundRect(64, 236, 170, 58, 29); c().stroke(); T('DAY 3', 149, 266, 30, GREEN, { glow: GREEN, blur: 10, spacing: 4 }); };
 
 // sound for shorts/daily/mix.js: [name, line index, offset, multiplier (<= 1), max length]. Single clean hits only.
-const music = [['curious', 0], ['drive', 16]];
-const sfx = [['blip', 0, 0.02, 0.8], ['blip', 1, 1.0], ['blip', 2, 0.2], ['error', 3, 0.3, 0.33], ['notif', 4, 0.5], ['blip', 5, 0.2], ['error', 6, 0.2, 0.25], ['blip', 8, 0.7], ['blip', 9, 0.05],
-  ['cash', 10, 0.5, 0.6], ['paper', 11, 0.3], ['blip', 13, 0.4], ['blip', 13, 1.0], ['blip', 14, 0.7], ['error', 15, 0.4, 0.33], ['typing', 16, 0.1, 0.5, 1.2], ['blip', 16, 1.1, 0.8]];
+const music = [['curious', 0], ['drive', 18.9]];
+const sfx = [['blip', 0, 0.02, 0.8], ['blip', 1, 1.9], ['blip', 2, 2.2], ['error', 3, 1.5, 0.33], ['notif', 4, 1.4], ['blip', 5, 0.2], ['error', 6, 1.0, 0.25], ['blip', 8, 2.2], ['blip', 9, 1.15],
+  ['cash', 10, 0.5, 0.6], ['paper', 11, 0.3], ['blip', 13, 0.4], ['blip', 13, 1.0], ['blip', 14, 0.7], ['error', 15, 0.2, 0.33], ['typing', 16, 0.1, 0.5, 1.2], ['blip', 16, 1.9, 0.8]];
 const TALK = new Set([0, 2, 3, 7, 8, 15]); // Kai faces us and says the line
 const ER = 40; let ENV = null;
 if (fs.existsSync(VOICE)) { const r = require('child_process').spawnSync('ffmpeg', ['-loglevel', 'error', '-i', VOICE, '-f', 'f32le', '-ac', '1', '-ar', '16000', '-'], { maxBuffer: 1 << 28 }); const pcm = new Float32Array(r.stdout.buffer, r.stdout.byteOffset, r.stdout.byteLength / 4);

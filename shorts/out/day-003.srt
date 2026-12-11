@@ -1,67 +1,151 @@
 1
-00:00:00,000 --> 00:00:02,024
-Day 3 of finding out
+00:00:00,000 --> 00:00:01,164
+Day 3 of finding
 
 2
-00:00:02,074 --> 00:00:05,133
-if Claude Code can actually make you rich.
+00:00:01,164 --> 00:00:02,036
+out if Claude Code
 
 3
-00:00:05,183 --> 00:00:08,241
-So, quick update. We're still at one follower…
+00:00:02,036 --> 00:00:03,127
+can actually make you
 
 4
-00:00:08,291 --> 00:00:10,316
-…and still minus twenty-two euros.
+00:00:03,127 --> 00:00:03,741
+rich.
 
 5
-00:00:10,366 --> 00:00:14,459
-Day 2 got way more comments on YouTube than on Instagram.
+00:00:03,927 --> 00:00:04,364
+So,
 
 6
-00:00:14,509 --> 00:00:16,188
-Some were really nice…
+00:00:04,364 --> 00:00:05,195
+quick update.
 
 7
-00:00:16,238 --> 00:00:18,262
-…and some, not so much.
+00:00:05,236 --> 00:00:06,182
+We're still at one
 
 8
-00:00:18,312 --> 00:00:21,371
-And still, no virality yet. Not even there.
+00:00:06,182 --> 00:00:07,091
+follower…
 
 9
-00:00:21,421 --> 00:00:25,169
-But the good news is, we finally have a direction.
+00:00:07,091 --> 00:00:08,436
+and still minus twenty-two
 
 10
-00:00:25,219 --> 00:00:27,933
-We're gonna make money in three ways.
+00:00:08,436 --> 00:00:09,309
+euros.
 
 11
-00:00:27,983 --> 00:00:29,317
-YouTube ad revenue,
+00:00:09,309 --> 00:00:10,327
+Day 2 got way
 
 12
-00:00:29,367 --> 00:00:30,702
-a digital product,
+00:00:10,327 --> 00:00:11,418
+more comments on YouTube
 
 13
-00:00:30,752 --> 00:00:33,121
-where we share everything we learn,
+00:00:11,418 --> 00:00:12,395
+than on Instagram.
 
 14
-00:00:33,171 --> 00:00:36,229
-and apps and videos for clients, on commission.
+00:00:12,509 --> 00:00:13,891
+Some were really nice…
 
 15
-00:00:36,279 --> 00:00:37,329
-Three ways.
+00:00:13,891 --> 00:00:14,764
+and some,
 
 16
-00:00:37,379 --> 00:00:39,403
-Zero of them paying yet.
+00:00:14,764 --> 00:00:15,668
+not so much.
 
 17
-00:00:39,453 --> 00:00:42,857
-But hey, it's only Day 3. See you tomorrow.
+00:00:15,709 --> 00:00:16,582
+And still,
+
+18
+00:00:16,582 --> 00:00:17,923
+no virality yet.
+
+19
+00:00:17,964 --> 00:00:19,055
+Not even there.
+
+20
+00:00:19,055 --> 00:00:19,636
+But the good news
+
+21
+00:00:19,636 --> 00:00:20,036
+is,
+
+22
+00:00:20,036 --> 00:00:21,123
+we finally have a
+
+23
+00:00:21,164 --> 00:00:21,818
+direction.
+
+24
+00:00:21,818 --> 00:00:22,655
+We're gonna make money
+
+25
+00:00:22,655 --> 00:00:23,855
+in three ways.
+
+26
+00:00:23,855 --> 00:00:25,127
+YouTube ad revenue,
+
+27
+00:00:25,127 --> 00:00:26,109
+a digital product,
+
+28
+00:00:26,109 --> 00:00:27,055
+where we share everything
+
+29
+00:00:27,055 --> 00:00:27,855
+we learn,
+
+30
+00:00:27,855 --> 00:00:28,945
+and apps and videos
+
+31
+00:00:28,945 --> 00:00:29,636
+for clients,
+
+32
+00:00:29,636 --> 00:00:30,655
+on commission.
+
+33
+00:00:30,655 --> 00:00:31,636
+Three ways.
+
+34
+00:00:31,636 --> 00:00:32,618
+Zero of them paying
+
+35
+00:00:32,618 --> 00:00:33,127
+yet.
+
+36
+00:00:33,127 --> 00:00:33,636
+But hey,
+
+37
+00:00:33,636 --> 00:00:34,873
+it's only Day 3.
+
+38
+00:00:34,873 --> 00:00:35,959
+See you tomorrow.
