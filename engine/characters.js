@@ -77,7 +77,7 @@ function eye(ctx, x, y, side, kind) {
 
 function mouth(ctx, x, y, kind, color = '#ffffff') {
   if (DETAIL.mouth !== null && DETAIL.mouth > 0.04) { // talking: an open mouth whose height follows the syllables
-    const v = Math.min(1, DETAIL.mouth); const glad = kind === 'smile' || kind === 'grin' || kind === 'smirk'; const w = (glad ? 17 : 14) - v * 3; const h = 3 + v * 15;
+    const v = Math.min(1, DETAIL.mouth); const glad = true; const w = (kind === 'smile' || kind === 'grin' || kind === 'smirk' ? 17 : 14) - v * 3; const h = 3 + v * 15;
     ctx.save(); ctx.fillStyle = color; ctx.beginPath();
     if (glad) { ctx.moveTo(x - w - 2, y - 4); ctx.quadraticCurveTo(x, y + 2 - h * 0.1, x + w + 2, y - 4); ctx.quadraticCurveTo(x + w * 0.8, y - 2 + h * 1.6, x, y - 2 + h * 1.55); ctx.quadraticCurveTo(x - w * 0.8, y - 2 + h * 1.6, x - w - 2, y - 4); }
     else ctx.ellipse(x, y + 2, w, h * 0.75, 0, 0, Math.PI * 2);
