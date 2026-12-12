@@ -107,8 +107,8 @@ function arm(c, P, far) {
   if (!far) volume(c, [[Wr[0] - 6, G - 6], [Wr[0] - 4, G - 18], [Wr[0] - 22, G - 16], [Wr[0] - 40, G - 6], [Wr[0] - 38, G - 1], [Wr[0] - 10, G - 1]], sk, { round: 6, shift: -0.3 });
   const fo = limb(E, Wr, [[0, 24, 25], [0.15, 31, 29], [0.35, 29, 25], [0.6, 22, 20], [0.85, 17, 17], [1, 17, 16]]);
   volume(c, fo.pts, sk, { round: 17, bumps: [[...fo.F(0.3, 14), 34, 11, 5, fo.rot], [...fo.F(0.34, -12), 34, 10, 3, fo.rot], [...fo.F(0.98, -12), 6, 6, 3]], grooves: [[fo.F(0.55, 6), fo.F(0.95, 4), 2.2, 3], [fo.F(0.3, 2), fo.F(0.6, 4), 2, 2]] });
-  const ua = limb(S, E, [[0, 40, 42], [0.25, 36, 45], [0.55, 33, 41], [0.82, 27, 31], [1, 25, 28]]);
-  volume(c, ua.pts, sk, { round: 22, bumps: [[...ua.F(0.55, 18), 34, 13, 9, ua.rot], [...ua.F(0.45, -22), 40, 14, 7, ua.rot]], grooves: [[ua.F(0.62, -10), ua.F(0.82, -20), 3, 5], [ua.F(0.8, 2), ua.F(0.95, 4), 2, 3]] });
+  const bg = far ? 1 : OPT.bicep; const ua = limb(S, E, [[0, 40, 42], [0.25, 36 * (1 + (bg - 1) * 0.8), 45], [0.55, 33 * (1 + (bg - 1) * 1.4), 41], [0.82, 27 * (1 + (bg - 1) * 0.8), 31], [1, 25, 28]]);
+  volume(c, ua.pts, sk, { round: 22, bumps: [[...ua.F(0.55, 18 * bg), 34 * bg, 13 * bg, 9 * bg, ua.rot], [...ua.F(0.45, -22), 40, 14, 7, ua.rot]], grooves: [[ua.F(0.62, -10), ua.F(0.82, -20), 3, 5], [ua.F(0.8, 2), ua.F(0.95, 4), 2, 3]] });
   const sl = limb(sub(S, mul(ua.u, 20 - 14 * P.down)), ua.F(0.42 - 0.2 * P.down, 0), [[0, 44, 46], [0.55, 43, 45], [1, 40, 44]]);
   volume(c, sl.pts, tt, { round: 13, grooves: [[sl.F(0.92, 40), sl.F(0.92, -44), 2.5, 5], [sl.F(0.4, 34), sl.F(0.75, 8), 3, 4], [sl.F(0.5, -38), sl.F(0.8, -16), 3, 4]], line: tt[7], lineW: 2 });
 }
@@ -154,7 +154,10 @@ function sprite(down) {
   img.data.set(out); s.putImageData(img, 0, 0); return small;
 }
 
-module.exports = { sprite, W, H };
+const OPT = { bicep: 1 };
+// where the near bicep and the head are, in source pixels (sprite pixels = source / PX)
+function points(down) { const P = pose(down); const ua = limb(P.sh, P.elbow, [[0, 1, 1], [1, 1, 1]]); return { bicep: ua.F(0.6, 2 + 10 * OPT.bicep), armRot: ua.rot, head: P.B(656, -6), sh: P.sh, elbow: P.elbow }; }
+module.exports = { sprite, W, H, PX, OPT, points };
 
 if (require.main === module) {
   const down = Number(process.argv[2] ?? 0.1); const file = process.argv[3] || path.join(__dirname, '..', 'out', 'pixel-pushup-test.png'); const zi = process.argv.indexOf('--zoom'); const zoom = zi > 0 ? process.argv[zi + 1].split(',').map(Number) : null;
