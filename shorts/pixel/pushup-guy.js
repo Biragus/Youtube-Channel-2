@@ -4,19 +4,20 @@
 // node shorts/pixel/pushup-guy.js [down 0..1] [out.png] [--zoom x,y,w,h]   (zoom is in sprite pixels)
 const { createCanvas } = require('@napi-rs/canvas');
 const fs = require('fs'); const path = require('path');
-const { volume, limb, curve, add, sub, mul, len, norm } = require('./volume');
+const V = require('./volume'); const { limb, curve, add, sub, mul, len, norm } = V;
+const volume = (c, pts, ramp, o = {}) => V.volume(c, pts, ramp, { cel: true, line: ramp[ramp.length - 1], lineW: 2.6, ...o, line: o.line === false ? null : ramp[ramp.length - 1] });
 
 const SW = 960; const SH = 540; const PX = 2; const W = SW / PX; const H = SH / PX;
 const G = 500;
 
-const R = {
-  skin: ['#ffe6cf', '#fbd0ae', '#f2b98f', '#e3a072', '#cf8659', '#b46c43', '#925232', '#6c3a24', '#4a2618'],
-  tee: ['#c6c4b8', '#b2b0a4', '#9e9c90', '#8a887d', '#76746a', '#636158', '#504e47', '#3d3c36', '#2b2a26'],
-  shorts: ['#5e5e68', '#4d4d56', '#3e3e46', '#313138', '#26262c', '#1c1c21', '#141418'],
-  hair: ['#5b4a40', '#45382f', '#332822', '#241c18', '#181210', '#0f0b0a'],
-  shoe: ['#ffffff', '#f3f4f6', '#e2e5e9', '#cdd2d8', '#b3b9c2', '#959ca7', '#757c88'],
-  sole: ['#efe9df', '#d9d1c4', '#b9b0a2', '#968d80'],
-  sock: ['#f7f7f7', '#dedede', '#bdbdbd'],
+const R = { // cel ramps: highlight, base, shade, deep, line
+  skin: ['#fbd2ac', '#eaa678', '#c97c50', '#93502f', '#4a2416'],
+  tee: ['#b1ae9f', '#929083', '#727065', '#535147', '#2c2b26'],
+  shorts: ['#4a4a52', '#35353c', '#26262b', '#18181c', '#0d0d10'],
+  hair: ['#4e3e35', '#2e241f', '#1b1513', '#0f0b0a', '#050404'],
+  shoe: ['#ffffff', '#e3e6ea', '#b9c0c9', '#8a929e', '#4c525c'],
+  sole: ['#efe8dc', '#cfc6b7', '#a69d8f', '#7d7569', '#4c463e'],
+  sock: ['#ffffff', '#e2e2e2', '#bdbdbd', '#9a9a9a', '#5a5a5a'],
   lace: ['#e9ecef', '#adb5bd'],
   eye: ['#f4efe8', '#1b1412'],
   lip: ['#d08066', '#a85a44', '#7d3e2e'],
@@ -34,13 +35,13 @@ const lerp = (a, b, k) => a + (b - a) * k;
 // ---- pose ----
 const O = [826, G - 100]; // ankle; the straight body pivots here
 function pose(down) {
-  const th = lerp(0.36, 0.1, down); const u = [-Math.cos(th), -Math.sin(th)]; const n = [Math.sin(th), -Math.cos(th)];
+  const th = lerp(0.39, 0.12, down); const u = [-Math.cos(th), -Math.sin(th)]; const n = [Math.sin(th), -Math.cos(th)];
   const B = (d, h) => add(O, add(mul(u, d), mul(n, h)));
-  const tu = 0.36; const shUp = add(O, add(mul([-Math.cos(tu), -Math.sin(tu)], 560), mul([Math.sin(tu), -Math.cos(tu)], -14)));
+  const tu = 0.39; const shUp = add(O, add(mul([-Math.cos(tu), -Math.sin(tu)], 560), mul([Math.sin(tu), -Math.cos(tu)], -14)));
   const wrist = [shUp[0] + 2, G - 16]; const sh = B(560, -14);
   const L1 = 146; const L2 = 138; const v = sub(wrist, sh); const dd = Math.min(L1 + L2 - 0.5, len(v)); const a = Math.atan2(v[1], v[0]); const b = Math.acos((L1 * L1 + dd * dd - L2 * L2) / (2 * L1 * dd));
   const elbow = add(sh, [Math.cos(a - b) * L1, Math.sin(a - b) * L1]);
-  return { th, B, sh, elbow, wrist };
+  return { th, B, sh, elbow, wrist, down };
 }
 
 // ---- shoe: designed as a normal side-view sneaker (toe left, heel right, sole at y = 0), then rotated onto the toes ----
@@ -108,13 +109,13 @@ function arm(c, P, far) {
   volume(c, fo.pts, sk, { round: 17, bumps: [[...fo.F(0.3, 14), 34, 11, 5, fo.rot], [...fo.F(0.34, -12), 34, 10, 3, fo.rot], [...fo.F(0.98, -12), 6, 6, 3]], grooves: [[fo.F(0.55, 6), fo.F(0.95, 4), 2.2, 3], [fo.F(0.3, 2), fo.F(0.6, 4), 2, 2]] });
   const ua = limb(S, E, [[0, 40, 42], [0.25, 36, 45], [0.55, 33, 41], [0.82, 27, 31], [1, 25, 28]]);
   volume(c, ua.pts, sk, { round: 22, bumps: [[...ua.F(0.55, 18), 34, 13, 9, ua.rot], [...ua.F(0.45, -22), 40, 14, 7, ua.rot]], grooves: [[ua.F(0.62, -10), ua.F(0.82, -20), 3, 5], [ua.F(0.8, 2), ua.F(0.95, 4), 2, 3]] });
-  const sl = limb(sub(S, mul(ua.u, 20)), ua.F(0.42, 0), [[0, 44, 46], [0.55, 43, 45], [1, 40, 44]]);
+  const sl = limb(sub(S, mul(ua.u, 20 - 14 * P.down)), ua.F(0.42 - 0.2 * P.down, 0), [[0, 44, 46], [0.55, 43, 45], [1, 40, 44]]);
   volume(c, sl.pts, tt, { round: 13, grooves: [[sl.F(0.92, 40), sl.F(0.92, -44), 2.5, 5], [sl.F(0.4, 34), sl.F(0.75, 8), 3, 4], [sl.F(0.5, -38), sl.F(0.8, -16), 3, 4]], line: tt[7], lineW: 2 });
 }
 
 // ---- head (built facing left, tilted to look at the floor) ----
 function head(c, P) {
-  const hc = P.B(668, -12); const ang = -0.6 + P.th * 0.9; const sc = 0.9; const cs = Math.cos(ang) * sc; const sn = Math.sin(ang) * sc;
+  const hc = P.B(656, -6); const ang = -0.6 + P.th * 0.9; const sc = 0.9; const cs = Math.cos(ang) * sc; const sn = Math.sin(ang) * sc;
   const Hp = ([x, y]) => [hc[0] + x * cs - y * sn, hc[1] + x * sn + y * cs]; const HP = (arr) => arr.map(Hp); const sk = R.skin;
   volume(c, [P.B(590, 22), P.B(640, 26), Hp([24, 44]), Hp([-14, 60]), P.B(626, -34), P.B(590, -30)], sk, { round: 16, bumps: [[...P.B(626, -4), 20, 8, 4, 0.9]] });
   const face = [[30, -70], [58, -40], [62, 0], [46, 32], [22, 56], [-12, 68], [-40, 68], [-50, 58], [-56, 48], [-54, 42], [-60, 36], [-58, 30], [-72, 18], [-64, 2], [-58, -14], [-56, -36], [-30, -66]];
@@ -129,7 +130,7 @@ function head(c, P) {
   curve(c, [[-60, 34], [-52, 32], [-46, 35], [-52, 39], [-58, 38]]); c.fillStyle = R.eye[0]; c.fill(); line(c, [[-60, 34], [-46, 35]], R.lip[2], 1.6); line(c, [[-59, 39], [-47, 37]], R.lip[1], 2.5); line(c, [[-53, 32], [-53, 38]], '#cfc8bd', 1);
   [[-12, -40, 3.5, 6], [4, 22, 3, 5], [-26, 6, 2.2, 3.6], [-4, -6, 2, 3]].forEach(([x, y, rx, ry]) => { c.fillStyle = R.sweat[1]; c.beginPath(); c.ellipse(x, y, rx, ry, 0.3, 0, Math.PI * 2); c.fill(); dot(c, [x - rx * 0.3, y - ry * 0.4], rx * 0.45, R.sweat[0]); });
   c.restore();
-  const hair = [[-52, -40], [-66, -56], [-68, -76], [-56, -94], [-30, -102], [0, -98], [30, -94], [56, -78], [70, -52], [72, -22], [64, 4], [52, 12], [46, -2], [36, -22], [20, -32], [2, -30], [-12, -38], [-30, -40], [-42, -46]];
+  const hair = [[-52, -40], [-66, -54], [-66, -72], [-54, -88], [-30, -96], [0, -94], [30, -88], [54, -72], [66, -48], [68, -20], [62, 4], [52, 12], [46, -2], [36, -22], [20, -32], [2, -30], [-12, -38], [-30, -40], [-42, -46]];
   const grooves = []; const jit = [0, 3, -2, 4, -1, 2, -3]; for (let i = 0; i < 7; i++) { const y0 = -92 + i * 8 + jit[i]; const a0 = [-62 + i * 3, y0 + 10]; const a1 = [-30 + i * 4, y0 - 4 + jit[(i + 2) % 7]]; const a2 = [14 + i * 5, y0 + 2 + i * 2]; const a3 = [54 + i * 2, y0 + 26 + i * 4]; grooves.push([Hp(a0), Hp(a1), 1.8 + (i % 2) * 0.8, 4], [Hp(a1), Hp(a2), 1.8 + (i % 3) * 0.5, 4], [Hp(a2), Hp(a3), 1.8, 3]); }
   volume(c, HP(hair), R.hair, { round: 18, bumps: [[...Hp([-44, -80]), 22, 14, 8], [...Hp([16, -72]), 30, 16, 5]], grooves, line: R.hair[5], lineW: 2 });
   c.save(); curve(c, HP([[30, -22], [54, -8], [52, 12], [38, 6], [24, -12]])); c.fillStyle = sk[5]; c.globalAlpha = 0.45; c.fill(); c.restore();

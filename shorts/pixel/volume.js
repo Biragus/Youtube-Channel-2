@@ -40,7 +40,8 @@ function volume(c, pts, ramp, o = {}) {
     const hx = (Hm[y * w + Math.min(w - 1, x + 1)] - Hm[y * w + Math.max(0, x - 1)]) / 2; const hy = (Hm[Math.min(h - 1, y + 1) * w + x] - Hm[Math.max(0, y - 1) * w + x]) / 2;
     const nl = Math.hypot(hx, hy, 1); const nx = -hx / nl; const ny = -hy / nl; const nz = 1 / nl;
     let I = amb + (1 - amb) * Math.max(0, nx * LIGHT[0] + ny * LIGHT[1] + nz * LIGHT[2]); I = Math.min(1, I) ** bandsGamma;
-    const k = Math.max(0, Math.min(n - 1, Math.round((1 - I) * (n - 1) + (o.shift ?? 0)))); const col = ramp[k];
+    let k; if (o.cel) { const th = o.cel === true ? [0.86, 0.6, 0.36] : o.cel; const J = I - (o.shift ?? 0) * 0.12; k = J > th[0] ? 0 : J > th[1] ? 1 : J > th[2] ? 2 : 3; k = Math.min(n - 1, k + (o.base ?? 0)); }
+    else k = Math.max(0, Math.min(n - 1, Math.round((1 - I) * (n - 1) + (o.shift ?? 0)))); const col = ramp[k];
     out[i * 4] = parseInt(col.slice(1, 3), 16); out[i * 4 + 1] = parseInt(col.slice(3, 5), 16); out[i * 4 + 2] = parseInt(col.slice(5, 7), 16); }
   g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, w, h); g.putImageData(img, 0, 0); c.drawImage(cv, x0, y0);
   if (o.line) { c.save(); c.strokeStyle = o.line; c.lineWidth = o.lineW ?? 2.5; curve(c, pts); if (o.clip) { /* outline only the part's own edge */ } c.stroke(); c.restore(); }
