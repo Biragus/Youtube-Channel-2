@@ -76,7 +76,7 @@ function airhorn(x, y, scale, k, blast) { pixelProp(40, 30, scale, x, y, k, (p) 
   if (blast > 0) { const g = c(); g.save(); for (let i = 0; i < 3; i++) { const r = ((blast * 1.6 + i * 0.33) % 1); g.globalAlpha = (1 - r) * 0.8; g.strokeStyle = '#ffffff'; g.lineWidth = 10; g.beginPath(); g.arc(x + 18 * scale * k, y, 60 + r * 420, -0.7, 0.7); g.stroke(); } g.restore(); } }
 function paper(x, y, scale, k, rows, rot = 0, stamp = null, st = 0) { pixelProp(64, 80, scale, x, y, k, (p) => { p.fillStyle = '#2b201b'; p.fillRect(3, 3, 60, 76); p.fillStyle = '#f8f1e3'; p.fillRect(1, 1, 60, 76); p.fillStyle = '#e9dfca'; p.fillRect(1, 70, 60, 7);
   rows.forEach(([s, col, size], i) => ptxt(p, s, 31, 12 + i * 12, col, size || 7)); for (let i = 0; i < 3; i++) { p.fillStyle = '#d6cbb4'; p.fillRect(8, 52 + i * 5, 46 - i * 8, 2); }
-  if (stamp && st > 0) { p.save(); p.translate(32, 60); p.rotate(-0.3); p.globalAlpha = st; p.strokeStyle = '#e03131'; p.lineWidth = 2; p.strokeRect(-26, -9, 52, 18); ptt(p, stamp, 0, 0, '#e03131', 8); p.restore(); } }); void rot; }
+  if (stamp && st > 0) { p.save(); p.translate(32, 60); p.rotate(-0.3); p.globalAlpha = st; p.strokeStyle = '#e03131'; p.lineWidth = 2; p.strokeRect(-26, -9, 52, 18); ptxt(p, stamp, 0, 0, '#e03131', 8); p.restore(); } }); void rot; }
 
 // the inside of the muscle: fibres, a vessel with blood cells, fat underneath (pixel grid 216x384 shown at x5)
 function insideMuscle(t, spark) { const cv = createCanvas(216, 384); const p = cv.getContext('2d'); p.fillStyle = '#1a0f12'; p.fillRect(0, 0, 216, 384);
