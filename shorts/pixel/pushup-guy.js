@@ -1,169 +1,146 @@
-// Pixel-art push-up guy, drawn in code (v2: realistic proportions and more detail).
-// Smooth shapes with banded shading at high resolution -> shrunk to a sprite -> snapped to a palette -> outlined -> blown up.
-// node shorts/pixel/pushup-guy.js [down 0..1] [out.png] [--close]
+// Pixel-art push-up guy, drawn in code (v3: volume shading per part, anatomy bumps, cloth folds).
+// Each part gets a height map -> normals -> light, banded onto its colour ramp; then the whole figure is shrunk,
+// snapped to the palette and outlined.
+// node shorts/pixel/pushup-guy.js [down 0..1] [out.png] [--zoom x,y,w,h]   (zoom is in sprite pixels)
 const { createCanvas } = require('@napi-rs/canvas');
 const fs = require('fs'); const path = require('path');
+const { volume, limb, curve, add, sub, mul, len, norm } = require('./volume');
 
-const SW = 960; const SH = 540; const PX = 3; const W = SW / PX; const H = SH / PX;
-const G = 500; // floor line in source pixels
+const SW = 960; const SH = 540; const PX = 2; const W = SW / PX; const H = SH / PX;
+const G = 500;
 
-// ---- palette (each ramp light -> dark) ----
 const R = {
-  skin: ['#ffe0c4', '#f7c29c', '#e8a479', '#d08459', '#b0653f', '#86472b', '#5c2e1c'],
-  shirt: ['#b9b7ac', '#a2a094', '#8b897d', '#747267', '#5d5b52', '#46453e', '#302f2b'],
-  shorts: ['#55555d', '#424249', '#323238', '#24242a', '#18181c'],
-  hair: ['#4a3a32', '#2f2622', '#1e1816', '#131010', '#0a0807'],
-  shoe: ['#ffffff', '#eef0f3', '#d3d8de', '#aeb5bf', '#848c98'],
-  sole: ['#c9c3b8', '#a29b8f'],
-  eye: ['#f4efe8', '#1b1412', '#3a5a6a'],
-  lip: ['#c9755a', '#a35540'],
-  mat: ['#3f3735', '#302927', '#231e1c'],
-  sweat: ['#eaf6ff', '#a8d4f0'],
+  skin: ['#ffe6cf', '#fbd0ae', '#f2b98f', '#e3a072', '#cf8659', '#b46c43', '#925232', '#6c3a24', '#4a2618'],
+  tee: ['#c6c4b8', '#b2b0a4', '#9e9c90', '#8a887d', '#76746a', '#636158', '#504e47', '#3d3c36', '#2b2a26'],
+  shorts: ['#5e5e68', '#4d4d56', '#3e3e46', '#313138', '#26262c', '#1c1c21', '#141418'],
+  hair: ['#5b4a40', '#45382f', '#332822', '#241c18', '#181210', '#0f0b0a'],
+  shoe: ['#ffffff', '#f3f4f6', '#e2e5e9', '#cdd2d8', '#b3b9c2', '#959ca7', '#757c88'],
+  sole: ['#efe9df', '#d9d1c4', '#b9b0a2', '#968d80'],
+  sock: ['#f7f7f7', '#dedede', '#bdbdbd'],
+  lace: ['#e9ecef', '#adb5bd'],
+  eye: ['#f4efe8', '#1b1412'],
+  lip: ['#d08066', '#a85a44', '#7d3e2e'],
+  mat: ['#423a37', '#332c2a', '#26201e'],
+  sweat: ['#f2faff', '#b6dcf3'],
 };
 const OUT = '#170f0c';
 const hex = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
 const PAL = [...Object.values(R).flat(), OUT].map(hex);
-const dark = (ramp, n) => ramp.slice(n).concat(Array(n).fill(ramp[ramp.length - 1]));
+const darker = (ramp, k) => ramp.slice(k).concat(Array(k).fill(ramp[ramp.length - 1]));
+const line = (c, pts, col, w = 2) => { c.strokeStyle = col; c.lineWidth = w; c.lineCap = 'round'; c.lineJoin = 'round'; c.beginPath(); c.moveTo(...pts[0]); pts.slice(1).forEach((p) => c.lineTo(...p)); c.stroke(); };
+const dot = (c, p, r, col) => { c.fillStyle = col; c.beginPath(); c.arc(p[0], p[1], r, 0, Math.PI * 2); c.fill(); };
+const lerp = (a, b, k) => a + (b - a) * k;
 
-// ---- geometry helpers ----
-const add = (a, b) => [a[0] + b[0], a[1] + b[1]]; const sub = (a, b) => [a[0] - b[0], a[1] - b[1]]; const mul = (a, k) => [a[0] * k, a[1] * k];
-const len = (a) => Math.hypot(a[0], a[1]); const norm = (a) => mul(a, 1 / len(a)); const lerp = (a, b, k) => a + (b - a) * k;
-// a smooth closed curve through the points (Catmull-Rom)
-function curve(c, pts, o = [0, 0]) {
-  const n = pts.length; const p = (i) => add(pts[(i + n) % n], o); c.beginPath(); c.moveTo(...p(0));
-  for (let i = 0; i < n; i++) { const p0 = p(i - 1); const p1 = p(i); const p2 = p(i + 1); const p3 = p(i + 2);
-    c.bezierCurveTo(p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6, p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6, p2[0], p2[1]); }
-  c.closePath();
-}
-const LIGHT = norm([-0.75, -1]); // direction towards the light (top-left)
-// banded shading: darkest fill, then the same shape shifted towards the light, lighter each band
-function shade(c, pts, ramp, size = 40, o = {}) {
-  const bands = o.bands ?? [0.0, 0.18, 0.36, 0.56]; const base = o.base ?? 1;
-  c.save(); curve(c, pts); c.clip();
-  c.fillStyle = ramp[Math.min(ramp.length - 1, base + bands.length - 1 + (o.deep ?? 0))]; curve(c, pts); c.fill();
-  bands.forEach((b, i) => { if (i === 0) return; c.fillStyle = ramp[base + bands.length - 1 - i]; curve(c, pts, mul(LIGHT, -size * b)); c.fill(); });
-  c.restore();
-  c.save(); curve(c, pts); c.clip(); c.fillStyle = ramp[base + bands.length - 1]; curve(c, pts, mul(LIGHT, -size * 1.0)); c.globalCompositeOperation = 'source-over'; c.restore();
-  if (o.line !== false) { c.strokeStyle = ramp[ramp.length - 1]; c.lineWidth = 3; curve(c, pts); c.stroke(); }
-}
-// outline points of a limb from A to B with a width profile [[s, front, back], ...]; front = left of A->B
-function limbPts(A, B, prof) {
-  const d = sub(B, A); const L = len(d); const u = mul(d, 1 / L); const n = [-u[1], u[0]]; const f = []; const b = [];
-  prof.forEach(([s, wf, wb]) => { const p = add(A, mul(d, s)); f.push(add(p, mul(n, wf))); b.unshift(add(p, mul(n, -wb))); });
-  const capA = sub(A, mul(u, prof[0][1] * 0.5)); const capB = add(B, mul(u, prof[prof.length - 1][1] * 0.6));
-  return [capA, ...f, capB, ...b];
-}
-const blob = (c, x, y, rx, ry, rot, col) => { c.fillStyle = col; c.beginPath(); c.ellipse(x, y, rx, ry, rot, 0, Math.PI * 2); c.fill(); };
-const stroke = (c, pts, col, w) => { c.strokeStyle = col; c.lineWidth = w; c.lineCap = 'round'; c.beginPath(); c.moveTo(...pts[0]); pts.slice(1).forEach((p) => c.lineTo(...p)); c.stroke(); };
-
-// ---- the pose ----
-const O = [830, G - 30]; // ankle: the body pivots here
+// ---- pose ----
+const O = [826, G - 100]; // ankle; the straight body pivots here
 function pose(down) {
-  const th = lerp(0.42, 0.13, down); const u = [-Math.cos(th), -Math.sin(th)]; const n = [Math.sin(th), -Math.cos(th)];
-  const B = (d, h) => add(O, add(mul(u, d), mul(n, h))); // body frame: d along the body from the ankle, h up (back side)
-  const thUp = 0.42; const shUp = add(O, add(mul([-Math.cos(thUp), -Math.sin(thUp)], 585), mul([Math.sin(thUp), -Math.cos(thUp)], -12)));
-  const wrist = [shUp[0] - 2, G - 14]; const sh = B(585, -12);
-  const L1 = 150; const L2 = 142; const v = sub(wrist, sh); const dd = Math.min(L1 + L2 - 0.5, len(v)); const a = Math.atan2(v[1], v[0]); const bb = Math.acos((L1 * L1 + dd * dd - L2 * L2) / (2 * L1 * dd));
-  const elbow = add(sh, [Math.cos(a - bb) * L1, Math.sin(a - bb) * L1]); // bends back towards the feet
-  return { th, B, sh, elbow, wrist, down };
+  const th = lerp(0.36, 0.1, down); const u = [-Math.cos(th), -Math.sin(th)]; const n = [Math.sin(th), -Math.cos(th)];
+  const B = (d, h) => add(O, add(mul(u, d), mul(n, h)));
+  const tu = 0.36; const shUp = add(O, add(mul([-Math.cos(tu), -Math.sin(tu)], 560), mul([Math.sin(tu), -Math.cos(tu)], -14)));
+  const wrist = [shUp[0] + 2, G - 16]; const sh = B(560, -14);
+  const L1 = 146; const L2 = 138; const v = sub(wrist, sh); const dd = Math.min(L1 + L2 - 0.5, len(v)); const a = Math.atan2(v[1], v[0]); const b = Math.acos((L1 * L1 + dd * dd - L2 * L2) / (2 * L1 * dd));
+  const elbow = add(sh, [Math.cos(a - b) * L1, Math.sin(a - b) * L1]);
+  return { th, B, sh, elbow, wrist };
 }
 
-// ---- body parts ----
-function shoe(c, P, ramp, sole) {
-  const ank = P.B(0, 0); const toe = [ank[0] - 30, G - 4]; const heel = add(ank, [30, -2]); const a = norm(sub(heel, toe)); const b = [a[1], -a[0]]; // b: towards the shin side
-  const S = (s, t) => add(toe, add(mul(a, s), mul(b, t))); const L = len(sub(heel, toe)) + 12;
-  shade(c, [S(-4, 4), S(0, 34), S(L * 0.35, 46), S(L * 0.75, 50), S(L + 4, 44), S(L + 8, 12), S(L * 0.6, 0), S(L * 0.2, -2)], ramp, 34);
-  c.save(); curve(c, [S(-6, -2), S(L * 0.5, -6), S(L + 8, 2), S(L + 10, 12), S(L * 0.5, 6), S(-2, 8)]); c.fillStyle = sole[0]; c.fill(); c.strokeStyle = sole[1]; c.lineWidth = 3; c.stroke(); c.restore();
-  stroke(c, [S(L * 0.25, 18), S(L * 0.7, 24)], ramp[3], 4); stroke(c, [S(L * 0.15, 28), S(L * 0.35, 38)], ramp[4], 3); // side stripe and toe crease
-  blob(c, ...S(L * 0.92, 46), 12, 6, Math.atan2(a[1], a[0]), ramp[4]); // collar opening
+// ---- shoe: designed as a normal side-view sneaker (toe left, heel right, sole at y = 0), then rotated onto the toes ----
+function shoe(c, P, k) {
+  const A = P.B(0, 0); const ankL = [94, -58]; const toeL = [6, 0]; const v = sub(ankL, toeL); const R0 = len(v);
+  const T = [A[0] - Math.sqrt(Math.max(0, R0 * R0 - (G - 1 - A[1]) ** 2)), G - 1]; const w = sub(A, T); const al = Math.atan2(w[1], w[0]) - Math.atan2(v[1], v[0]);
+  const ca = Math.cos(al); const sa = Math.sin(al); const rot = ([x, y]) => [x * ca - y * sa, x * sa + y * ca];
+  const S = (x, y) => add(T, rot([x - toeL[0], y - toeL[1]])); const SS = (arr) => arr.map(([x, y]) => S(x, y));
+  const sh = darker(R.shoe, k); const so = darker(R.sole, k);
+  volume(c, SS([[86, -54], [88, -76], [106, -78], [108, -56]]), darker(R.sock, k), { round: 7 }); // sock
+  // upper
+  volume(c, SS([[4, -14], [10, -28], [24, -36], [46, -42], [64, -48], [80, -56], [92, -58], [102, -54], [114, -58], [122, -48], [124, -30], [122, -16], [60, -14]]), sh,
+    { round: 16, line: sh[6], lineW: 1.8, grooves: [[S(30, -20), S(36, -34), 2, 3], [S(40, -18), S(46, -38), 2, 3]], bumps: [[...S(18, -24), 14, 10, 5]] });
+  // toe cap and heel counter overlays, side stripe
+  volume(c, SS([[4, -14], [10, -28], [24, -36], [34, -36], [32, -14]]), sh.slice(1), { round: 10, line: sh[6], lineW: 1.5 });
+  volume(c, SS([[100, -16], [102, -44], [114, -56], [122, -48], [124, -30], [122, -16]]), sh.slice(1), { round: 10, line: sh[6], lineW: 1.5 });
+  line(c, SS([[40, -20], [64, -30], [92, -40], [104, -34]]), sh[5], 3); line(c, SS([[44, -16], [96, -20]]), sh[4], 1.5);
+  // laces along the vamp, tongue, collar opening, heel tab
+  for (let i = 0; i < 5; i++) { const x = 48 + i * 8; line(c, SS([[x, -40 - i * 3], [x + 6, -46 - i * 3]]), R.lace[i % 2], 2.4); }
+  volume(c, SS([[80, -56], [84, -68], [94, -66], [92, -56]]), sh, { round: 5, line: sh[6], lineW: 1.4 });
+  line(c, SS([[94, -57], [108, -55]]), sh[6], 3);
+  // midsole and outsole
+  volume(c, SS([[0, -6], [2, -16], [60, -14], [124, -16], [128, -8], [124, 0], [10, 0]]), so, { round: 6, line: so[3], lineW: 1.6, grooves: [[S(8, -8), S(122, -9), 1.3, 3]] });
+  line(c, SS([[6, 1], [124, 1]]), so[3], 3);
 }
+
+// ---- legs ----
 function leg(c, P, far) {
-  const k = far ? 1 : 0; const sk = dark(R.skin, k + 1); const off = far ? [-10, -10] : [0, 0]; const B = (d, h) => add(P.B(d, h), off);
-  const ank = B(0, 0); const knee = B(175, 2); const hip = B(345, 4);
-  // calf: the back of the leg faces up, so the calf muscle bulges on the top side
-  shade(c, limbPts(knee, ank, [[0, 26, 30], [0.22, 27, 42], [0.45, 23, 36], [0.75, 17, 20], [1, 15, 16]]), sk, 34, { line: false });
-  if (!far) { stroke(c, [B(120, 30), B(60, 34)], sk[1], 4); stroke(c, [B(150, -22), B(90, -18)], sk[4], 3); } // calf highlight, shin edge
-  shade(c, limbPts(hip, knee, [[0, 48, 50], [0.5, 40, 44], [1, 29, 31]]), sk, 40, { line: false });
-  if (!far) shoe(c, P, R.shoe, R.sole); else shoe(c, { B }, dark(R.shoe, 2), R.sole);
-  if (!far) stroke(c, [B(186, -26), B(168, -24)], sk[4], 3); // knee crease
+  const k = far ? 2 : 0; const sk = darker(R.skin, k); const off = far ? [-16, -6] : [0, 0]; const B = (d, h) => add(P.B(d, h), off); const PP = { B };
+  const ank = B(0, 0); const knee = B(170, 0); const hip = B(330, 2);
+  if (far) shoe(c, PP, 3);
+  const lo = limb(knee, ank, [[0, 24, 27], [0.12, 25, 33], [0.3, 24, 40], [0.5, 21, 32], [0.72, 17, 21], [0.9, 15, 15], [1, 16, 15]]);
+  volume(c, lo.pts, sk, { round: 18, bumps: [[...lo.F(0.32, -26), 34, 12, 7, lo.rot], [...lo.F(0.26, -14), 24, 9, 4, lo.rot], [...lo.F(0.96, 2), 8, 8, 5], [...lo.F(0.4, 16), 40, 6, 3, lo.rot]],
+    grooves: [[lo.F(0.55, -14), lo.F(0.88, -10), 3, 4], [lo.F(0.05, 10), lo.F(0.4, 14), 2.5, 2]] });
+  const th = limb(hip, knee, [[0, 46, 48], [0.45, 41, 44], [0.8, 32, 33], [1, 27, 29]]);
+  volume(c, th.pts, sk, { round: 24, bumps: [[...th.F(0.97, 20), 13, 11, 8], [...th.F(0.75, 22), 26, 12, 6, th.rot], [...th.F(0.75, -20), 26, 12, 5, th.rot]], grooves: [[th.F(0.92, -24), th.F(1.04, -20), 3, 4]] });
+  if (!far) shoe(c, PP, 0);
 }
+
 function shorts(c, P) {
-  const B = P.B; const pts = [B(252, -38), B(246, -4), B(256, 40), B(310, 54), B(370, 56), B(404, 50), B(408, -8), B(398, -52), B(330, -54), B(278, -50)];
-  shade(c, pts, R.shorts, 44, { base: 0 });
-  stroke(c, [B(258, 38), B(252, -36)], R.shorts[4], 4); // hem
-  stroke(c, [B(310, -18), B(285, -44)], R.shorts[3], 4); stroke(c, [B(335, 28), B(300, 46)], R.shorts[3], 4); stroke(c, [B(360, 0), B(330, -30)], R.shorts[1], 3); // folds
+  const B = P.B; const pts = [B(240, -38), B(234, -4), B(244, 40), B(300, 54), B(366, 58), B(404, 52), B(410, -6), B(398, -52), B(330, -56), B(272, -50)];
+  volume(c, pts, R.shorts, { round: 26, grooves: [[B(318, -20), B(282, -46), 4, 6], [B(340, 22), B(296, 44), 4, 6], [B(380, 6), B(346, -30), 3, 4], [B(270, 34), B(262, -30), 3, 3], [B(250, 36), B(246, -34), 2.5, 5]] });
 }
-function torso(c, P) {
-  const B = P.B; const sh = R.shirt;
-  // the shirt: flat back, chest hanging under the shoulders, a little sag at the belly
-  const pts = [B(392, 54), B(450, 50), B(520, 62), B(570, 72), B(610, 56), B(628, 26), B(626, -32), B(600, -70), B(552, -84), B(490, -72), B(432, -66), B(386, -62), B(380, -4)];
-  shade(c, pts, sh, 50);
-  // gravity folds under the belly and across the back
-  stroke(c, [B(470, -64), B(440, -40), B(420, -50)], sh[4], 4); stroke(c, [B(520, -70), B(500, -46)], sh[4], 4); stroke(c, [B(430, -30), B(470, -10)], sh[3], 3);
-  stroke(c, [B(450, 44), B(540, 58)], sh[0], 4); stroke(c, [B(560, 64), B(600, 48)], sh[0], 3); // light along the back
-  stroke(c, [B(392, 54), B(386, -60)], sh[5], 4); // hem over the shorts
-  // neck
-  shade(c, [B(612, 22), B(648, 18), B(660, -10), B(640, -36), B(612, -30)], R.skin, 24, { line: false });
-  shade(c, [B(606, 30), B(626, 34), B(636, 0), B(626, -36), B(606, -30)], sh, 20); // collar
-  stroke(c, [B(612, 28), B(630, 0), B(618, -32)], sh[5], 4);
+
+// ---- the tee ----
+function tee(c, P) {
+  const B = P.B; const t = R.tee;
+  const pts = [B(388, 52), B(440, 48), B(500, 58), B(548, 70), B(590, 60), B(612, 32), B(612, -30), B(592, -70), B(548, -88), B(500, -82), B(460, -74), B(420, -70), B(384, -64), B(378, -6)];
+  volume(c, pts, t, { round: 40, bumps: [[...B(540, -54), 46, 24, 10, -P.th], [...B(560, 44), 36, 20, 8, -P.th], [...B(470, -50), 40, 16, 5, -P.th]],
+    grooves: [
+      [B(536, -76), B(468, -72), 5, 9], [B(512, -64), B(452, -50), 4, 7], [B(560, -40), B(490, -26), 4, 5], [B(470, -66), B(420, -58), 4, 6],
+      [B(600, 40), B(560, 56), 3, 4], [B(450, 40), B(410, 36), 3, 4], [B(396, 48), B(390, -60), 3, 6],
+      [B(606, 30), B(572, 64), 2.5, 4]] });
+  volume(c, [B(598, 34), B(622, 38), B(632, 0), B(622, -34), B(598, -32), B(608, 0)], t.slice(1), { round: 6, grooves: [[B(612, 34), B(616, -30), 1.5, 2]] });
 }
+
+// ---- arms ----
 function arm(c, P, far) {
-  const k = far ? 2 : 0; const sk = dark(R.skin, k); const sh = dark(R.shirt, k); const off = far ? [26, -6] : [0, 0];
+  const k = far ? 2 : 0; const sk = darker(R.skin, k); const tt = darker(R.tee, k); const off = far ? [28, -8] : [0, 0];
   const S = add(P.sh, off); const E = add(P.elbow, off); const Wr = add(P.wrist, far ? [30, 0] : [0, 0]);
-  // forearm (front = side towards the head) and upper arm with biceps (front) and triceps (back)
-  shade(c, limbPts(E, Wr, [[0, 25, 26], [0.22, 31, 27], [0.5, 24, 23], [0.85, 18, 18], [1, 17, 17]]), sk, 30, { line: false });
-  shade(c, limbPts(S, E, [[0, 36, 38], [0.3, 33, 42], [0.62, 31, 36], [0.9, 25, 27], [1, 24, 25]]), sk, 34, { line: false });
-  if (!far) { const m = add(S, mul(sub(E, S), 0.62)); const nn = norm([-(E[1] - S[1]), E[0] - S[0]]); stroke(c, [add(m, mul(nn, -22)), add(add(m, mul(sub(E, S), 0.2)), mul(nn, -18))], sk[4], 3); // triceps line
-    const f = add(E, mul(sub(Wr, E), 0.25)); stroke(c, [add(f, mul(nn, 18)), add(f, [0, 30])], sk[1], 4); // forearm highlight
-    stroke(c, [add(E, [6, 4]), add(E, [14, 12])], sk[5], 3); } // elbow crease
-  // sleeve over the top half of the upper arm
-  const sl = add(S, mul(sub(E, S), 0.46)); shade(c, limbPts(add(S, mul(sub(S, E), 0.12)), sl, [[0, 46, 50], [0.6, 44, 48], [1, 41, 45]]), sh, 36);
-  stroke(c, [add(sl, mul(norm([-(E[1] - S[1]), E[0] - S[0]]), 40)), add(sl, mul(norm([-(E[1] - S[1]), E[0] - S[0]]), -44))], sh[5], 4);
-  // hand flat on the floor, fingers forward
-  const hp = [[Wr[0] + 22, G - 2], [Wr[0] + 18, G - 22], [Wr[0] - 6, G - 26], [Wr[0] - 40, G - 16], [Wr[0] - 66, G - 8], [Wr[0] - 70, G - 2]];
-  shade(c, hp, sk, 16, { line: false });
-  if (!far) for (let i = 0; i < 3; i++) stroke(c, [[Wr[0] - 34 - i * 10, G - 12 + i * 2], [Wr[0] - 46 - i * 9, G - 4]], sk[4], 2); // knuckles / finger gaps
+  const hand = [[Wr[0] + 20, G - 2], [Wr[0] + 18, G - 22], [Wr[0] + 2, G - 30], [Wr[0] - 24, G - 26], [Wr[0] - 44, G - 17], [Wr[0] - 68, G - 11], [Wr[0] - 86, G - 7], [Wr[0] - 90, G - 1]];
+  volume(c, hand, sk, { round: 9, bumps: [[Wr[0] - 34, G - 14, 6, 5, 4], [Wr[0] - 44, G - 11, 5, 4, 3], [Wr[0] + 4, G - 20, 14, 8, 3]], grooves: [[[Wr[0] - 46, G - 14], [Wr[0] - 86, G - 5], 1.3, 4], [[Wr[0] - 44, G - 8], [Wr[0] - 84, G - 2], 1.3, 3], [[Wr[0] - 60, G - 11], [Wr[0] - 64, G - 7], 1.2, 3], [[Wr[0] - 72, G - 9], [Wr[0] - 75, G - 5], 1.2, 3]], line: sk[7], lineW: 1.6 });
+  if (!far) volume(c, [[Wr[0] - 6, G - 6], [Wr[0] - 4, G - 18], [Wr[0] - 22, G - 16], [Wr[0] - 40, G - 6], [Wr[0] - 38, G - 1], [Wr[0] - 10, G - 1]], sk, { round: 6, shift: -0.3 });
+  const fo = limb(E, Wr, [[0, 24, 25], [0.15, 31, 29], [0.35, 29, 25], [0.6, 22, 20], [0.85, 17, 17], [1, 17, 16]]);
+  volume(c, fo.pts, sk, { round: 17, bumps: [[...fo.F(0.3, 14), 34, 11, 5, fo.rot], [...fo.F(0.34, -12), 34, 10, 3, fo.rot], [...fo.F(0.98, -12), 6, 6, 3]], grooves: [[fo.F(0.55, 6), fo.F(0.95, 4), 2.2, 3], [fo.F(0.3, 2), fo.F(0.6, 4), 2, 2]] });
+  const ua = limb(S, E, [[0, 40, 42], [0.25, 36, 45], [0.55, 33, 41], [0.82, 27, 31], [1, 25, 28]]);
+  volume(c, ua.pts, sk, { round: 22, bumps: [[...ua.F(0.55, 18), 34, 13, 9, ua.rot], [...ua.F(0.45, -22), 40, 14, 7, ua.rot]], grooves: [[ua.F(0.62, -10), ua.F(0.82, -20), 3, 5], [ua.F(0.8, 2), ua.F(0.95, 4), 2, 3]] });
+  const sl = limb(sub(S, mul(ua.u, 20)), ua.F(0.42, 0), [[0, 44, 46], [0.55, 43, 45], [1, 40, 44]]);
+  volume(c, sl.pts, tt, { round: 13, grooves: [[sl.F(0.92, 40), sl.F(0.92, -44), 2.5, 5], [sl.F(0.4, 34), sl.F(0.75, 8), 3, 4], [sl.F(0.5, -38), sl.F(0.8, -16), 3, 4]], line: tt[7], lineW: 2 });
 }
+
+// ---- head (built facing left, tilted to look at the floor) ----
 function head(c, P) {
-  const hc = P.B(705, -8); const ang = -0.62 + P.th * 0.9; // looking at the floor in front
-  c.save(); c.translate(...hc); c.rotate(ang); c.scale(0.9, 0.9); const sk = R.skin;
-  // the head facing left: skull, jaw, nose, lips, chin
-  const face = [[30, -70], [58, -40], [62, 0], [44, 34], [20, 58], [-14, 70], [-42, 68], [-50, 56], [-58, 46], [-55, 40], [-60, 34], [-58, 28], [-70, 16], [-62, 0], [-58, -16], [-54, -38], [-30, -66]];
-  shade(c, face, sk, 44);
-  stroke(c, [[-20, 66], [8, 56], [34, 36]], sk[5], 3); // jaw line
-  // ear
-  curve(c, [[12, -10], [28, -16], [34, 4], [26, 22], [14, 18], [16, 4]]); c.fillStyle = sk[2]; c.fill(); c.strokeStyle = sk[5]; c.lineWidth = 3; c.stroke(); stroke(c, [[22, -6], [26, 8], [20, 14]], sk[4], 3);
-  // eye: white, iris looking forward-down, lid, lashes; thick brow
-  curve(c, [[-50, -10], [-40, -16], [-30, -12], [-40, -4]]); c.fillStyle = R.eye[0]; c.fill(); blob(c, -45, -9, 4, 5, 0, R.eye[1]); stroke(c, [[-52, -12], [-40, -18], [-28, -14]], R.hair[3], 3);
-  curve(c, [[-60, -24], [-44, -32], [-20, -30], [-18, -24], [-44, -24]]); c.fillStyle = R.hair[2]; c.fill();
-  stroke(c, [[-58, -6], [-56, 6]], sk[4], 2); // eye socket shadow
-  // nose and nostril, lips clenched (teeth showing), chin dimple
-  stroke(c, [[-62, 12], [-60, 22]], sk[4], 3); blob(c, -58, 24, 3, 2, 0, sk[5]);
-  curve(c, [[-60, 32], [-52, 30], [-46, 34], [-52, 38], [-58, 37]]); c.fillStyle = R.eye[0]; c.fill(); stroke(c, [[-60, 32], [-46, 34]], R.lip[1], 2); stroke(c, [[-58, 38], [-47, 36]], R.lip[0], 3);
-  // sweat
-  blob(c, -12, -38, 4, 7, 0.3, R.sweat[0]); blob(c, 2, 24, 3, 5, 0, R.sweat[0]); blob(c, -24, 4, 2.5, 4, 0, R.sweat[1]);
-  // hair: a full swept-back top with volume over the forehead, short faded sides
-  // hair: lifted at the front (a quiff), swept back over the crown, short at the sides and nape
-  const hair = [[-50, -40], [-66, -58], [-66, -82], [-46, -106], [-10, -112], [28, -102], [58, -82], [74, -52], [74, -20], [64, 6], [52, 14], [46, -2], [36, -22], [20, -32], [2, -30], [-12, -38], [-30, -40], [-42, -46]];
-  shade(c, hair, R.hair, 50, { base: 0, bands: [0, 0.16, 0.34, 0.6] });
-  // strands: long curves from the front lock back to the crown, alternating light and dark
-  for (let i = 0; i < 8; i++) { const y0 = -96 + i * 7; stroke(c, [[-60 + i * 3, y0], [-24 + i * 4, y0 - 10 + i * 2], [20 + i * 4, y0 - 2 + i * 3], [52 + i * 2, y0 + 18 + i * 4]], i % 2 ? R.hair[3] : R.hair[0], i % 2 ? 2 : 3); }
-  stroke(c, [[-62, -70], [-58, -52], [-48, -46]], R.hair[1], 3); // the front lock falling forward
-  // faded sides above the ear, skin showing through
-  c.save(); curve(c, [[28, -22], [54, -8], [52, 12], [38, 6], [22, -12]]); c.fillStyle = R.skin[3]; c.globalAlpha = 0.45; c.fill(); c.restore();
-  // cheekbone and jaw shading
-  stroke(c, [[-34, 6], [-20, 20]], sk[3], 3); stroke(c, [[-12, 44], [14, 40]], sk[4], 3);
+  const hc = P.B(668, -12); const ang = -0.6 + P.th * 0.9; const sc = 0.9; const cs = Math.cos(ang) * sc; const sn = Math.sin(ang) * sc;
+  const Hp = ([x, y]) => [hc[0] + x * cs - y * sn, hc[1] + x * sn + y * cs]; const HP = (arr) => arr.map(Hp); const sk = R.skin;
+  volume(c, [P.B(590, 22), P.B(640, 26), Hp([24, 44]), Hp([-14, 60]), P.B(626, -34), P.B(590, -30)], sk, { round: 16, bumps: [[...P.B(626, -4), 20, 8, 4, 0.9]] });
+  const face = [[30, -70], [58, -40], [62, 0], [46, 32], [22, 56], [-12, 68], [-40, 68], [-50, 58], [-56, 48], [-54, 42], [-60, 36], [-58, 30], [-72, 18], [-64, 2], [-58, -14], [-56, -36], [-30, -66]];
+  volume(c, HP(face), sk, { round: 30, bumps: [[...Hp([-46, -20]), 14, 6, 5, ang], [...Hp([-30, 12]), 14, 10, 5], [...Hp([-62, 10]), 7, 12, 8, ang], [...Hp([-54, 38]), 6, 7, 4], [...Hp([-44, 60]), 10, 8, 5]],
+    grooves: [[Hp([-40, 30]), Hp([-26, 46]), 2.5, 4], [Hp([-12, 62]), Hp([30, 34]), 3, 4], [Hp([-52, -4]), Hp([-50, 8]), 3, 4]] });
+  volume(c, HP([[10, -12], [26, -18], [34, 2], [28, 22], [14, 20], [14, 4]]), sk, { round: 7, grooves: [[Hp([22, -8]), Hp([22, 14]), 2.5, 4]], shift: 0.6 });
+  c.save(); c.translate(...hc); c.rotate(ang); c.scale(sc, sc);
+  curve(c, [[-52, -10], [-41, -16], [-30, -12], [-40, -5]]); c.fillStyle = R.eye[0]; c.fill(); dot(c, [-46, -10], 4.2, R.eye[1]); dot(c, [-47.5, -11.5], 1.2, '#ffffff');
+  line(c, [[-54, -12], [-41, -19], [-28, -14]], R.hair[4], 2.5); line(c, [[-50, -3], [-38, -4]], sk[5], 1.6);
+  curve(c, [[-62, -24], [-44, -33], [-20, -31], [-18, -25], [-44, -25]]); c.fillStyle = R.hair[3]; c.fill(); line(c, [[-58, -26], [-30, -30]], R.hair[1], 1.5);
+  dot(c, [-60, 25], 2.4, sk[7]); line(c, [[-66, 20], [-58, 28]], sk[6], 1.6);
+  curve(c, [[-60, 34], [-52, 32], [-46, 35], [-52, 39], [-58, 38]]); c.fillStyle = R.eye[0]; c.fill(); line(c, [[-60, 34], [-46, 35]], R.lip[2], 1.6); line(c, [[-59, 39], [-47, 37]], R.lip[1], 2.5); line(c, [[-53, 32], [-53, 38]], '#cfc8bd', 1);
+  [[-12, -40, 3.5, 6], [4, 22, 3, 5], [-26, 6, 2.2, 3.6], [-4, -6, 2, 3]].forEach(([x, y, rx, ry]) => { c.fillStyle = R.sweat[1]; c.beginPath(); c.ellipse(x, y, rx, ry, 0.3, 0, Math.PI * 2); c.fill(); dot(c, [x - rx * 0.3, y - ry * 0.4], rx * 0.45, R.sweat[0]); });
   c.restore();
+  const hair = [[-52, -40], [-66, -56], [-68, -76], [-56, -94], [-30, -102], [0, -98], [30, -94], [56, -78], [70, -52], [72, -22], [64, 4], [52, 12], [46, -2], [36, -22], [20, -32], [2, -30], [-12, -38], [-30, -40], [-42, -46]];
+  const grooves = []; const jit = [0, 3, -2, 4, -1, 2, -3]; for (let i = 0; i < 7; i++) { const y0 = -92 + i * 8 + jit[i]; const a0 = [-62 + i * 3, y0 + 10]; const a1 = [-30 + i * 4, y0 - 4 + jit[(i + 2) % 7]]; const a2 = [14 + i * 5, y0 + 2 + i * 2]; const a3 = [54 + i * 2, y0 + 26 + i * 4]; grooves.push([Hp(a0), Hp(a1), 1.8 + (i % 2) * 0.8, 4], [Hp(a1), Hp(a2), 1.8 + (i % 3) * 0.5, 4], [Hp(a2), Hp(a3), 1.8, 3]); }
+  volume(c, HP(hair), R.hair, { round: 18, bumps: [[...Hp([-44, -80]), 22, 14, 8], [...Hp([16, -72]), 30, 16, 5]], grooves, line: R.hair[5], lineW: 2 });
+  c.save(); curve(c, HP([[30, -22], [54, -8], [52, 12], [38, 6], [24, -12]])); c.fillStyle = sk[5]; c.globalAlpha = 0.45; c.fill(); c.restore();
 }
 
 function drawSource(c, down) {
   const P = pose(down);
-  // mat
-  c.fillStyle = R.mat[1]; c.beginPath(); c.moveTo(110, G + 2); c.lineTo(900, G + 2); c.lineTo(930, G + 26); c.lineTo(80, G + 26); c.fill(); c.fillStyle = R.mat[0]; c.fillRect(110, G - 1, 790, 4); c.fillStyle = R.mat[2]; c.fillRect(80, G + 22, 850, 4);
-  arm(c, P, true); leg(c, P, true); leg(c, P, false); shorts(c, P); torso(c, P); head(c, P); arm(c, P, false);
+  c.fillStyle = R.mat[1]; c.beginPath(); c.moveTo(110, G + 2); c.lineTo(910, G + 2); c.lineTo(940, G + 26); c.lineTo(80, G + 26); c.fill(); c.fillStyle = R.mat[0]; c.fillRect(110, G - 1, 800, 4); c.fillStyle = R.mat[2]; c.fillRect(80, G + 22, 860, 4);
+  arm(c, P, true); leg(c, P, true); leg(c, P, false); shorts(c, P); tee(c, P); head(c, P); arm(c, P, false);
 }
 
-// shrink, snap to the palette, outline
 function sprite(down) {
   const src = createCanvas(SW, SH); drawSource(src.getContext('2d'), down);
   const small = createCanvas(W, H); const s = small.getContext('2d'); s.imageSmoothingEnabled = true; s.imageSmoothingQuality = 'high'; s.drawImage(src, 0, 0, W, H);
@@ -179,12 +156,13 @@ function sprite(down) {
 module.exports = { sprite, W, H };
 
 if (require.main === module) {
-  const down = Number(process.argv[2] ?? 0.2); const file = process.argv[3] || path.join(__dirname, '..', 'out', 'pixel-pushup-test.png'); const close = process.argv.includes('--close');
+  const down = Number(process.argv[2] ?? 0.1); const file = process.argv[3] || path.join(__dirname, '..', 'out', 'pixel-pushup-test.png'); const zi = process.argv.indexOf('--zoom'); const zoom = zi > 0 ? process.argv[zi + 1].split(',').map(Number) : null;
   const F = createCanvas(1080, 1920); const c = F.getContext('2d');
   const bg = createCanvas(270, 480); const b = bg.getContext('2d'); const wall = b.createLinearGradient(0, 0, 0, 480); wall.addColorStop(0, '#241a17'); wall.addColorStop(1, '#3a2b25'); b.fillStyle = wall; b.fillRect(0, 0, 270, 480);
   b.fillStyle = '#1f1714'; b.fillRect(0, 292, 270, 8); b.fillStyle = '#2d221e'; b.fillRect(0, 300, 270, 180); for (let i = 0; i < 50; i++) { b.fillStyle = 'rgba(255,240,220,0.07)'; b.fillRect((i * 53) % 270, (i * 97) % 280, 1, 1); }
   c.imageSmoothingEnabled = false; c.drawImage(bg, 0, 0, 1080, 1920);
   const spr = sprite(down);
-  if (close) c.drawImage(spr, 0, 0, 150, 120, -40, 700, 150 * 8, 120 * 8); else { const sc = 3.4; c.drawImage(spr, (1080 - W * sc) / 2, 1360 - H * sc, W * sc, H * sc); }
+  if (zoom) { const [x, y, w, h] = zoom; const k = Math.min(1080 / w, 1920 / h); c.drawImage(spr, x, y, w, h, (1080 - w * k) / 2, (1920 - h * k) / 2, w * k, h * k); }
+  else { const sc = 2.2; c.drawImage(spr, (1080 - W * sc) / 2, 1380 - H * sc, W * sc, H * sc); }
   fs.writeFileSync(file, F.toBuffer('image/png')); console.log('wrote', file);
 }
