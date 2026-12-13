@@ -59,6 +59,7 @@ function eye(ctx, x, y, side, kind) {
   if (kind === 'closed') { ctx.save(); ctx.strokeStyle = IRIS || EYESTYLE ? '#1d1714' : EYE; ctx.lineWidth = 6; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(x, y - 2, 13, Math.PI * 0.12, Math.PI * 0.88); ctx.stroke(); ctx.restore(); return; } // asleep
   if ((IRIS || EYESTYLE) && kind === 'happy') { ctx.save(); ctx.strokeStyle = '#1d1714'; ctx.lineWidth = 6; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(x, y + 8, 14, Math.PI * 1.12, Math.PI * 1.88); ctx.stroke(); ctx.restore(); return; } // closed, smiling eyes
   if (GLOW) { ctx.save(); ctx.shadowColor = EYE; ctx.shadowBlur = 26; ctx.fillStyle = EYE; ctx.globalAlpha = 0.55; ctx.beginPath(); ctx.ellipse(x, y + 4, 9, 9, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
+  if (EYESTYLE && typeof EYESTYLE === 'object') return customEye(ctx, x, y, side, kind, big);
   if (EYESTYLE) return styledEye(ctx, x, y, side, kind, big);
   ctx.save();
   ctx.beginPath(); ctx.ellipse(x, y, big ? 19 : 14, big ? 23 : 19, 0, 0, Math.PI * 2); ctx.clip();
@@ -79,6 +80,31 @@ function eye(ctx, x, y, side, kind) {
   if (DETAIL.blink > 0) { ctx.fillStyle = SKIN; const h = (big ? 46 : 38) * DETAIL.blink; ctx.fillRect(x - 32, y - 24, 64, h); ctx.fillRect(x - 32, y + 24 - h * 0.35, 64, h); }
   ctx.restore();
   if (DETAIL.marker) { ctx.save(); ctx.strokeStyle = '#141416'; ctx.lineWidth = 4; ctx.beginPath(); ctx.ellipse(x, y, big ? 19 : 14, big ? 23 : 19, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore(); } // marker look: outline the eye
+}
+
+// Fully described eyes (c.eyeStyle as an object): shape 'ellipse' | 'lens' | 'rect' | 'line' | 'shades',
+// rx, ry, rot, sclera, iris + ir, pupil + pr, hl (highlights [[dx, dy, r]]), outline, lash (upper lid line width), lid (0..1 of the eye always covered from the top).
+function customEye(ctx, x, y, side, kind, big) {
+  const e = EYESTYLE; const ink = '#1d1714'; const k = big ? 1.18 : 1; const rx = (e.rx ?? 14) * k; const ry = (e.ry ?? 18) * k; const cy = y + 2;
+  if (e.shape === 'line') { const h = kind === 'tired' || kind === 'smug' ? ry * 0.5 : ry; ctx.save(); ctx.strokeStyle = e.pupil ?? ink; ctx.lineWidth = e.w ?? 7; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x, cy - h * 0.6 + (kind === 'tired' ? ry * 0.4 : 0)); ctx.lineTo(x, cy + h * 0.6); ctx.stroke(); ctx.restore(); return; }
+  if (e.shape === 'shades') { ctx.save(); ctx.fillStyle = e.sclera ?? '#111114'; ctx.beginPath(); ctx.roundRect(x - 21, y - 13, 42, 30, [6, 6, 16, 16]); ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x - 12, y - 4); ctx.lineTo(x - 4, y - 8); ctx.stroke(); if (side < 0) { ctx.strokeStyle = e.sclera ?? '#111114'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(x + 20, y - 8); ctx.lineTo(x + 28, y - 8); ctx.stroke(); } ctx.restore(); return; }
+  const path = () => { ctx.beginPath(); if (e.shape === 'lens') { ctx.moveTo(x - rx, cy); ctx.quadraticCurveTo(x, cy - ry * 2, x + rx, cy); ctx.quadraticCurveTo(x, cy + ry * 1.6, x - rx, cy); ctx.closePath(); } else if (e.shape === 'rect') ctx.roundRect(x - rx, cy - ry, rx * 2, ry * 2, e.r ?? 6); else ctx.ellipse(x, cy, rx, ry, (e.rot ?? 0) * side, 0, Math.PI * 2); };
+  ctx.save(); path(); ctx.clip();
+  ctx.fillStyle = e.sclera ?? '#ffffff'; ctx.fillRect(x - 40, y - 40, 80, 80);
+  const px = x + side * (e.pdx ?? 1.5); const py = cy + (e.pdy ?? 1);
+  if (e.iris) { ctx.fillStyle = e.iris; ctx.beginPath(); ctx.arc(px, py, (e.ir ?? 10) * k, 0, Math.PI * 2); ctx.fill(); }
+  if (e.pupil) { ctx.fillStyle = e.pupil; ctx.beginPath(); ctx.arc(px, py, (e.pr ?? 5) * k, 0, Math.PI * 2); ctx.fill(); }
+  for (const [dx, dy, r] of e.hl ?? []) { ctx.fillStyle = 'rgba(255,255,255,0.92)'; ctx.beginPath(); ctx.arc(px + dx, py + dy, r, 0, Math.PI * 2); ctx.fill(); }
+  ctx.fillStyle = SKIN; ctx.beginPath(); const top = cy - ry - 2;
+  if (e.lid) ctx.rect(x - 40, top - 40, 80, 40 + ry * 2 * e.lid);
+  if (kind === 'tired') ctx.rect(x - 40, top - 40, 80, 40 + ry * 1.05); else if (kind === 'smug') ctx.rect(x - 40, top - 40, 80, 40 + ry * 0.9);
+  else if (kind === 'sad' || kind === 'angry') { const out = kind === 'sad' ? side : -side; ctx.moveTo(x - 40, top - 40); ctx.lineTo(x + 40, top - 40); ctx.lineTo(x + 40, top + (out > 0 ? ry * 0.95 : ry * 0.15)); ctx.lineTo(x - 40, top + (out > 0 ? ry * 0.15 : ry * 0.95)); ctx.closePath(); }
+  ctx.fill(); if (DETAIL.blink > 0) ctx.fillRect(x - 40, y - 40, 80, 80 * DETAIL.blink);
+  ctx.restore();
+  if (e.outline) { ctx.save(); ctx.strokeStyle = ink; ctx.lineWidth = e.outline; path(); ctx.stroke(); ctx.restore(); }
+  if (e.lash) { ctx.save(); ctx.strokeStyle = ink; ctx.lineWidth = e.lash; ctx.lineCap = 'round'; ctx.beginPath(); const ly = kind === 'tired' ? cy - ry * 0.05 : kind === 'smug' ? cy - ry * 0.2 : e.lid ? cy - ry + ry * 2 * e.lid : null;
+    if (ly !== null) { ctx.moveTo(x - rx, ly); ctx.lineTo(x + rx, ly); } else if (kind === 'sad' || kind === 'angry') { const out = kind === 'sad' ? side : -side; ctx.moveTo(x - rx, top + (out > 0 ? ry * 0.15 : ry * 0.95)); ctx.lineTo(x + rx, top + (out > 0 ? ry * 0.95 : ry * 0.15)); } else if (e.shape === 'lens') { ctx.moveTo(x - rx, cy); ctx.quadraticCurveTo(x, cy - ry * 2, x + rx, cy); } else ctx.ellipse(x, cy, rx, ry, 0, Math.PI * 1.05, Math.PI * 1.95);
+    ctx.stroke(); ctx.restore(); }
 }
 
 // Eye styles for skin-tone faces (c.eyeStyle): 'dot' small dark ovals, 'bean' tall glossy ovals,
