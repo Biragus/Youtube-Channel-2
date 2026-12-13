@@ -172,6 +172,7 @@ function drawHead(ctx, c, hx, hy, exprName = 'neutral', look = 0) {
     ctx.lineTo(hx + R - 4, hy - 6); ctx.quadraticCurveTo(hx + R - 12, hy - 30, hx + 40, hy - 34); // temple corner
     ctx.quadraticCurveTo(hx + 20, hy - 52, hx - 2, hy - 52); ctx.quadraticCurveTo(hx - 24, hy - 52, hx - 40, hy - 34);
     ctx.quadraticCurveTo(hx - R + 12, hy - 30, hx - R + 4, hy - 6); ctx.closePath(); ctx.fill();
+    if (hair.rim) { ctx.save(); ctx.beginPath(); ctx.rect(hx - R - 30, top - 30, (R + 30) * 2, hy - 30 - top); ctx.clip(); ctx.shadowColor = hair.rim; ctx.shadowBlur = 10; ctx.strokeStyle = hair.rim; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(hx - R - 2, hy + 2); ctx.bezierCurveTo(hx - R - 10, hy - R + 6, hx - 44, top - 4, hx + 4, top); ctx.bezierCurveTo(hx + 52, top - 6, hx + R + 12, hy - R + 4, hx + R + 2, hy + 2); ctx.stroke(); ctx.restore(); } // rim light so dark hair reads on a dark background
     ctx.strokeStyle = hair.shine ?? 'rgba(255,255,255,0.08)'; ctx.lineWidth = 2.5; ctx.lineCap = 'round';
     for (const [a, b] of [[-26, -44], [-6, -14], [14, 20]]) { ctx.beginPath(); ctx.moveTo(hx + a, hy - 56); ctx.quadraticCurveTo(hx + a + 4, top + 10, hx + b, top + 6); ctx.stroke(); }
   } else if (hair.type === 'short') cap(212, 328);
@@ -458,13 +459,13 @@ const CAST = {
   berry: {
     name: 'BERRY', role: 'The host. Talks to you, shows you how.',
     skin: '#e8c3a3', skinShade: '#d9ab88', eye: '#ffffff', iris: '#5a3a24', brows: '#1d1714', mouthColor: '#7a3b34', stubble: 'rgba(70,52,44,0.16)', ears: true,
-    hair: { type: 'swept', color: '#1a1513' }, top: { type: 'blazer', color: '#2350b0', shirt: '#ffffff', open: true }, pants: '#1b2a4a', shoes: '#3a2418',
+    hair: { type: 'swept', color: '#2a211c', rim: 'rgba(190,205,240,0.55)', shine: 'rgba(255,255,255,0.14)' }, top: { type: 'blazer', color: '#2350b0', shirt: '#ffffff', open: true }, pants: '#1b2a4a', shoes: '#3a2418',
     acc: ['pocketSquare'],
   },
   berryCasual: {
     name: 'BERRY', role: 'Same host, at home.',
     skin: '#e8c3a3', skinShade: '#d9ab88', eye: '#ffffff', iris: '#5a3a24', brows: '#1d1714', mouthColor: '#7a3b34', stubble: 'rgba(70,52,44,0.16)', ears: true,
-    hair: { type: 'swept', color: '#1a1513' }, top: { type: 'hoodie', color: '#2350b0' }, pants: '#2b3140', shoes: '#f1f1f1',
+    hair: { type: 'swept', color: '#2a211c', rim: 'rgba(190,205,240,0.55)', shine: 'rgba(255,255,255,0.14)' }, top: { type: 'hoodie', color: '#2350b0' }, pants: '#2b3140', shoes: '#f1f1f1',
   },
   mentor: {
     name: 'THE MENTOR', role: 'The creator in the video that starts it all.',
