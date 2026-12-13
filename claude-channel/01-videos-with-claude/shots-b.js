@@ -1,23 +1,24 @@
 // Shots for chapters 4 to 7: shorts vs long, how this video was made, the one thing, the close.
 const L = require('./lib');
 const { W, H, T, card, line, circle, at, alpha, pop, prog, ease, easeOut, lerp, clamp, rnd, who, P, ORANGE, CREAM, MUTED, GREEN, RED, GOLD, BLUE, MINT, INK,
-  words, label, terminal, chart, axes, thumb, clock, folder, mic, note, moneyRain, bar, wave, halo, burst, kin, fmt, windowFrame } = L;
+  BERRY, HOME, walker, words, label, terminal, chart, axes, thumb, clock, folder, mic, note, moneyRain, bar, wave, halo, burst, kin, fmt, windowFrame } = L;
 const cx = () => L.K.ctx();
+const CROWD = ['#c0392b', '#2e86c1', '#d68910', '#1e8449', '#7d3c98', '#5d6d7e'].map((col, i) => ({ hair: { type: i % 2 ? 'short' : 'curly', color: '#2b2b33' }, top: { type: 'tee', color: col, sleeves: 'short' }, pants: '#3b4252', shoes: '#e5e5e5' }));
 const dark = () => { cx().fillStyle = '#0f1420'; cx().fillRect(0, 0, 640, 400); };
 // a vertical short on a phone screen (400x720 area)
 function shortScreen(t, seed = 0) { for (let i = 0; i < 3; i++) { const y = ((i * 720 - t * 520) % 2160 + 2160) % 2160 - 720; cx().fillStyle = ['#ff6b6b', '#4dabf7', '#ffd43b', '#69db7c'][(i + seed) % 4]; cx().fillRect(0, y, 400, 720); circle(200, y + 300, 90, 'rgba(0,0,0,0.18)'); } }
 function stepTitle(f, n, title) { const k = pop(f.t, 0.05, 0.3); const w = 180 + 30 + L.textWidth(title, 64, false, 4); at(960, 150, k, () => { const x0 = -w / 2; card(x0, -60, 180, 120, ORANGE, 24); T(String(n), x0 + 90, 4, 90, INK); T(title, x0 + 210, 4, 64, CREAM, { align: 'left', spacing: 4 }); }, -0.02); }
-function stillCard(x, y, s, i, sel) { at(x, y, s, () => { card(-160, -90, 320, 180, '#151823', 14, sel ? ORANGE : '#2a2f42', sel ? 8 : 4); who('kai', { x: -60, y: 70, s: 0.32, pose: ['stand', 'point', 'cheer', 'wave'][i % 4], expr: ['neutral', 'happy', 'happy', 'tired'][i % 4], still: true }); card(20, -40 + (i % 3) * 10, 110, 60 + (i % 2) * 30, ['#ff8a3d', '#4dabf7', '#3ddc97'][i % 3], 10); }); }
+function stillCard(x, y, s, i, sel) { at(x, y, s, () => { card(-160, -90, 320, 180, '#151823', 14, sel ? ORANGE : '#2a2f42', sel ? 8 : 4); who(BERRY, { x: -60, y: 70, s: 0.32, pose: ['stand', 'point', 'cheer', 'wave'][i % 4], expr: ['neutral', 'happy', 'happy', 'tired'][i % 4], still: true }); card(20, -40 + (i % 3) * 10, 110, 60 + (i % 2) * 30, ['#ff8a3d', '#4dabf7', '#3ddc97'][i % 3], 10); }); }
 
 module.exports = {
   // ---- 4. shorts vs long ------------------------------------------------------------
   '4a': { draw(f) {
-    for (let i = 0; i < 7; i++) { const x = 160 + i * 270; const run = (f.t * 300 + i * 70) % 400; who(i, { x: x + run * 0.2, y: 980, s: 0.7, pose: P.walk(f.t * 2 + i * 0.3), expr: 'happy' }); }
+    for (let i = 0; i < 8; i++) { const sp = 150 + (i % 3) * 25; const x = ((160 + i * 270 + f.t * sp) % 2200) - 140; walker({ x, y: 980, s: 0.7, dist: f.t * sp, ph: i * 0.37, spec: CROWD[i % CROWD.length], expr: 'happy' }); }
     L.phone(960, 430, 0.8, 1, () => shortScreen(f.t));
     ['15s', '30s', '60s'].forEach((s, i) => label(s, 520 + i * 440, 140, pop(f.t, 1.6 + i * 0.4), ORANGE, 48));
   } },
   '4b': { hits: [2.2], draw(f) {
-    who('kai', { x: 560, y: 960, s: 1.1, pose: 'phone', expr: 'smile' });
+    who(BERRY, { x: 560, y: 960, s: 1.1, pose: 'phone', expr: 'smile' });
     L.phone(1280, 540, 0.95, 1, () => shortScreen(f.t * 0.5, 1));
     if (f.t > 2.0) { const v = lerp(1200, 2400000, ease(prog(f.t, 2.0, 3.6))); at(1280, 140, pop(f.t, 2.0), () => { card(-250, -60, 500, 120, '#0d0f16', 24, MINT, 5); T(`${fmt(v)} views`, 0, 4, 52, MINT, { mono: true }); }); burst(1280, 540, f.t, 2.1, GOLD); }
   } },
@@ -41,14 +42,14 @@ module.exports = {
     alpha(prog(f.t, 1.6, 2.0), () => { card(460, 900, 1000, 120, '#0d0f16', 30, RED, 5); T('EVERYONE WANTS THE SAME SWIPE', 960, 962, 46, CREAM, { spacing: 2 }); });
   } },
   '4e2': { draw(f) {
-    who('kai', { x: 560, y: 980, s: 1.2, pose: 'slump', expr: 'tired' });
+    who(BERRY, { x: 560, y: 980, s: 1.2, pose: 'slump', expr: 'tired' });
     const v = ease(prog(f.t, 0.5, 3.4)); at(1300, 380, 1, () => { card(-400, -150, 800, 300, '#151823', 30, '#2a2f42', 4); T('VIEWS', -340, -80, 36, MUTED, { align: 'left', spacing: 4 }); T(fmt(v * 3200000), 340, -80, 52, CREAM, { align: 'right', mono: true }); T('EARNED', -340, 40, 36, MUTED, { align: 'left', spacing: 4 }); T(`$${fmt(v * 112)}`, 340, 40, 70, RED, { align: 'right', mono: true }); });
     alpha(prog(f.t, 3, 3.4), () => label('PHONE BILL: $95', 1300, 700, 1, GOLD, 46));
   } },
   '4f': { draw(f) {
     // a quiet road with few runners
     card(0, 760, W, 320, '#141722', 0); for (let i = 0; i < 8; i++) card(((i * 300 - f.t * 300) % 2400 + 2400) % 2400 - 200, 900, 160, 18, '#3a3f55', 6);
-    who('kai', { x: 760, y: 900, s: 1.0, pose: P.walk(f.t * 1.6), expr: 'determined' }); who(3, { x: 1500, y: 900, s: 0.8, pose: P.walk(f.t * 1.4 + 0.5), expr: 'neutral' });
+    walker({ x: 760, y: 900, s: 1.0, dist: f.t * 300, expr: 'determined' }); walker({ x: 1500, y: 900, s: 0.8, dist: f.t * 300, ph: 0.4, spec: CROWD[3], expr: 'neutral' });
     words(f, ['FEWER PEOPLE.', '*LESS* COMPETITION.'], { size: 96, y: 300 });
   } },
   '4g': { hits: [1.6, 2.2, 2.8], draw(f) {
@@ -59,7 +60,7 @@ module.exports = {
     words(f, ['MORE TIME, *MORE ADS*'], { size: 90, y: 220 }); alpha(prog(f.t, 3.4, 3.8), () => T('mid-roll ads unlock at 8 minutes', 960, 820, 46, MUTED, { weight: 700 }));
   } },
   '4h': { draw(f) {
-    who('kai', { x: 600, y: 960, s: 1.0, pose: 'wave', expr: 'happy' });
+    who(BERRY, { x: 600, y: 960, s: 1.0, pose: 'wave', expr: 'happy' });
     for (let i = 0; i < 6; i++) { const k = pop(f.t, 0.5 + i * 0.35); if (k > 0) who(i + 1, { x: 1050 + (i % 3) * 230, y: 600 + Math.floor(i / 3) * 360, s: 0.6 * k, pose: i % 2 ? 'cheer' : 'wave', expr: 'happy' }); }
     const k = pop(f.t, 2.8); if (k > 0) at(1280, 140, k, () => { card(-280, -60, 560, 120, RED, 30); T('SUBSCRIBED ✓', 0, 4, 52, CREAM); });
   } },
@@ -94,7 +95,7 @@ module.exports = {
     alpha(prog(f.t, 2.2, 2.6), () => words({ t: f.t - 2.2 }, ['KNOW WHAT YOU WANT.', 'SAY IT *CLEARLY.*'], { size: 110 }));
   } },
   '5e2': { draw(f) {
-    who('kai', { x: 420, y: 960, s: 1.1, pose: P.think, expr: 'worried' });
+    who(BERRY, { x: 420, y: 960, s: 1.1, pose: P.think, expr: 'worried' });
     const qs = ['Who is the hero?', 'How should it end?', 'Bright colours or dark?', 'How long is each scene?'];
     qs.forEach((q, i) => { const k = pop(f.t, 0.6 + i * 0.6); if (k > 0) at(1200, 250 + i * 170, k, () => { card(-400, -60, 800, 120, '#151823', 30, ORANGE, 5); T('?', -340, 4, 60, ORANGE); T(q, -280, 4, 46, CREAM, { align: 'left', weight: 700 }); }); });
     if (f.t > 3.4) L.thought(420, 300, 140, pop(f.t, 3.4), () => T('oh, I see!', 0, 0, 40, INK));
@@ -102,7 +103,7 @@ module.exports = {
   '5f': { draw(f) {
     stepTitle(f, 2, 'THE SCRIPT');
     at(760, 590, pop(f.t, 0.3), () => { card(-320, -380, 640, 760, CREAM, 18); for (let i = 0; i < 11; i++) { const k = kin(f, 0.6 + i * 0.12, 0.9 + i * 0.12); card(-260, -320 + i * 62, (360 + rnd(i) * 160) * k, 22, '#b9b2a6', 8); } }, -0.03);
-    who('kai', { x: 1400, y: 980, s: 1.0, pose: P.hold, expr: 'neutral' });
+    who(BERRY, { x: 1400, y: 980, s: 1.0, pose: P.hold, expr: 'neutral' });
     if (f.t > 2.4) { wave(1150, 340, 500, 120, f.t, { n: 40, k: 0.8 }); }
   } },
   '5g': { draw(f) {
@@ -114,12 +115,12 @@ module.exports = {
   } },
   '5h': { draw(f) {
     stepTitle(f, 3, 'THE LOOK');
-    windowFrame(140, 280, 700, 600, 'scene.js'); ["bg('#1b1e2b')", "who('kai', {", "  pose: 'wave' })", "icon('laptop')", "text('HELLO')"].forEach((s, i) => alpha(prog(f.t, 0.4 + i * 0.3, 0.6 + i * 0.3), () => T(s, 190, 390 + i * 80, 40, ORANGE, { mono: true, align: 'left', weight: 600 })));
-    at(1360, 580, 1, () => { card(-460, -300, 920, 600, '#1b1e2b', 24, '#2a2f42', 4); alpha(prog(f.t, 1.0, 1.3), () => who('kai', { x: -200, y: 260, s: 0.9, pose: 'wave', expr: 'happy' })); alpha(prog(f.t, 1.6, 1.9), () => L.laptop(150, 120, 0.3, dark)); alpha(prog(f.t, 2.0, 2.3), () => T('HELLO', 150, -180, 90, ORANGE)); });
+    windowFrame(140, 280, 700, 600, 'scene.js'); ["bg('#1b1e2b')", "who('berry', {", "  pose: 'wave' })", "icon('laptop')", "text('HELLO')"].forEach((s, i) => alpha(prog(f.t, 0.4 + i * 0.3, 0.6 + i * 0.3), () => T(s, 190, 390 + i * 80, 40, ORANGE, { mono: true, align: 'left', weight: 600 })));
+    at(1360, 580, 1, () => { card(-460, -300, 920, 600, '#1b1e2b', 24, '#2a2f42', 4); alpha(prog(f.t, 1.0, 1.3), () => who(BERRY, { x: -200, y: 260, s: 0.9, pose: 'wave', expr: 'happy' })); alpha(prog(f.t, 1.6, 1.9), () => L.laptop(150, 120, 0.3, dark)); alpha(prog(f.t, 2.0, 2.3), () => T('HELLO', 150, -180, 90, ORANGE)); });
   } },
   '5i': { cam: { z: [1.0, 1.18], x: [0, -50], r: [0, 0.02] }, hits: [3.4], draw(f) {
     const tags = [['PUSH IN', 0.3], ['PAN', 1.6], ['SHAKE', 3.4]]; tags.forEach(([s, t0], i) => label(s, 560 + i * 400, 300, pop(f.t, t0) * (f.t > t0 ? 1 : 0), i === 2 ? RED : ORANGE, 56));
-    who('kai', { x: 960, y: 960, s: 1.2, pose: 'power', expr: 'happy' });
+    who(BERRY, { x: 960, y: 960, s: 1.2, pose: 'power', expr: 'happy' });
     // camera brackets
     const b = 60; [[300, 330], [1620, 330], [300, 900], [1620, 900]].forEach(([x, y], i) => { const sx = i % 2 ? -1 : 1; const sy = i > 1 ? -1 : 1; line([[x, y + sy * b], [x, y], [x + sx * b, y]], CREAM, 8); });
     if (Math.floor(f.t * 2) % 2) circle(360, 380, 14, RED);
@@ -132,13 +133,13 @@ module.exports = {
   '5k': { hits: [0.4, 1.3, 2.2], draw(f) {
     const notes = [['BIGGER.', 0.3], ['SLOWER.', 1.2], ['MORE TIRED.', 2.1]]; const i = notes.filter((n) => f.t >= n[1]).length - 1;
     const scale = [1, 1.35, 1.35, 1.35][i + 1] ?? 1; const expr = i >= 2 ? 'tired' : 'neutral';
-    who('kai', { x: 600, y: 980, s: 1.0 * (i >= 0 ? 1.35 : 1), pose: i >= 2 ? 'slump' : 'stand', expr });
+    who(BERRY, { x: 600, y: 980, s: 1.0 * (i >= 0 ? 1.35 : 1), pose: i >= 2 ? 'slump' : 'stand', expr });
     notes.forEach(([s, t0], j) => { const k = pop(f.t, t0); if (k > 0) at(1320, 300 + j * 200, k, () => T(s, 0, 0, 100, j === i ? ORANGE : MUTED)); });
     void scale;
   } },
   '5k2': { draw(f) {
     // a director's chair and a megaphone
-    who('kai2', { x: 760, y: 960, s: 1.15, pose: 'point', expr: 'smile' });
+    who(BERRY, { x: 760, y: 960, s: 1.15, pose: 'point', expr: 'smile' });
     at(1100, 860, 1, () => { card(-140, -40, 280, 30, '#6b4a2f', 6); line([[-120, -10], [-60, 160]], '#6b4a2f', 14); line([[120, -10], [60, 160]], '#6b4a2f', 14); line([[-120, 160], [120, -10]], '#6b4a2f', 10); card(-140, -150, 280, 70, '#1b1b1f', 6); T('DIRECTOR', 0, -114, 34, CREAM, { spacing: 4 }); });
     alpha(prog(f.t, 0.6, 1.0), () => { T('ANIMATOR', 1320, 300, 70, MUTED); line([[1150, 300], [1150 + 340 * kin(f, 1.0, 1.4), 300]], RED, 12); });
     alpha(prog(f.t, 1.6, 2.0), () => T('DIRECTOR', 1320, 440, 96, ORANGE, { glow: ORANGE }));
@@ -179,7 +180,7 @@ module.exports = {
     alpha(prog(f.t, 4.6, 5.0), () => thumb(1600, 840, 0.7, { color: '#3a2a48', len: 'THUMB' }));
   } },
   '5p2': { draw(f) {
-    who('kai', { x: 960, y: 1000, s: 0.8, pose: P.sitFloor, expr: 'neutral' });
+    who(HOME, { x: 220, y: 1010, s: 0.8, pose: P.sitFloor, expr: 'neutral', look: 0.6 });
     windowFrame(360, 140, 1200, 640, 'watch it like a viewer'); card(380, 210, 1160, 550, '#0e1018', 0); const p = (f.t / f.d); card(400, 730, 1120 * p, 12, ORANGE, 6);
     stillCard(960, 470, 2.2, Math.floor(f.t * 1.5), false);
     if (f.t > 3.4) at(1500, 300, pop(f.t, 3.4), () => { card(-160, -50, 320, 100, GOLD, 20); T('FIX THIS', 0, 4, 40, INK, { spacing: 3 }); });
@@ -209,7 +210,7 @@ module.exports = {
     T("DON'T TYPE.", 620, 820, 70, MUTED); at(1320, 560, pop(f.t, 1.5), () => mic(0, 40, 1.2, ORANGE)); alpha(prog(f.t, 1.5, 1.8), () => T('TALK.', 1320, 820, 90, ORANGE, { glow: ORANGE }));
   } },
   '6c': { draw(f) {
-    who('kai', { x: 560, y: 960, s: 1.15, pose: 'wave', expr: 'happy' }); wave(760, 420, 300, 140, f.t, { n: 22, col: ORANGE });
+    who(BERRY, { x: 560, y: 960, s: 1.15, pose: 'wave', expr: 'happy' }); wave(760, 420, 300, 140, f.t, { n: 22, col: ORANGE });
     alpha(prog(f.t, 1.0, 1.4), () => terminal({ t: f.t - 1.0 }, 1120, 280, 680, 460, { title: 'voice', prompt: 'can you make the intro a bit punchier?', cps: 30, size: 32 }));
   } },
   '6d': { draw(f) {
@@ -218,7 +219,7 @@ module.exports = {
     alpha(prog(f.t, 4.2, 4.6), () => T('FASTER THAN TYPING', 960, 960, 54, MINT, { spacing: 3 }));
   } },
   '6d2': { bg: ['#141a33', '#07080d'], draw(f) {
-    who('kai', { x: 700, y: 960, s: 1.15, pose: P.sitFloor, expr: 'tired' }); card(470, 870, 460, 100, '#5c4bd1', 50);
+    who(HOME, { x: 700, y: 960, s: 1.15, pose: P.sitFloor, expr: 'tired' }); card(470, 870, 460, 100, '#5c4bd1', 50);
     at(1360, 460, 1, () => { card(-300, -200, 600, 400, '#151823', 30, '#2a2f42', 4); T('typing a paragraph...', 0, -100, 34, MUTED, { mono: true }); card(-240, -30, 480 * (0.2 + 0.1 * Math.sin(f.t)), 20, '#2a2f42', 8); wave(-200, 110, 400, 90, f.t, { n: 26, col: MINT }); });
     alpha(prog(f.t, 1.6, 2.0), () => T('just say it', 1360, 760, 50, MINT, { weight: 800 }));
   } },
@@ -249,7 +250,7 @@ module.exports = {
   } },
   '6i': { draw(f) {
     // hands (laptop) vs brain (Kai)
-    who('kai', { x: 560, y: 960, s: 1.2, pose: 'point', expr: 'determined' }); halo(560, 380, 260, GREEN, 0.25 + 0.1 * Math.sin(f.t * 3));
+    who(BERRY, { x: 560, y: 960, s: 1.2, pose: 'point', expr: 'determined' }); halo(560, 380, 260, GREEN, 0.25 + 0.1 * Math.sin(f.t * 3));
     L.laptop(1380, 760, 0.75, () => { dark(); for (let i = 0; i < 5; i++) card(40, 40 + i * 66, 560 * kin(f, 0.5 + i * 0.2, 0.9 + i * 0.2), 36, ORANGE, 8); });
     label('YOU = THE BRAIN', 560, 230, pop(f.t, 0.8), GREEN, 44); label('CLAUDE = THE HANDS', 1380, 230, pop(f.t, 1.6), ORANGE, 44);
   } },
@@ -268,14 +269,14 @@ module.exports = {
   '7c': { hits: [0.4], draw(f) {
     const x = kin(f, 0.2, 0.6); at(1300, 420, 1 - x * 0.2, () => { card(-320, -200, 640, 400, GOLD, 30, INK, 8); T('MY COURSE', 0, -90, 70, INK, { spacing: 4 }); T('$997', 0, 30, 130, RED, { mono: true }); }, -0.05 + x * 0.2);
     line([[1000, 220], [1000 + 600 * x, 620]], RED, 26); line([[1600, 220], [1600 - 600 * x, 620]], RED, 26);
-    who('kai2', { x: 600, y: 960, s: 1.2, pose: 'shrug', expr: 'smile' });
+    who(BERRY, { x: 600, y: 960, s: 1.2, pose: 'shrug', expr: 'smile' });
     alpha(prog(f.t, 1.4, 1.8), () => T("NOT SELLING YOU ANYTHING", 960, 120, 60, CREAM, { spacing: 3 }));
     alpha(prog(f.t, 4.4, 4.8), () => label("IT'S STILL EARLY", 1300, 840, 1, MINT, 50));
   } },
   '7d': { draw(f) {
     // stairs: video 1, 2, 3...
     for (let i = 0; i < 5; i++) { const k = pop(f.t, 0.3 + i * 0.4); if (k > 0) at(380 + i * 300, 900 - i * 120, 1, () => { card(-140, 0, 280, 120 + i * 120, '#151823', 10, '#2a2f42', 4); T(`VIDEO ${i + 1}`, 0, 50, 36, i === 0 ? ORANGE : MUTED, { spacing: 3 }); }); }
-    const step = Math.min(4, Math.floor(prog(f.t, 0.6, f.d - 0.4) * 5)); who('kai', { x: 380 + step * 300, y: 900 - step * 120, s: 0.75, pose: P.walk(f.t * 1.5), expr: 'determined' });
+    const u = prog(f.t, 0.6, f.d - 0.3) * 4; const st = Math.min(3, Math.floor(u)); const fr = u >= 4 ? 1 : u - st; const up = ease(prog(fr, 0.62, 1)); walker({ x: 300 + (st + fr) * 300, y: 900 - st * 120 - up * 120 - Math.sin(up * Math.PI) * 40, s: 0.75, dist: (st + fr) * 300, expr: 'determined' });
     label('START SMALL', 960, 140, pop(f.t, 0.2), ORANGE, 54);
   } },
   '7d2': { draw(f) {
@@ -284,7 +285,7 @@ module.exports = {
     alpha(prog(f.t, 2.8, 3.2), () => { const k = pop(f.t, 2.8); at(1420, 640, k, () => { card(-250, -70, 500, 140, MINT, 34); T('PUBLISH IT', 0, 4, 56, INK, { spacing: 3 }); }); });
   } },
   '7e': { draw(f) {
-    who('kai2', { x: 520, y: 960, s: 1.15, pose: 'wave', expr: 'happy' });
+    who(BERRY, { x: 520, y: 960, s: 1.15, pose: 'wave', expr: 'happy' });
     const press = prog(f.t, 2.6, 2.9); const liked = f.t > 2.9;
     at(1200, 420, pop(f.t, 0.6), () => { card(-230, -80, 460, 160, liked ? ORANGE : '#1d2130', 80, ORANGE, 6); T(liked ? '♥  LIKED' : '♡  LIKE', 0, 4, 60, liked ? INK : CREAM); });
     const sub = f.t > 4.0; at(1200, 680, pop(f.t, 1.4), () => { card(-300, -80, 600, 160, sub ? '#3a3f55' : RED, 80); T(sub ? 'SUBSCRIBED ✓' : 'SUBSCRIBE', 0, 4, 60, CREAM, { spacing: 2 }); });
@@ -293,10 +294,10 @@ module.exports = {
   } },
   '7f': { draw(f) {
     const v = lerp(0, 1000, ease(prog(f.t, 0.5, 3.6))); L.bar(360, 520, 1200, v / 1000, { h: 60, label: 'SUBSCRIBERS', value: fmt(v), col: RED });
-    who('kai2', { x: 960, y: 1000, s: 0.75, pose: 'cheer', expr: 'happy' }); alpha(prog(f.t, 3.4, 3.8), () => label('THANK YOU', 960, 260, 1, ORANGE, 56));
+    who(BERRY, { x: 960, y: 1000, s: 0.75, pose: 'cheer', expr: 'happy' }); alpha(prog(f.t, 3.4, 3.8), () => label('THANK YOU', 960, 260, 1, ORANGE, 56));
   } },
   '7g': { noSlide: true, cam: { z: [1.0, 1.06] }, draw(f) {
-    who('kai2', { x: 960, y: 900, s: 1.1, pose: 'wave', expr: 'happy' });
+    who(BERRY, { x: 960, y: 900, s: 1.1, pose: 'wave', expr: 'happy' });
     alpha(prog(f.t, 0.8, 1.2), () => T('SEE YOU IN THE NEXT ONE', 960, 200, 80, CREAM, { spacing: 4 }));
   } },
 };

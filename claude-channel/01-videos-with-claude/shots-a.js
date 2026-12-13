@@ -2,7 +2,7 @@
 // Each shot is { draw(f), cam?, hits?, bg? } with f = { t: seconds into the shot, d: its length, k: 0..1 }.
 const L = require('./lib');
 const { W, H, T, E, card, line, circle, at, alpha, pop, prog, ease, easeOut, lerp, clamp, rnd, who, P, ORANGE, CREAM, MUTED, GREEN, RED, GOLD, BLUE, MINT, INK,
-  words, label, terminal, post, chart, axes, thumb, clock, folder, dollar, bill, moneyRain, check, bar, wave, brick, halo, burst, kin, fmt, windowFrame } = L;
+  BERRY, HOME, walker, words, label, terminal, post, chart, axes, thumb, clock, folder, dollar, bill, moneyRain, check, bar, wave, brick, halo, burst, kin, fmt, windowFrame } = L;
 
 const UP = [0.05, 0.12, 0.1, 0.22, 0.2, 0.36, 0.45, 0.42, 0.6, 0.72, 0.95];
 // a palm tree and beach for the "screenshot" fantasy
@@ -21,7 +21,7 @@ module.exports = {
   // ---- 1. open loop -----------------------------------------------------------------
   '1a': { cam: { z: [1.18, 1.0], r: [0.02, 0] }, draw(f) {
     beach(f, 960, 520, 1.05);
-    who('kai2', { x: 800, y: 760, s: 0.95, pose: P.sitFloor, expr: 'smug' });
+    who('mentor', { x: 800, y: 760, s: 0.95, pose: P.sitFloor, expr: 'smug' });
     lapLaptop(1010, 760, 0.42, () => { L.K.ctx().fillStyle = '#0f1420'; L.K.ctx().fillRect(0, 0, 640, 400); chart(40, 60, 560, 300, kin(f, 0.4, 3), UP, GREEN, true, { lw: 10 }); });
     const k = pop(f.t, 2.2); if (k > 0) at(1500, 300, k, () => { card(-170, -60, 340, 120, '#0d0f16', 24, GREEN, 6); T('+ 340%', 0, 4, 64, GREEN, { mono: true }); }, -0.06);
   } },
@@ -31,7 +31,7 @@ module.exports = {
     alpha(prog(f.t, 1.8, 2.1), () => words({ t: f.t - 1.8 }, ['TENS OF *THOUSANDS*', 'A MONTH?'], { size: 84, y: 900, gap: 0.08 }));
   } },
   '1c': { draw(f) {
-    who('kai', { x: 960, y: 940, s: 1.35, pose: 'crossed', expr: 'smug', look: 0 });
+    who(BERRY, { x: 960, y: 940, s: 1.35, pose: 'crossed', expr: 'smug', look: 0 });
     const k = pop(f.t, 1.6); L.bubble('Yeah, sure.', 1260, 360, k, { size: 70 });
     const e = prog(f.t, 0.4, 0.8); for (let i = 0; i < 3; i++) alpha(e * (0.7 - i * 0.2), () => T('?', 650 - i * 90, 330 + Math.sin(f.t * 3 + i) * 20 - i * 60, 120 - i * 20, MUTED));
   } },
@@ -39,7 +39,7 @@ module.exports = {
     // endless scroll on a phone, then the thumb stops
     const stop = 2.4; const off = f.t < stop ? f.t * 900 : stop * 900 + easeOut(prog(f.t, stop, stop + 0.5)) * 120;
     L.phone(960, 560, 1.15, 1, () => { for (let i = -1; i < 9; i++) { const y = ((i * 260 - off) % 2340 + 2340) % 2340 - 260; card(20, y + 20, 360, 220, '#eef1f6', 18); circle(60, y + 60, 22, [BLUE, ORANGE, MINT][i % 3 < 0 ? 0 : (i + 30) % 3]); card(96, y + 46, 160, 22, '#c7cedb', 8); T('$' + (20 + ((i * 7 + 30) % 9) * 6) + 'k/mo', 40, y + 140, 44, '#1b7f3a', { align: 'left', mono: true }); } });
-    who('kai', { x: 1460, y: 1000, s: 1.1, pose: 'phone', expr: f.t > stop + 0.3 ? 'determined' : 'tired' });
+    who(BERRY, { x: 1460, y: 1000, s: 1.1, pose: 'phone', expr: f.t > stop + 0.3 ? 'determined' : 'tired' });
     if (f.t > stop + 0.3) words({ t: f.t - stop - 0.3 }, ['*TRY IT.*'], { size: 120, x: 470, y: 520 });
   } },
   '1e': { draw(f) {
@@ -53,7 +53,7 @@ module.exports = {
     const sw = prog(f.t, 2.3, 2.6);
     alpha(1 - sw, () => words(f, ['THE *LAZY* WAY'], { size: 170, y: 520 }));
     alpha(sw, () => {
-      who('kai', { x: 640, y: 930, s: 1.15, pose: P.sitFloor, expr: 'smile' }); card(420, 840, 440, 110, '#5c4bd1', 55);
+      who(HOME, { x: 640, y: 930, s: 1.15, pose: P.sitFloor, expr: 'smile' }); card(420, 840, 440, 110, '#5c4bd1', 55);
       L.laptop(1300, 760, 0.8, () => { L.K.ctx().fillStyle = '#0f1420'; L.K.ctx().fillRect(0, 0, 640, 400); for (let i = 0; i < 6; i++) { const k = prog(f.t, 2.6 + i * 0.25, 2.8 + i * 0.25); card(30, 30 + i * 60, 580 * k, 36, i % 2 ? ORANGE : MINT, 8); } });
       T('THE MACHINE DOES THE HEAVY LIFTING', 960, 170, 54, CREAM, { spacing: 2 });
     });
@@ -68,16 +68,16 @@ module.exports = {
     // the frame inside the frame: this video playing on a screen, getting closer
     const k = kin(f, 0.2, 2.5);
     windowFrame(960 - 760 * (0.6 + k * 0.4), 540 - 430 * (0.6 + k * 0.4), 1520 * (0.6 + k * 0.4), 860 * (0.6 + k * 0.4), 'this-video.mp4', '#0e1018');
-    at(960, 560, 0.6 + k * 0.4, () => { who('kai', { x: -300, y: 300, s: 0.9, pose: 'point', expr: 'happy' }); T('YOU ARE HERE', 250, -40, 80, ORANGE, { glow: ORANGE }); line([[60, 0], [-80, 80]], ORANGE, 10); });
+    at(960, 560, 0.6 + k * 0.4, () => { who(BERRY, { x: -300, y: 300, s: 0.9, pose: 'point', expr: 'happy' }); T('YOU ARE HERE', 250, -40, 80, ORANGE, { glow: ORANGE }); line([[60, 0], [-80, 80]], ORANGE, 10); });
     if (f.t > 2.6) label('MADE WITH CLAUDE', 960, 950, pop(f.t, 2.6), ORANGE, 52);
   } },
   '1i': { draw(f) {
     // code on the left turns into a drawing on the right
     windowFrame(110, 230, 760, 620, 'scene.js');
-    const code = ["who('kai', {", '  pose: "point",', '  expr: "happy",', '});', 'camera.push(1.2);', 'chart.grow();'];
+    const code = ["who('berry', {", '  pose: "point",', '  expr: "happy",', '});', 'camera.push(1.2);', 'chart.grow();'];
     code.forEach((s, i) => { const k = prog(f.t, 0.3 + i * 0.35, 0.5 + i * 0.35); alpha(k, () => T(s, 160, 340 + i * 70, 40, i < 4 ? ORANGE : MINT, { mono: true, align: 'left', weight: 600 })); });
     const a = kin(f, 1.0, 1.6); line([[900, 540], [900 + 120 * a, 540]], CREAM, 10); if (a > 0.95) { line([[1000, 510], [1030, 540], [1000, 570]], CREAM, 10); }
-    alpha(kin(f, 1.5, 2.0), () => { card(1080, 260, 720, 560, '#151823', 30, '#2a2f42', 4); who('kai', { x: 1260, y: 760, s: 0.95, pose: 'point', expr: 'happy' }); axes(1430, 380, 320, 300); chart(1430, 380, 320, 300, kin(f, 2.0, 3.6), UP, GREEN, true); });
+    alpha(kin(f, 1.5, 2.0), () => { card(1080, 260, 720, 560, '#151823', 30, '#2a2f42', 4); who(BERRY, { x: 1260, y: 760, s: 0.95, pose: 'point', expr: 'happy' }); axes(1430, 380, 320, 300); chart(1430, 380, 320, 300, kin(f, 2.0, 3.6), UP, GREEN, true); });
     alpha(prog(f.t, 3, 3.4), () => T('PLAIN ENGLISH  →  VIDEO', 960, 960, 56, CREAM, { spacing: 3 }));
   } },
   '1j': { draw(f) {
@@ -93,7 +93,7 @@ module.exports = {
   } },
   '1l': { draw(f) {
     label('STICK WITH ME', 960, 320, pop(f.t, 0.2), ORANGE, 60);
-    who('kai', { x: 960, y: 960, s: 1.15, pose: 'wave', expr: 'smile' });
+    who(BERRY, { x: 960, y: 960, s: 1.15, pose: 'wave', expr: 'smile' });
     // a progress bar through the video with a lock icon near the end
     const k = kin(f, 0.6, 3.5); L.bar(360, 500, 1200, k * 0.25, { h: 30 }); circle(360 + 1200 * 0.82, 515, 34, RED); T('?', 360 + 1200 * 0.82, 517, 40, CREAM);
   } },
@@ -101,14 +101,14 @@ module.exports = {
   // ---- 2. the dream ---------------------------------------------------------------
   '2a': { draw(f) { words(f, ['WHAT ONLINE WORK', '*REALLY* LOOKS LIKE'], { size: 120 }); } },
   '2b': { hits: [1.6, 2.6, 3.4], draw(f) {
-    who('kai', { x: 640, y: 980, s: 1.25, pose: 'phone', expr: 'tired' });
+    who(BERRY, { x: 640, y: 980, s: 1.25, pose: 'phone', expr: 'tired' });
     const msgs = ['Quick change?', 'Can we try blue?', 'Back to the first one', 'Need it by 9am', 'Small tweak!'];
     msgs.forEach((m, i) => { const k = pop(f.t, 0.6 + i * 0.55); if (k <= 0) return; at(1320 + (i % 2) * 60, 230 + i * 150, k, () => { card(-300, -55, 600, 110, '#151823', 24, i === 3 ? RED : '#2a2f42', 4); circle(-240, 0, 30, [BLUE, ORANGE, MINT, RED, GOLD][i]); T(m, -190, 2, 38, CREAM, { align: 'left', weight: 700 }); T('11:4' + i + ' PM', 270, 2, 24, MUTED, { align: 'right', mono: true }); }, (i % 2 ? 1 : -1) * 0.02); });
   } },
   '2c': { draw(f) {
     const items = [['STOCK', ORANGE], ['SHIPPING', BLUE], ['REFUNDS', RED], ['SUPPORT', GOLD]];
     items.forEach(([s, col], i) => { const k = pop(f.t, 0.2 + i * 0.4); const y = 840 - i * 150 - (1 - k) * 200; if (k > 0) at(960 + Math.sin(i * 2) * 30, y, 1, () => { card(-260, -70, 520, 140, col, 14, INK, 6); T(s, 0, 4, 56, INK, { spacing: 4 }); }, Math.sin(i * 3) * 0.06 + Math.sin(f.t * 3 + i) * 0.01 * i); });
-    who('kai', { x: 470, y: 960, s: 1.1, pose: 'shrug', expr: 'worried' });
+    who(BERRY, { x: 470, y: 960, s: 1.1, pose: 'shrug', expr: 'worried' });
   } },
   '2d': { cam: { z: [1.1, 1.0] }, draw(f) {
     const up = kin(f, 1.0, 1.8);
@@ -121,10 +121,21 @@ module.exports = {
   '2e': { bg: ['#141a33', '#07080d'], draw(f) {
     for (let i = 0; i < 60; i++) circle(rnd(i) * W, rnd(i + 7) * 500, 2 + rnd(i + 3) * 2, `rgba(255,255,255,${0.3 + 0.5 * Math.abs(Math.sin(f.t + i))})`);
     circle(1600, 200, 80, '#f8f1d8'); circle(1640, 180, 70, '#141a33');
-    card(300, 760, 700, 90, '#3b4a7a', 20); card(300, 700, 150, 70, '#e7e2ff', 30);
-    at(700, 760, 1, () => who('kai', { x: 0, y: 0, s: 0.75, pose: 'stand', expr: 'tired', still: true }), -Math.PI / 2);
-    card(300, 740, 700, 60, '#5c6fb1', 20);
-    for (let i = 0; i < 3; i++) alpha(0.5 + 0.5 * Math.sin(f.t * 2 + i), () => T('z', 520 + i * 50, 600 - i * 60 - (f.t * 20 % 40), 50 + i * 16, CREAM));
+    // the bed, side on: headboard, legs, mattress
+    card(250, 520, 46, 370, '#5a3e2e', 14); card(1080, 700, 36, 190, '#5a3e2e', 12); card(280, 860, 30, 40, '#3d2a1f', 6); card(1060, 860, 30, 40, '#3d2a1f', 6);
+    card(290, 760, 810, 100, '#e9e6f5', 20);
+    // nightstand with a phone that lights up
+    card(1150, 760, 170, 140, '#4a3326', 12); card(1190, 735, 90, 26, '#111114', 8); if (Math.sin(f.t * 2.2) > 0.6) { card(1194, 738, 82, 20, '#9fd8ff', 6); }
+    // pillow and head
+    L.K.ctx().fillStyle = '#ffffff'; L.K.ctx().beginPath(); L.K.ctx().ellipse(410, 720, 120, 52, -0.06, 0, Math.PI * 2); L.K.ctx().fill();
+    L.K.head(HOME, 420, 660, 0.82, 'sleep', 0.2);
+    // duvet over the body, breathing
+    const br = Math.sin(f.t * 1.7) * 5; const g = L.K.ctx();
+    g.fillStyle = '#3f5fbf'; g.beginPath(); g.moveTo(470, 770); g.lineTo(470, 712 - br * 0.4); g.bezierCurveTo(560, 650 - br, 760, 655 - br, 840, 700 - br * 0.5); g.bezierCurveTo(900, 690, 960, 668, 1010, 690); g.quadraticCurveTo(1060, 712, 1060, 770); g.closePath(); g.fill();
+    g.fillStyle = '#5a78d6'; g.beginPath(); g.moveTo(470, 712 - br * 0.4); g.quadraticCurveTo(500, 700 - br * 0.6, 520, 714 - br * 0.4); g.lineTo(520, 770); g.lineTo(470, 770); g.closePath(); g.fill(); // folded edge
+    g.fillStyle = 'rgba(255,255,255,0.12)'; for (let i = 0; i < 5; i++) g.fillRect(560 + i * 90, 720, 40, 40);
+    card(470, 760, 590, 18, '#33509f', 8);
+    for (let i = 0; i < 3; i++) alpha(0.5 + 0.5 * Math.sin(f.t * 2 + i), () => T('z', 500 + i * 55, 540 - i * 60 - (f.t * 20 % 40), 44 + i * 14, CREAM));
     const v = 2 + f.t * 3.2; at(1350, 520, 1, () => { card(-300, -150, 600, 300, '#0d0f16', 30, MINT, 6); T('AD REVENUE', 0, -80, 36, MUTED, { spacing: 6 }); T(`$${v.toFixed(2)}`, 0, 30, 110, MINT, { mono: true, glow: MINT }); });
   } },
   '2f': { draw(f) {
@@ -135,26 +146,26 @@ module.exports = {
   '2g': { cam: { z: [1.05, 1.05], x: [260, -260] }, draw(f) {
     // a panorama: kitchen -> train -> another country
     const sets = [['KITCHEN', '#3b2a22'], ['TRAIN', '#1f3346'], ['ABROAD', '#3a2a48']];
-    sets.forEach(([s, col], i) => { const x = 360 + i * 600; card(x - 270, 240, 540, 520, col, 30); T(s, x, 820, 44, MUTED, { spacing: 6 }); who('kai', { x: x - 80, y: 720, s: 0.75, pose: P.type, expr: 'smile' }); L.laptop(x + 90, 720, 0.28, () => { L.K.ctx().fillStyle = '#0f1420'; L.K.ctx().fillRect(0, 0, 640, 400); }); });
+    sets.forEach(([s, col], i) => { const x = 360 + i * 600; card(x - 270, 240, 540, 520, col, 30); T(s, x, 820, 44, MUTED, { spacing: 6 }); who(BERRY, { x: x - 80, y: 720, s: 0.75, pose: P.type, expr: 'smile' }); L.laptop(x + 90, 720, 0.28, () => { L.K.ctx().fillStyle = '#0f1420'; L.K.ctx().fillRect(0, 0, 640, 400); }); });
     card(-30 + 360 + 600 - 270, 300, 540, 90, '#9fd0e8', 10); // train window strip
     at(1560, 330, 1, () => { line([[0, 0], [0, 150]], '#6b4a2f', 16); circle(0, -10, 50, '#2f9e44'); });
     at(360, 330, 1, () => { card(-180, -60, 160, 100, '#c9a27a', 8); circle(120, -10, 40, '#f2c14e'); });
     alpha(prog(f.t, 2.8, 3.2), () => T('MONDAY 9AM  ·  SATURDAY 11PM', 960, 160, 52, CREAM, { spacing: 3 }));
   } },
   '2h': { hits: [2.8], draw(f) {
-    who('kai', { x: 460, y: 960, s: 1.0, pose: 'cheer', expr: 'happy' });
+    who(BERRY, { x: 460, y: 960, s: 1.0, pose: 'cheer', expr: 'happy' });
     const fall = easeOut(prog(f.t, 2.6, 3.0));
     for (let r = 0; r < 6; r++) for (let cc = 0; cc < 5; cc++) { const off = r % 2 ? 60 : 0; brick(900 + cc * 180 - off, 980 - (r + 1) * 110 - (1 - fall) * (900 + r * 80), 175, 105, '#a8553a'); }
   } },
   '2i': { draw(f) {
     const labs = ['ANIMATION', 'EDITING', 'SOUND DESIGN', 'YEARS', '$$$'];
     for (let r = 0; r < 6; r++) for (let cc = 0; cc < 7; cc++) { const off = r % 2 ? 90 : 0; const idx = r * 7 + cc; const lab = [9, 17, 24, 30, 37].includes(idx) ? labs[[9, 17, 24, 30, 37].indexOf(idx)] : null; const k = pop(f.t, 0.1 + idx * 0.02); if (k > 0) at(260 + cc * 230 - off + 115, 1000 - (r + 1) * 140 + 70, k, () => brick(-112, -67, 225, 135, lab ? '#c2410c' : '#8f4632', lab)); }
-    who('kai', { x: 1720, y: 1000, s: 0.75, pose: 'slump', expr: 'sad' });
+    who(BERRY, { x: 1720, y: 1000, s: 0.75, pose: 'slump', expr: 'sad' });
   } },
   '2i2': { bg: ['#1a1b22', '#0a0b10'], draw(f) {
     const walk = kin(f, 0.4, 3.5);
     for (let r = 0; r < 6; r++) for (let cc = 0; cc < 4; cc++) brick(1100 + cc * 200 - (r % 2 ? 100 : 0), 1000 - (r + 1) * 130, 195, 125, '#6f3a2a');
-    L.K.grey(() => who('kai', { x: 900 - walk * 700, y: 1000, s: 1.0, pose: P.walk(f.t * 1.3), expr: 'sad', flip: true }));
+    L.K.grey(() => walker({ x: 900 - walk * 700, y: 1000, s: 1.0, dist: walk * 700, dir: -1, expr: 'sad' }));
     alpha(prog(f.t, 2, 2.4), () => T('MOST PEOPLE GAVE UP HERE', 600, 220, 62, MUTED, { spacing: 3 }));
   } },
   '2j': { hits: [0.5], draw(f) {
@@ -189,7 +200,7 @@ module.exports = {
     T('RPM BY NICHE (rough examples)', 960, 140, 40, MUTED, { spacing: 4 });
   } },
   '3c2': { draw(f) {
-    who('kai', { x: 420, y: 950, s: 1.0, pose: P.think, expr: 'neutral' });
+    who(BERRY, { x: 420, y: 950, s: 1.0, pose: P.think, expr: 'neutral' });
     const kinds = [['Bank', MINT, '$$$'], ['Software', BLUE, '$$$'], ['Candy', GOLD, '$']];
     kinds.forEach(([n, col, p], i) => { const k = pop(f.t, 0.5 + i * 0.5); if (k <= 0) return; at(1250, 300 + i * 220, k, () => { card(-380, -80, 760, 160, '#151823', 26, col, 5); T(`${n} ad`, -330, 2, 52, CREAM, { align: 'left' }); T(p, 330, 2, 64, col, { align: 'right', mono: true }); }); });
     alpha(prog(f.t, 2.6, 3), () => T("IT'S ABOUT WHO'S WATCHING", 960, 980, 50, ORANGE, { spacing: 3 }));
@@ -204,7 +215,7 @@ module.exports = {
     alpha(prog(f.t, 4.2, 4.8), () => moneyRain(f.t, 14, 3, 0.5));
   } },
   '3f': { draw(f) {
-    who('kai', { x: 960, y: 980, s: 1.25, pose: 'stand', expr: 'neutral' });
+    who(BERRY, { x: 960, y: 980, s: 1.25, pose: 'stand', expr: 'neutral' });
     alpha(prog(f.t, 0.6, 1), () => { T('$30', 960, 260, 140, MUTED, { mono: true }); const k = kin(f, 1.4, 1.8); line([[860, 300], [860 + 200 * k, 220]], RED, 16); });
     alpha(prog(f.t, 2.0, 2.4), () => T('MOST CHANNELS: NOT HERE', 960, 120, 48, CREAM, { spacing: 3 }));
   } },

@@ -33,6 +33,7 @@ const EXPRESSIONS = {
   smug: { eyes: 'smug', mouth: 'smirk' },
   laugh: { eyes: 'happy', mouth: 'grin' },
   worried: { eyes: 'sad', mouth: 'open', sweat: true },
+  sleep: { eyes: 'closed', mouth: 'flat' },
 };
 
 // Arm and leg angles are degrees from "hanging straight down", positive = outward from the body.
@@ -55,6 +56,7 @@ const HEAD_R = 62;
 
 function eye(ctx, x, y, side, kind) {
   const big = kind === 'shock';
+  if (kind === 'closed') { ctx.save(); ctx.strokeStyle = IRIS ? '#1d1714' : EYE; ctx.lineWidth = 6; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(x, y - 2, 13, Math.PI * 0.12, Math.PI * 0.88); ctx.stroke(); ctx.restore(); return; } // asleep
   if (IRIS && kind === 'happy') { ctx.save(); ctx.strokeStyle = '#1d1714'; ctx.lineWidth = 6; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(x, y + 8, 14, Math.PI * 1.12, Math.PI * 1.88); ctx.stroke(); ctx.restore(); return; } // closed, smiling eyes
   if (GLOW) { ctx.save(); ctx.shadowColor = EYE; ctx.shadowBlur = 26; ctx.fillStyle = EYE; ctx.globalAlpha = 0.55; ctx.beginPath(); ctx.ellipse(x, y + 4, 9, 9, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
   ctx.save();

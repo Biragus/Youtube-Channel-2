@@ -7,6 +7,22 @@ const ORANGE = '#ff8a3d'; const CREAM = '#f4efe6'; const MUTED = '#8a90a6'; cons
 const RED = '#ff4d4d'; const GOLD = '#f2c14e'; const BLUE = '#4dabf7'; const MINT = '#3ddc97'; const INK = '#0d0f16';
 const c = () => K.ctx();
 
+// ---- Berry, the host --------------------------------------------------------------
+const { CAST } = require('../../engine/characters');
+const BERRY = CAST.berry; const HOME = CAST.berryCasual;
+// Side-view walk cycle. ph counts strides (1 = two steps). Opposite arm and leg swing together;
+// the swinging leg bends at the knee and the hips dip as the feet pass. Angles: positive = forward.
+function walkPose(ph) {
+  const a = ph * Math.PI * 2; const s = Math.sin(a); const co = Math.cos(a);
+  return { lean: 3, tilt: -2, drop: 7 * Math.abs(s),
+    legL: [26 * s, -30 * Math.max(0, co) - 5], legR: [-26 * s, -30 * Math.max(0, -co) - 5],
+    armL: [-22 * s, 16 + 10 * Math.max(0, -s)], armR: [22 * s, 16 + 10 * Math.max(0, s)] };
+}
+// a stride covers about 250 px at scale 1, so phase follows distance and the feet never slide
+const STRIDE = 250;
+// o: x, y, s, dist (px walked so far), dir (1 right, -1 left), expr, spec
+function walker(o) { const sp = o.spec ?? BERRY; K.who(sp, { x: o.x, y: o.y, s: o.s ?? 1, pose: walkPose((o.dist ?? 0) / (STRIDE * (o.s ?? 1)) + (o.ph ?? 0)), expr: o.expr ?? 'neutral', profile: true, flip: (o.dir ?? 1) < 0, still: true }); }
+
 // ---- kinetic text ----------------------------------------------------------------
 // lines: strings; *word* is highlighted. Words pop in one after another.
 function words(f, lines, o = {}) {
@@ -125,4 +141,4 @@ function burst(x, y, t, at0, col = ORANGE, n = 14, r = 260) { const k = prog(t, 
 const kin = (f, a, b) => easeOut(prog(f.t, a, b));
 const fmt = (v) => Math.round(v).toLocaleString('en-US');
 
-module.exports = { ...K, K, ORANGE, CREAM, MUTED, PANEL, GREEN, RED, GOLD, BLUE, MINT, INK, words, label, windowFrame, terminal, post, chart, axes, thumb, clock, folder, mic, note, dollar, bill, moneyRain, check, bar, wave, brick, sub, halo, burst, kin, fmt };
+module.exports = { ...K, K, BERRY, HOME, walkPose, walker, ORANGE, CREAM, MUTED, PANEL, GREEN, RED, GOLD, BLUE, MINT, INK, words, label, windowFrame, terminal, post, chart, axes, thumb, clock, folder, mic, note, dollar, bill, moneyRain, check, bar, wave, brick, sub, halo, burst, kin, fmt };
