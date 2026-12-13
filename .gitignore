@@ -15,3 +15,4 @@ claude-channel/*/out/sheets/
 claude-channel/*/out/*.log
 claude-channel/*/out/part.mp4
 claude-channel/*/out/still-*.png
+claude-channel/*/out/*.picture.mp4

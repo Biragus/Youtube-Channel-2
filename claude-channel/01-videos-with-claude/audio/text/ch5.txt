@@ -1,0 +1,47 @@
+Here's everything you need. A computer, and a Claude Pro subscription. About twenty dollars a month.
+
+Pro includes Claude Code. It's Claude, working inside a folder on your computer. It writes files, runs them, and fixes its own mistakes.
+
+Think of it as a very patient assistant who can build things. You explain, it builds, you check, it improves.
+
+Step one. Make an empty folder, open Claude Code inside it, and just tell it what you want.
+
+Something like: I want an animated YouTube channel. Stickman characters, eight minute videos. Help me plan it.
+
+You don't need to know any code. You need to know what you want, and say it clearly.
+
+And when you don't know how to say it? Ask Claude what it needs to know. It will ask you questions until the picture is clear.
+
+Step two. The script. Ask Claude to write it with you, then read it out loud.
+
+Change every line that doesn't sound like you. This matters more than anything else, and I'll tell you why in a minute.
+
+Step three. The look. Ask Claude to draw your scenes in code. Characters, backgrounds, icons, text.
+
+Ask it for camera moves. Push in, pan across, shake on the big moments. Like the ones you're seeing right now.
+
+It shows you a still picture of every scene. You look, you say what is wrong, and it fixes it.
+
+Bigger. Slower. Make him look more tired. That's the whole job.
+
+You're not the animator anymore. You're the director. You just keep saying what you see, until it looks right.
+
+Step four. The voice. Record it yourself with any microphone, or use an AI voice tool.
+
+Claude finds the pauses between your lines, and cuts to a new shot on each one.
+
+That's why this video changes picture every few seconds. Every line gets its own shot, so your eyes never get bored.
+
+Step five. Music and sound effects. Ask Claude to mix them, and then trust your own ears.
+
+On my first video, the effects were way too loud. I said quieter, and it got quieter. Every time.
+
+Step six. Render. Claude turns all of it into one video file, ready to upload. Even the thumbnail can be drawn the same way.
+
+Before you upload, watch the whole thing once, start to finish, like a viewer would. You'll always find something to fix.
+
+The first video takes the longest, because you're building your engine.
+
+After that, every new video reuses it. New script, new scenes, same machine. That's where the hour a day comes from.
+
+Write the script in the morning, review the scenes at lunch, give your notes in the evening. One small step at a time.

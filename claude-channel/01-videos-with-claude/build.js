@@ -4,9 +4,13 @@
 //   node build.js --sheets   -> out/sheets/*.png (one still per shot)
 //   node build.js --list     -> where each shot lands
 //   node build.js --from 1a --to 1f   render only a range of shots (out/part.mp4)
+// Once audio/voice/ch1.mp3 ... exist, shots are timed to the voice instead and the build mixes voice, music and
+// effects (sfx.js) -> out/video.mp4. --silent forces the old word-count timing; --reuse-frames redoes only the sound.
 const fs = require('fs');
 const path = require('path');
-const { spawn } = require('child_process');
+const { spawn, spawnSync, execFileSync } = require('child_process');
+const { align, duration } = require('../../engine/align');
+const SFX = require('./sfx');
 const { createCanvas } = require('@napi-rs/canvas');
 const L = require('./lib');
 const narration = require('./narration');
@@ -15,9 +19,18 @@ const shots = { ...require('./shots-a'), ...require('./shots-b') };
 const W = 1920; const H = 1080; const FPS = 30; const WPS = 175 / 60; const BREATH = 0.45; const CH_GAP = 0.35;
 const OUT = path.join(__dirname, 'out'); const args = process.argv.slice(2); const opt = (n) => (args.includes(n) ? args[args.indexOf(n) + 1] : null);
 
-const timeline = []; let cursor = 0.3; let n = 0;
-for (const c of narration) c.lines.forEach(([id, text], i) => { const d = text.split(/\s+/).length / WPS + BREATH + (i === c.lines.length - 1 ? CH_GAP : 0) + (/[?]/.test(text) ? 0.15 : 0); timeline.push({ id, ch: c.ch, chName: c.name, first: i === 0, text, start: cursor, d, n: n++ }); cursor += d; });
-const END = cursor + 0.8; timeline[timeline.length - 1].d += 0.8;
+const VOICE = path.join(__dirname, 'audio', 'voice'); const voiced = !args.includes('--silent') && narration.every((c) => fs.existsSync(path.join(VOICE, `ch${c.ch}.mp3`)));
+const timeline = []; const voiceClips = []; const chapterSpan = {}; let cursor = 0.3; let n = 0;
+for (const c of narration) {
+  chapterSpan[c.ch] = { start: cursor };
+  if (voiced) { // each line runs from its start in the voice file to the next line's start
+    const file = path.join(VOICE, `ch${c.ch}.mp3`); const al = align(file, c.lines.map((l) => l[1])); const total = duration(file);
+    c.lines.forEach(([id, text], i) => { const from = i === 0 ? 0 : al[i].start; const to = i < c.lines.length - 1 ? al[i + 1].start : total; voiceClips.push({ file, from, to, at: cursor }); timeline.push({ id, ch: c.ch, chName: c.name, first: i === 0, text, start: cursor, n: n++ }); cursor += to - from; });
+    cursor += CH_GAP;
+  } else c.lines.forEach(([id, text], i) => { const d = text.split(/\s+/).length / WPS + BREATH + (i === c.lines.length - 1 ? CH_GAP : 0) + (/[?]/.test(text) ? 0.15 : 0); timeline.push({ id, ch: c.ch, chName: c.name, first: i === 0, text, start: cursor, d, n: n++ }); cursor += d; });
+  chapterSpan[c.ch].end = cursor;
+}
+const END = cursor + (voiced ? 1.6 : 0.8); timeline.forEach((s, i) => { s.d = (i < timeline.length - 1 ? timeline[i + 1].start : END) - s.start; });
 const missing = timeline.filter((s) => !shots[s.id]).map((s) => s.id); if (missing.length) console.log('shots without drawings:', missing.join(' '));
 
 // camera moves: each shot gets one unless it sets its own (cam: { z: [a, b], x: [a, b], y: [a, b], r: [a, b] })
@@ -63,6 +76,41 @@ async function render(file, from, to) {
   ff.stdin.end(); await new Promise((r) => ff.on('close', r));
 }
 
+// ---- sound (levels from CLAUDE.md, episode 02 defaults) ---------------------------------
+const SR = 44100; const ASSETS = path.join(__dirname, '../../episodes/01-nine-dollars/audio'); const SLOW_CLOCK = path.join(__dirname, '../../episodes/02-rejected-100-times/audio/sfx/clock.mp3');
+const SFX_GAIN = 0.5;
+const LEVEL = { whoosh: 0.26, boom: 1.0, slam: 0.55, riser: 0.4, heartbeat: 0.9, buzz: 0.16, counter: 0.075, laugh: 0.1, cash: 0.55, notif: 0.8, door: 0.5, typing: 0.27,
+  paper: 0.1625, error: 0.5, engine: 0.25, poof: 0.7, scratch: 0.25, drip: 0.87, chime: 0.7, glass: 0.7, pen: 0.36, crowd: 0.33, send: 0.8, clock: 0.075 };
+const SCALE = { counter: 1 / 5, paper: 1 / 5, chime: 1 / 5, send: 1 / 5, typing: 1 / 2 };
+const LOOPY = new Set(['pen', 'typing', 'crowd', 'counter', 'clock']); const TAIL = { boom: 'aecho=0.8:0.7:90|180:0.45|0.3', slam: 'aecho=0.8:0.7:90|180:0.45|0.3' };
+// [track, first chapter, last chapter, volume]: each track compressed and levelled first, about 11 dB under the voice
+const MUSIC = [['music-curious', 1, 1, 0.21], ['music-bed', 2, 2, 0.22], ['music-drive', 3, 4, 0.24], ['music-curious', 5, 5, 0.21], ['music-bed', 6, 6, 0.22], ['music-warm', 7, 7, 0.24]];
+function decode(file, filter) {
+  const a = ['-loglevel', 'error', '-i', file]; if (filter) a.push('-af', filter);
+  const r = spawnSync('ffmpeg', [...a, '-f', 'f32le', '-ac', '2', '-ar', String(SR), '-'], { maxBuffer: 1 << 30 });
+  return new Float32Array(r.stdout.buffer, r.stdout.byteOffset, r.stdout.byteLength >> 2);
+}
+function buildAudio(file, from, to) {
+  const len = Math.ceil((to - from) * SR) * 2; const mix = new Float32Array(len);
+  const add = (pcm, atSec, vol, srcFrom = 0, srcTo = Infinity, fadeIn = 0, fadeOut = 0) => {
+    const s0 = Math.floor(srcFrom * SR); const s1 = Math.min(pcm.length / 2, Math.floor(srcTo * SR)); const cnt = s1 - s0; const dst0 = Math.round((atSec - from) * SR);
+    for (let i = 0; i < cnt; i++) { const d = dst0 + i; if (d < 0) continue; if (d * 2 + 1 >= len) break; let g = vol; if (fadeIn && i < fadeIn * SR) g *= i / (fadeIn * SR); if (fadeOut && i > cnt - fadeOut * SR) g *= (cnt - i) / (fadeOut * SR); mix[d * 2] += pcm[(s0 + i) * 2] * g; mix[d * 2 + 1] += pcm[(s0 + i) * 2 + 1] * g; }
+  };
+  const voice = {}; for (const c of voiceClips) { voice[c.file] ??= decode(c.file); add(voice[c.file], c.at, 1.0, c.from, c.to, 0.004, 0.004); }
+  for (const [name, a, b, vol] of MUSIC) {
+    const pcm = decode(path.join(ASSETS, `${name}.mp3`), 'acompressor=threshold=-30dB:ratio=6:attack=20:release=500,loudnorm=I=-24:LRA=3:TP=-2'); const start = chapterSpan[a].start - 0.3; const end = chapterSpan[b].end + 0.6; const tl = pcm.length / 2 / SR;
+    for (let t = start, first = true; t < end; t += tl - 2, first = false) add(pcm, t, vol, 0, Math.min(tl, end - t), first ? 1.2 : 2, t + tl >= end ? 2.2 : 2);
+  }
+  const fx = {}; const sfx = (nm) => (fx[nm] ??= decode(nm === 'clock' ? SLOW_CLOCK : path.join(ASSETS, 'sfx', `${nm}.mp3`), TAIL[nm]));
+  timeline.forEach((s, i) => {
+    if (i > 0) add(sfx('whoosh'), s.start - 0.12, LEVEL.whoosh * SFX_GAIN * 0.8);
+    for (const [nm, off = 0, m = 1] of SFX[s.id] ?? []) { if (!LEVEL[nm]) throw new Error(`unknown sfx ${nm} in ${s.id}`); const g = LEVEL[nm] * SFX_GAIN * m * (SCALE[nm] ?? 1); if (off >= s.d) continue; if (LOOPY.has(nm)) add(sfx(nm), s.start + off, g, 0, Math.max(0.3, s.d - off), 0, 0.2); else add(sfx(nm), s.start + off, g); }
+  });
+  for (let i = 0; i < len; i++) { const v = mix[i]; mix[i] = Math.abs(v) > 0.7 ? Math.sign(v) * (0.7 + 0.28 * Math.tanh((Math.abs(v) - 0.7) / 0.28)) : v; }
+  const raw = `${file}.f32`; fs.writeFileSync(raw, Buffer.from(mix.buffer));
+  execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-f', 'f32le', '-ac', '2', '-ar', String(SR), '-i', raw, '-c:a', 'pcm_s16le', file]); fs.unlinkSync(raw);
+}
+
 async function main() {
   fs.mkdirSync(OUT, { recursive: true });
   const mmss = (t) => `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, '0')}`;
@@ -81,6 +129,11 @@ async function main() {
   if (opt('--still')) { const s = timeline.find((x) => x.id === opt('--still')); drawFrame(s.start + s.d * +(opt('--at') ?? 0.7)); fs.writeFileSync(path.join(OUT, `still-${s.id}.png`), canvas.toBuffer('image/png')); return; }
   let from = 0; let to = END; let name = 'silent';
   if (opt('--from')) { const a = timeline.find((x) => x.id === opt('--from')); const b = timeline.find((x) => x.id === (opt('--to') ?? opt('--from'))); from = a.start; to = b.start + b.d; name = 'part'; }
-  await render(path.join(OUT, `${name}.mp4`), from, to); console.log('wrote', path.join(OUT, `${name}.mp4`));
+  if (!voiced) { await render(path.join(OUT, `${name}.mp4`), from, to); console.log('wrote', path.join(OUT, `${name}.mp4`)); return; }
+  const pic = path.join(OUT, `${name}.picture.mp4`); const wav = path.join(OUT, `${name}.wav`); const fin = path.join(OUT, name === 'part' ? 'part.mp4' : 'video.mp4');
+  if (!(args.includes('--reuse-frames') && fs.existsSync(pic))) await render(pic, from, to);
+  buildAudio(wav, from, to);
+  execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-i', pic, '-i', wav, '-c:v', 'copy', '-af', 'loudnorm=I=-15:TP=-1.5:LRA=11', '-ar', '44100', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', fin]);
+  fs.unlinkSync(wav); console.log('wrote', fin, `${duration(fin).toFixed(1)}s`);
 }
 main();
