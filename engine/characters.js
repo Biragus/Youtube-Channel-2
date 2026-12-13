@@ -6,8 +6,8 @@ const BLACK = '#111114';
 // Skin and eye colour of the character being drawn; set from the spec (c.skin, c.eye) on each draw call.
 let SKIN = BLACK;
 let EYE = '#ffffff';
-let GLOW = false; let IRIS = null;
-function usePalette(c) { SKIN = c.skin ?? BLACK; EYE = c.eye ?? '#ffffff'; GLOW = !!c.eyeGlow; IRIS = c.iris ?? null; }
+let GLOW = false; let IRIS = null; let EYESTYLE = null;
+function usePalette(c) { SKIN = c.skin ?? BLACK; EYE = c.eye ?? '#ffffff'; GLOW = !!c.eyeGlow; IRIS = c.iris ?? null; EYESTYLE = c.eyeStyle ?? null; }
 const rad = (d) => (d * Math.PI) / 180;
 // DETAIL.on: shaded, textured drawing (hoodie seams, pocket, cords, cuffs, soles, head light). Off by default so older videos stay identical.
 // DETAIL.mouth: 0..1 how open the mouth is while talking (null = the expression's own mouth). DETAIL.blink: 0..1 eyelids closing.
@@ -56,9 +56,10 @@ const HEAD_R = 62;
 
 function eye(ctx, x, y, side, kind) {
   const big = kind === 'shock';
-  if (kind === 'closed') { ctx.save(); ctx.strokeStyle = IRIS ? '#1d1714' : EYE; ctx.lineWidth = 6; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(x, y - 2, 13, Math.PI * 0.12, Math.PI * 0.88); ctx.stroke(); ctx.restore(); return; } // asleep
-  if (IRIS && kind === 'happy') { ctx.save(); ctx.strokeStyle = '#1d1714'; ctx.lineWidth = 6; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(x, y + 8, 14, Math.PI * 1.12, Math.PI * 1.88); ctx.stroke(); ctx.restore(); return; } // closed, smiling eyes
+  if (kind === 'closed') { ctx.save(); ctx.strokeStyle = IRIS || EYESTYLE ? '#1d1714' : EYE; ctx.lineWidth = 6; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(x, y - 2, 13, Math.PI * 0.12, Math.PI * 0.88); ctx.stroke(); ctx.restore(); return; } // asleep
+  if ((IRIS || EYESTYLE) && kind === 'happy') { ctx.save(); ctx.strokeStyle = '#1d1714'; ctx.lineWidth = 6; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(x, y + 8, 14, Math.PI * 1.12, Math.PI * 1.88); ctx.stroke(); ctx.restore(); return; } // closed, smiling eyes
   if (GLOW) { ctx.save(); ctx.shadowColor = EYE; ctx.shadowBlur = 26; ctx.fillStyle = EYE; ctx.globalAlpha = 0.55; ctx.beginPath(); ctx.ellipse(x, y + 4, 9, 9, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
+  if (EYESTYLE) return styledEye(ctx, x, y, side, kind, big);
   ctx.save();
   ctx.beginPath(); ctx.ellipse(x, y, big ? 19 : 14, big ? 23 : 19, 0, 0, Math.PI * 2); ctx.clip();
   ctx.fillStyle = EYE; ctx.fillRect(x - 32, y - 32, 64, 64);
@@ -78,6 +79,38 @@ function eye(ctx, x, y, side, kind) {
   if (DETAIL.blink > 0) { ctx.fillStyle = SKIN; const h = (big ? 46 : 38) * DETAIL.blink; ctx.fillRect(x - 32, y - 24, 64, h); ctx.fillRect(x - 32, y + 24 - h * 0.35, 64, h); }
   ctx.restore();
   if (DETAIL.marker) { ctx.save(); ctx.strokeStyle = '#141416'; ctx.lineWidth = 4; ctx.beginPath(); ctx.ellipse(x, y, big ? 19 : 14, big ? 23 : 19, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore(); } // marker look: outline the eye
+}
+
+// Eye styles for skin-tone faces (c.eyeStyle): 'dot' small dark ovals, 'bean' tall glossy ovals,
+// 'almond' a wider eye with a big iris and a dark upper lid. The lid shapes follow the expression.
+function styledEye(ctx, x, y, side, kind, big) {
+  const st = EYESTYLE; const ink = '#1d1714';
+  const [rx, ry] = st === 'dot' ? (big ? [10, 13] : [7.5, 10]) : st === 'bean' ? (big ? [13, 19] : [10, 15]) : (big ? [17, 15] : [16, 11]);
+  ctx.save(); ctx.beginPath(); ctx.ellipse(x, y + 2, rx, ry, 0, 0, Math.PI * 2); ctx.clip();
+  if (st === 'almond') {
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(x - 30, y - 30, 60, 60);
+    const ir = big ? 8 : 9.5; ctx.fillStyle = IRIS ?? '#5a3a24'; ctx.beginPath(); ctx.arc(x + side, y + 3, ir, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = ink; ctx.beginPath(); ctx.arc(x + side, y + 3, ir * 0.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.9)'; ctx.beginPath(); ctx.arc(x + side + 3, y - 1, 2.4, 0, Math.PI * 2); ctx.fill();
+  } else {
+    ctx.fillStyle = ink; ctx.fillRect(x - 30, y - 30, 60, 60);
+    ctx.fillStyle = 'rgba(255,255,255,0.92)'; ctx.beginPath(); ctx.arc(x + rx * 0.3, y - ry * 0.35, st === 'bean' ? 3.6 : 2.4, 0, Math.PI * 2); ctx.fill();
+  }
+  // lids in skin colour
+  ctx.fillStyle = SKIN; ctx.beginPath();
+  if (kind === 'tired') ctx.rect(x - 30, y - 30, 60, 30);
+  else if (kind === 'smug') ctx.rect(x - 30, y - 30, 60, 28);
+  else if (kind === 'sad' || kind === 'angry') { const out = kind === 'sad' ? side : -side; ctx.moveTo(x - 30, y - 30); ctx.lineTo(x + 30, y - 30); ctx.lineTo(x + 30, y + (out > 0 ? 0 : -14)); ctx.lineTo(x - 30, y + (out > 0 ? -14 : 0)); ctx.closePath(); }
+  ctx.fill();
+  if (DETAIL.blink > 0) { ctx.fillRect(x - 30, y - 30, 60, 60 * DETAIL.blink); }
+  ctx.restore();
+  if (st === 'almond') { // the dark upper lid line, following the lid
+    ctx.save(); ctx.strokeStyle = ink; ctx.lineWidth = 4.5; ctx.lineCap = 'round'; ctx.beginPath();
+    if (kind === 'tired' || kind === 'smug') { ctx.moveTo(x - rx, y + 1); ctx.lineTo(x + rx, y + 1); }
+    else if (kind === 'sad' || kind === 'angry') { const out = kind === 'sad' ? side : -side; const yo = (u) => (out > 0 ? (u > 0 ? -2 : -12) : (u > 0 ? -12 : -2)); ctx.moveTo(x - rx, y + yo(-1)); ctx.lineTo(x + rx, y + yo(1)); }
+    else ctx.ellipse(x, y + 2, rx, ry, 0, Math.PI * 1.08, Math.PI * 1.92);
+    ctx.stroke(); ctx.restore();
+  }
 }
 
 function mouth(ctx, x, y, kind, color = '#ffffff') {
