@@ -1,9 +1,10 @@
 // Thumbnails for video 01 -> out/thumbnail-a.png ("THE LAZY WAY") and out/thumbnail-b.png ("IT'S POSSIBLE?").
-// A generic revenue dashboard (no platform logo) with a big number, Berry looking shocked, one line of text.
+// A generic revenue dashboard (no platform logo) with a big number, the owner's shocked photo, one line of text.
 const path = require('path');
 const K = require('../../engine/kit');
-const { big, bust, halo, render } = require('../../engine/thumb');
-const { BERRY } = require('./lib');
+const { big, halo, render } = require('../../engine/thumb');
+const { loadImage } = require('@napi-rs/canvas');
+let FACE = null; // the owner's own photo (transparent PNG), assets/face-shock.png
 
 function dashboard(x, y, s) {
   K.at(x, y, s, () => {
@@ -28,10 +29,15 @@ function dashboard(x, y, s) {
 function scene(line1, line2, col2) {
   return () => {
     K.bg('#14301f', '#05080a', 700, 560, 1400);
-    dashboard(640, 640, 1.05);
-    halo(1540, 520); bust(BERRY, 1540, 500, 2.7, 'shock', { look: -0.35 });
+    dashboard(540, 650, 0.88);
+    halo(1420, 480);
+    const c = K.ctx(), h = 1080, w = FACE.width * h / FACE.height, x = 1960 - w;
+    c.save(); c.shadowColor = 'rgba(255,255,255,0.9)'; c.shadowBlur = 28; c.drawImage(FACE, x, 1080 - h + 10, w, h); c.restore();
     big(line1, 70, 130, 150, '#ffffff'); big(line2, 70 + K.textWidth(line1, 150, false, 2) + 40, 130, 150, col2, { glow: col2 });
   };
 }
-render(path.join(__dirname, 'out', 'thumbnail-a.png'), scene('THE', 'LAZY WAY', '#ff8a3d'));
+loadImage(path.join(__dirname, 'assets', 'face-shock.png')).then((img) => {
+  FACE = img;
+  render(path.join(__dirname, 'out', 'thumbnail-a.png'), scene('THE', 'LAZY WAY', '#ff8a3d'));
 render(path.join(__dirname, 'out', 'thumbnail-b.png'), scene("IT'S", 'POSSIBLE?', '#3ddc97'));
+});
