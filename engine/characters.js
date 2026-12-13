@@ -85,13 +85,16 @@ function eye(ctx, x, y, side, kind) {
 // 'almond' a wider eye with a big iris and a dark upper lid. The lid shapes follow the expression.
 function styledEye(ctx, x, y, side, kind, big) {
   const st = EYESTYLE; const ink = '#1d1714';
-  const [rx, ry] = st === 'dot' ? (big ? [10, 13] : [7.5, 10]) : st === 'bean' ? (big ? [13, 19] : [10, 15]) : (big ? [17, 15] : [16, 11]);
+  const [rx, ry] = st === 'dot' ? (big ? [10, 13] : [7.5, 10]) : st === 'bean' || st === 'whiteBean' ? (big ? [13, 19] : [10, 15]) : (big ? [17, 15] : [16, 11]);
   ctx.save(); ctx.beginPath(); ctx.ellipse(x, y + 2, rx, ry, 0, 0, Math.PI * 2); ctx.clip();
   if (st === 'almond') {
     ctx.fillStyle = '#ffffff'; ctx.fillRect(x - 30, y - 30, 60, 60);
     const ir = big ? 8 : 9.5; ctx.fillStyle = IRIS ?? '#5a3a24'; ctx.beginPath(); ctx.arc(x + side, y + 3, ir, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = ink; ctx.beginPath(); ctx.arc(x + side, y + 3, ir * 0.5, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = 'rgba(255,255,255,0.9)'; ctx.beginPath(); ctx.arc(x + side + 3, y - 1, 2.4, 0, Math.PI * 2); ctx.fill();
+  } else if (st === 'whiteBean') { // the glossy bean inverted: a white bean with a black dot
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(x - 30, y - 30, 60, 60);
+    ctx.fillStyle = ink; ctx.beginPath(); ctx.arc(x + side * 1.5, y + 2, big ? 4.5 : 5.5, 0, Math.PI * 2); ctx.fill();
   } else {
     ctx.fillStyle = ink; ctx.fillRect(x - 30, y - 30, 60, 60);
     ctx.fillStyle = 'rgba(255,255,255,0.92)'; ctx.beginPath(); ctx.arc(x + rx * 0.3, y - ry * 0.35, st === 'bean' ? 3.6 : 2.4, 0, Math.PI * 2); ctx.fill();
