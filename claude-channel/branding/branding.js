@@ -5,7 +5,8 @@ const path = require('path');
 const { createCanvas } = require('@napi-rs/canvas');
 const K = require('../../engine/kit');
 const { bust } = require('../../engine/thumb');
-const { BERRY } = require('../01-videos-with-claude/lib');
+const L = require('../01-videos-with-claude/lib');
+const { BERRY } = L;
 
 const OUT = path.join(__dirname, 'out');
 fs.mkdirSync(OUT, { recursive: true });
@@ -67,23 +68,23 @@ function avatar() {
   fs.writeFileSync(path.join(OUT, 'profile-circle-preview.png'), prev.toBuffer('image/png'));
 }
 
-// ---- banner --------------------------------------------------------------
+// ---- banner: "AI + YOUTUBE = $$" on the video's own background ---------------
 function banner() {
-  const cv = createCanvas(2560, 1440), c = cv.getContext('2d'); K.use(c); K.setTime(0);
-  const g = c.createRadialGradient(1280, 720, 0, 1280, 720, 1500); g.addColorStop(0, '#1d2540'); g.addColorStop(1, '#090b14');
-  c.fillStyle = g; c.fillRect(0, 0, 2560, 1440);
-  // scattered berries of all three kinds outside the safe area (TV only)
-  const kinds = [blueberry, raspberry, blackberry]; let seed = 7; const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
-  for (let i = 0; i < 24; i++) { const x = rnd() * 2560, y = rnd() * 1440; if (Math.abs(x - 1280) < 860 && Math.abs(y - 720) < 260) continue; c.globalAlpha = 0.28; kinds[i % 3](c, x, y, 40 + rnd() * 45); }
-  c.globalAlpha = 1;
-  // safe area: Berry left, words, the three berries right
-  c.save(); c.beginPath(); c.rect(507, 508, 1546, 423); c.clip();
-  bust(BERRY, 680, 640, 1.7, 'happy');
-  c.restore();
-  K.T('SUBSCRIBE FOR A', 860, 615, 84, '#ffffff', { weight: 900, spacing: 2, align: 'left' });
-  K.T('BLUEBERRY', 852, 740, 140, '#7d95ff', { weight: 900, spacing: 3, glow: '#7d95ff', blur: 40, align: 'left' });
-  K.T("(or a raspberry. or maybe a blackberry. I don't know)", 862, 850, 36, '#9aa3c0', { weight: 600, align: 'left' });
-  raspberry(c, 1820, 665, 56); blackberry(c, 1980, 670, 52); blueberry(c, 1900, 760, 72);
+  const BW = 2560, BH = 1440, cv = createCanvas(BW, BH), c = cv.getContext('2d'); K.use(c); K.setTime(0);
+  const g = c.createRadialGradient(BW / 2, 640, 0, BW / 2, 640, 1650); g.addColorStop(0, '#1b1e2b'); g.addColorStop(1, '#0a0b10');
+  c.fillStyle = g; c.fillRect(0, 0, BW, BH);
+  // the grid and dust from the videos
+  c.strokeStyle = 'rgba(255,255,255,0.045)'; c.lineWidth = 2; c.beginPath();
+  for (let x = 16; x < BW; x += 96) { c.moveTo(x, 0); c.lineTo(x, BH); } for (let y = 24; y < BH; y += 96) { c.moveTo(0, y); c.lineTo(BW, y); } c.stroke();
+  for (let i = 0; i < 60; i++) K.circle(K.rnd(i) * BW, K.rnd(i + 3) * BH, 2 + K.rnd(i + 1) * 3, `rgba(255,255,255,${0.04 + K.rnd(i + 2) * 0.08})`);
+  // the words, centred in the safe area, then two bills
+  const size = 170, parts = [['AI', '#ff8a3d'], [' + ', '#8a90a6'], ['YOUTUBE', '#f4efe6'], [' = ', '#8a90a6']];
+  const ws = parts.map(([p]) => K.textWidth(p, size, false, 2)), billW = 380, total = ws.reduce((a, b) => a + b, 0) + billW;
+  let x = BW / 2 - total / 2; const y = 720;
+  parts.forEach(([p, col], i) => { K.T(p, x, y + 6, size, col, { weight: 900, spacing: 2, align: 'left' }); x += ws[i]; });
+  L.bill(x + 150, y + 30, 1.35, 0.12); L.bill(x + 215, y - 35, 1.35, -0.16);
+  // vignette
+  const v = c.createRadialGradient(BW / 2, BH / 2, BH * 0.45, BW / 2, BH / 2, BH * 1.05); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,0.55)'); c.fillStyle = v; c.fillRect(0, 0, BW, BH);
   fs.writeFileSync(path.join(OUT, 'banner.png'), cv.toBuffer('image/png'));
 }
 
