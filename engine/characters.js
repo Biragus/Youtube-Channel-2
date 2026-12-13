@@ -96,14 +96,14 @@ function customEye(ctx, x, y, side, kind, big) {
   if (e.pupil) { ctx.fillStyle = e.pupil; ctx.beginPath(); ctx.arc(px, py, (e.pr ?? 5) * k, 0, Math.PI * 2); ctx.fill(); }
   for (const [dx, dy, r] of e.hl ?? []) { ctx.fillStyle = 'rgba(255,255,255,0.92)'; ctx.beginPath(); ctx.arc(px + dx, py + dy, r, 0, Math.PI * 2); ctx.fill(); }
   ctx.fillStyle = SKIN; ctx.beginPath(); const top = cy - ry - 2;
-  const lidOn = e.lid && !['shock', 'sad', 'angry'].includes(kind);
-  if (lidOn) ctx.rect(x - 40, top - 40, 80, 40 + ry * 2 * e.lid);
+  const lidOn = e.lid && !['sad', 'angry'].includes(kind); const lidF = kind === 'shock' ? e.lid * 0.25 : e.lid; // shock keeps the straight lid, raised
+  if (lidOn) ctx.rect(x - 40, top - 40, 80, 40 + ry * 2 * lidF);
   if (kind === 'tired') ctx.rect(x - 40, top - 40, 80, 40 + ry * 1.05); else if (kind === 'smug') ctx.rect(x - 40, top - 40, 80, 40 + ry * 0.9);
   else if (kind === 'sad' || kind === 'angry') { const out = kind === 'sad' ? side : -side; ctx.moveTo(x - 40, top - 40); ctx.lineTo(x + 40, top - 40); ctx.lineTo(x + 40, top + (out > 0 ? ry * 0.95 : ry * 0.15)); ctx.lineTo(x - 40, top + (out > 0 ? ry * 0.15 : ry * 0.95)); ctx.closePath(); }
   ctx.fill(); if (DETAIL.blink > 0) ctx.fillRect(x - 40, y - 40, 80, 80 * DETAIL.blink);
   ctx.restore();
   if (e.outline) { ctx.save(); ctx.strokeStyle = ink; ctx.lineWidth = e.outline; path(); ctx.stroke(); ctx.restore(); }
-  if (e.lash) { ctx.save(); ctx.strokeStyle = ink; ctx.lineWidth = e.lash; ctx.lineCap = 'round'; ctx.beginPath(); const ly = kind === 'tired' ? cy - ry * 0.05 : kind === 'smug' ? cy - ry * 0.2 : lidOn ? cy - ry + ry * 2 * e.lid : null;
+  if (e.lash) { ctx.save(); ctx.strokeStyle = ink; ctx.lineWidth = e.lash; ctx.lineCap = 'round'; ctx.beginPath(); const ly = kind === 'tired' ? cy - ry * 0.05 : kind === 'smug' ? cy - ry * 0.2 : lidOn ? cy - ry + ry * 2 * lidF : null;
     if (ly !== null) { ctx.moveTo(x - rx, ly); ctx.lineTo(x + rx, ly); } else if (kind === 'sad' || kind === 'angry') { const out = kind === 'sad' ? side : -side; ctx.moveTo(x - rx, top + (out > 0 ? ry * 0.15 : ry * 0.95)); ctx.lineTo(x + rx, top + (out > 0 ? ry * 0.95 : ry * 0.15)); } else if (e.shape === 'lens') { ctx.moveTo(x - rx, cy); ctx.quadraticCurveTo(x, cy - ry * 2, x + rx, cy); } else ctx.ellipse(x, cy, rx, ry, 0, Math.PI * 1.05, Math.PI * 1.95);
     ctx.stroke(); ctx.restore(); }
 }
