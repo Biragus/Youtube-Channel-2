@@ -139,10 +139,10 @@ module.exports = {
     alpha(prog(f.t, 1.4, 1.8), () => T('THE ONE THING NOBODY TELLS YOU', 960, 900, 62, CREAM, { spacing: 3 }));
   } },
   '1l': { draw(f) {
-    label('STICK WITH ME', 960, 170, pop(f.t, 0.2), ORANGE, 60);
+    label('STICK WITH ME', 960, 250, pop(f.t, 0.2), ORANGE, 60);
     // a progress bar through the video with a question mark near the end, kept above Berry's head
-    const k = kin(f, 0.6, 3.5); L.bar(360, 290, 1200, k * 0.25, { h: 30 }); circle(360 + 1200 * 0.82, 305, 34, RED); T('?', 360 + 1200 * 0.82, 307, 40, CREAM);
-    who(BERRY, { x: 960, y: 1045, s: 1.15, pose: 'wave', expr: 'smile' });
+    const k = kin(f, 0.6, 3.5); L.bar(360, 380, 1200, k * 0.25, { h: 30 }); circle(360 + 1200 * 0.82, 395, 34, RED); T('?', 360 + 1200 * 0.82, 397, 40, CREAM);
+    who(BERRY, { x: 960, y: 1050, s: 1.0, pose: 'wave', expr: 'smile' });
   } },
 
   // ---- 2. the dream ---------------------------------------------------------------

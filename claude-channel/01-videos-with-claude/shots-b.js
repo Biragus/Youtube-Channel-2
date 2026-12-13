@@ -78,9 +78,19 @@ module.exports = {
     terminal(f, 260, 180, 1400, 720, { prompt: 'make a folder called scenes and draw the first shot', out: [['created scenes/', MINT], ['wrote scenes/shot-01.js', MINT], ['ran it: error on line 12', RED], ['fixed it. rendering again...', GOLD], ['done: shot-01.png', MINT]], cps: 30, size: 40, outGap: 0.7, spin: true });
   } },
   '5b2': { draw(f) {
-    const steps = [['YOU EXPLAIN', CREAM], ['IT BUILDS', ORANGE], ['YOU CHECK', BLUE], ['IT IMPROVES', MINT]]; const r = 300; const rot = f.t * 0.6;
-    steps.forEach(([s, col], i) => { const a = (i / 4) * Math.PI * 2 - Math.PI / 2; const k = pop(f.t, 0.2 + i * 0.45); if (k > 0) at(960 + Math.cos(a) * r * 1.5, 540 + Math.sin(a) * r, k, () => { card(-220, -60, 440, 120, '#151823', 30, col, 6); T(s, 0, 4, 46, col, { spacing: 2 }); }); });
-    cx().save(); cx().translate(960, 540); cx().rotate(rot); cx().strokeStyle = 'rgba(255,138,61,0.5)'; cx().lineWidth = 8; cx().setLineDash([30, 30]); cx().beginPath(); cx().ellipse(0, 0, 300, 200, 0, 0, Math.PI * 2); cx().stroke(); cx().restore();
+    // the loop: four boxes, then arrows slide from each box to the next, one after the other
+    const steps = [['YOU EXPLAIN', CREAM, 960, 250], ['IT BUILDS', ORANGE, 1490, 540], ['YOU CHECK', BLUE, 960, 830], ['IT IMPROVES', MINT, 430, 540]];
+    const arcs = [[[1180, 250], [1490, 250], [1490, 480]], [[1490, 600], [1490, 830], [1180, 830]], [[740, 830], [430, 830], [430, 600]], [[430, 480], [430, 250], [740, 250]]];
+    const q = ([p0, p1, p2], u) => [(1 - u) ** 2 * p0[0] + 2 * (1 - u) * u * p1[0] + u * u * p2[0], (1 - u) ** 2 * p0[1] + 2 * (1 - u) * u * p1[1] + u * u * p2[1]];
+    const gap = Math.min(0.9, (f.d - 1.2) / 4);
+    arcs.forEach((arc, i) => {
+      const k = easeOut(prog(f.t, 0.5 + i * gap, 0.5 + i * gap + 0.5)); if (k <= 0) return; const col = steps[(i + 1) % 4][1];
+      const pts = []; for (let j = 0; j <= 30; j++) pts.push(q(arc, 0.06 + (j / 30) * 0.86 * k));
+      line(pts, col, 10);
+      const [ex, ey] = pts[pts.length - 1]; const [px, py] = pts[pts.length - 2]; const ang = Math.atan2(ey - py, ex - px);
+      cx().save(); cx().translate(ex, ey); cx().rotate(ang); cx().fillStyle = col; cx().beginPath(); cx().moveTo(18, 0); cx().lineTo(-16, -17); cx().lineTo(-16, 17); cx().closePath(); cx().fill(); cx().restore();
+    });
+    steps.forEach(([s, col, x, y], i) => { const k = i === 0 ? pop(f.t, 0.1) : pop(f.t, 0.5 + (i - 1) * gap + 0.35); if (k > 0) at(x, y, k, () => { card(-220, -60, 440, 120, '#151823', 30, col, 6); T(s, 0, 4, 46, col, { spacing: 2 }); }); });
   } },
   '5c': { draw(f) {
     stepTitle(f, 1, 'TELL IT WHAT YOU WANT');
