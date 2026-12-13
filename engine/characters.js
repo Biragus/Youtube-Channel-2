@@ -59,7 +59,7 @@ function eye(ctx, x, y, side, kind) {
   ctx.save();
   ctx.beginPath(); ctx.ellipse(x, y, big ? 19 : 14, big ? 23 : 19, 0, 0, Math.PI * 2); ctx.clip();
   ctx.fillStyle = EYE; ctx.fillRect(x - 32, y - 32, 64, 64);
-  if (IRIS && kind !== 'happy') { const r = big ? 9 : 10.5; ctx.fillStyle = IRIS; ctx.beginPath(); ctx.arc(x + side * 1.5, y + 3, r, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#140c08'; ctx.beginPath(); ctx.arc(x + side * 1.5, y + 3, r * 0.48, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.beginPath(); ctx.arc(x + side * 1.5 + 3, y - 1, 2.6, 0, Math.PI * 2); ctx.fill(); }
+  if (IRIS) { const r = big ? 9 : 10.5; const iy = kind === 'happy' ? y - 4 : y + 3; ctx.fillStyle = IRIS; ctx.beginPath(); ctx.arc(x + side * 1.5, iy, r, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#140c08'; ctx.beginPath(); ctx.arc(x + side * 1.5, iy, r * 0.48, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.beginPath(); ctx.arc(x + side * 1.5 + 3, iy - 4, 2.6, 0, Math.PI * 2); ctx.fill(); }
   ctx.fillStyle = SKIN; ctx.beginPath();
   if (kind === 'happy') ctx.ellipse(x, y + 17, 24, 19, 0, 0, Math.PI * 2);
   else if (kind === 'tired') ctx.rect(x - 32, y - 32, 64, 30);
@@ -74,6 +74,7 @@ function eye(ctx, x, y, side, kind) {
   ctx.fill();
   if (DETAIL.blink > 0) { ctx.fillStyle = SKIN; const h = (big ? 46 : 38) * DETAIL.blink; ctx.fillRect(x - 32, y - 24, 64, h); ctx.fillRect(x - 32, y + 24 - h * 0.35, 64, h); }
   ctx.restore();
+  if (kind === 'happy' && IRIS) { ctx.save(); ctx.strokeStyle = SKIN; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(x, y, 15, 20, 0, 0.15, Math.PI - 0.15); ctx.stroke(); ctx.restore(); } // hide the faint rim under the smiling lid
 }
 
 function mouth(ctx, x, y, kind, color = '#ffffff') {
