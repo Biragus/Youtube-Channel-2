@@ -139,10 +139,10 @@ module.exports = {
     alpha(prog(f.t, 1.4, 1.8), () => T('THE ONE THING NOBODY TELLS YOU', 960, 900, 62, CREAM, { spacing: 3 }));
   } },
   '1l': { draw(f) {
-    label('STICK WITH ME', 960, 320, pop(f.t, 0.2), ORANGE, 60);
-    who(BERRY, { x: 960, y: 960, s: 1.15, pose: 'wave', expr: 'smile' });
-    // a progress bar through the video with a lock icon near the end
-    const k = kin(f, 0.6, 3.5); L.bar(360, 500, 1200, k * 0.25, { h: 30 }); circle(360 + 1200 * 0.82, 515, 34, RED); T('?', 360 + 1200 * 0.82, 517, 40, CREAM);
+    label('STICK WITH ME', 960, 170, pop(f.t, 0.2), ORANGE, 60);
+    // a progress bar through the video with a question mark near the end, kept above Berry's head
+    const k = kin(f, 0.6, 3.5); L.bar(360, 290, 1200, k * 0.25, { h: 30 }); circle(360 + 1200 * 0.82, 305, 34, RED); T('?', 360 + 1200 * 0.82, 307, 40, CREAM);
+    who(BERRY, { x: 960, y: 1045, s: 1.15, pose: 'wave', expr: 'smile' });
   } },
 
   // ---- 2. the dream ---------------------------------------------------------------
@@ -190,14 +190,64 @@ module.exports = {
     a.forEach((s, i) => { const k = pop(f.t, 0.2 + i * 0.45); if (k <= 0) return; at(960, 330 + i * 190, k, () => { T(s, 0, 0, 110, CREAM); const sk = kin({ t: f.t }, 0.5 + i * 0.45, 0.8 + i * 0.45); const w = L.textWidth(s, 110); line([[-w / 2 - 20, 10], [-w / 2 - 20 + (w + 40) * sk, -10]], ORANGE, 14); }); });
     alpha(prog(f.t, 2.4, 2.8), () => T('(except the ones you set)', 960, 930, 46, MUTED, { weight: 700 }));
   } },
-  '2g': { cam: { z: [1.05, 1.05], x: [260, -260] }, draw(f) {
-    // a panorama: kitchen -> train -> another country
-    const sets = [['KITCHEN', '#3b2a22'], ['TRAIN', '#1f3346'], ['ABROAD', '#3a2a48']];
-    sets.forEach(([s, col], i) => { const x = 360 + i * 600; card(x - 270, 240, 540, 520, col, 30); T(s, x, 820, 44, MUTED, { spacing: 6 }); who(BERRY, { x: x - 80, y: 720, s: 0.75, pose: P.type, expr: 'smile' }); L.laptop(x + 90, 720, 0.28, () => { L.K.ctx().fillStyle = '#0f1420'; L.K.ctx().fillRect(0, 0, 640, 400); }); });
-    card(-30 + 360 + 600 - 270, 300, 540, 90, '#9fd0e8', 10); // train window strip
-    at(1560, 330, 1, () => { line([[0, 0], [0, 150]], '#6b4a2f', 16); circle(0, -10, 50, '#2f9e44'); });
-    at(360, 330, 1, () => { card(-180, -60, 160, 100, '#c9a27a', 8); circle(120, -10, 40, '#f2c14e'); });
-    alpha(prog(f.t, 2.8, 3.2), () => T('MONDAY 9AM  ·  SATURDAY 11PM', 960, 160, 52, CREAM, { spacing: 3 }));
+  '2g': { cam: { z: [1.0, 1.06] }, draw(f) {
+    // three little worlds, each drawn inside its own box: kitchen, train, abroad
+    const c = L.K.ctx(); const BX = [90, 690, 1290]; const TOP = 240; const BW = 540; const BH = 520;
+    const grad = (y0, y1, a, b) => { const g = c.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, a); g.addColorStop(1, b); return g; };
+    const box = (i, name, scene) => { const k = pop(f.t, 0.1 + i * 0.3); if (k <= 0) return; const cx = BX[i] + BW / 2;
+      at(cx, TOP + BH / 2, k, () => { c.save(); c.translate(-cx, -(TOP + BH / 2));
+        card(BX[i] + 10, TOP + 14, BW, BH, 'rgba(0,0,0,0.35)', 30);
+        c.save(); c.beginPath(); c.roundRect(BX[i], TOP, BW, BH, 30); c.clip(); scene(BX[i]); c.restore();
+        c.strokeStyle = 'rgba(255,255,255,0.85)'; c.lineWidth = 8; c.beginPath(); c.roundRect(BX[i], TOP, BW, BH, 30); c.stroke();
+        c.restore(); });
+      alpha(k, () => T(name, cx, 820, 44, MUTED, { spacing: 6 })); };
+    const screen = (glow) => () => { c.fillStyle = '#10151f'; c.fillRect(0, 0, 640, 400); c.fillStyle = glow; for (let r = 0; r < 6; r++) c.fillRect(40, 40 + r * 55, 200 + rnd(r) * 300, 22); };
+    // kitchen: window with morning sun, cabinets, counter, steaming mug
+    box(0, 'KITCHEN', (x) => {
+      c.fillStyle = '#f3e2c4'; c.fillRect(x, TOP, BW, BH); c.fillStyle = '#e7cfa8'; for (let i = 0; i < 12; i++) c.fillRect(x + i * 46, TOP, 3, BH);
+      card(x + 40, 290, 170, 140, grad(290, 430, '#9fd8ff', '#ffe3a8'), 6, '#ffffff', 10); circle(x + 160, 330, 26, '#ffd43b'); line([[x + 125, 290], [x + 125, 430]], '#ffffff', 8);
+      card(x + 30, 430, 190, 14, '#ffffff', 4); card(x + 60, 400, 34, 32, '#c0703f', 6); circle(x + 77, 392, 20, '#2f9e44'); circle(x + 64, 384, 12, '#37b24d');
+      for (let i = 0; i < 2; i++) { card(x + 300 + i * 110, 275, 100, 110, '#9a6a45', 8, '#6b4a2f', 5); circle(x + 300 + i * 110 + (i ? 16 : 84), 345, 6, '#e9d5b5'); }
+      c.fillStyle = '#d9c3a0'; c.fillRect(x, 690, BW, BH); for (let i = 0; i < 6; i++) line([[x + i * 100, 690], [x + i * 100 - 40, TOP + BH]], 'rgba(0,0,0,0.08)', 4);
+      card(x + 270, 560, 290, 140, '#7a4f33', 6, '#5a3825', 5); card(x + 255, 548, 300, 20, '#efe6d8', 6, '#cbbba3', 4);
+      for (let i = 0; i < 2; i++) { card(x + 285 + i * 140, 585, 120, 95, '#8a5a3c', 6, '#5a3825', 4); circle(x + 345 + i * 140, 600, 5, '#e9d5b5'); }
+      card(x + 450, 505, 48, 44, '#e03131', 14); line([[x + 498, 515], [x + 516, 505]], '#e03131', 8);
+      card(x + 290, 522, 30, 28, '#ffffff', 6, '#cbbba3', 3); for (let i = 0; i < 2; i++) line([[x + 298 + i * 12, 515], [x + 294 + i * 12 + Math.sin(f.t * 4 + i) * 6, 495], [x + 300 + i * 12, 478]], 'rgba(255,255,255,0.8)', 4);
+      who(BERRY, { x: x + 150, y: 700, s: 0.58, pose: P.type, expr: 'smile' });
+      L.laptop(x + 395, 548, 0.17, screen('#ffb066'));
+    });
+    // train: window with the countryside sliding past, seats, luggage rack
+    box(1, 'TRAIN', (x) => {
+      c.fillStyle = '#dfe6ee'; c.fillRect(x, TOP, BW, BH);
+      card(x + 20, 255, BW - 40, 16, '#9aa6b5', 8); for (let i = 0; i < 6; i++) line([[x + 40 + i * 92, 271], [x + 40 + i * 92, 290]], '#9aa6b5', 4);
+      c.save(); c.beginPath(); c.roundRect(x + 24, 300, BW - 48, 170, 18); c.clip();
+      c.fillStyle = grad(300, 470, '#7cc4f2', '#d8f1ff'); c.fillRect(x, 300, BW, 170);
+      const sc = (f.t * 260) % 400; for (let i = -1; i < 4; i++) { c.fillStyle = '#7fbf6a'; c.beginPath(); c.ellipse(x + i * 400 - sc + 150, 470, 260, 80, 0, Math.PI, 0); c.fill(); }
+      const sc2 = (f.t * 620) % 300; for (let i = -1; i < 4; i++) { const px = x + i * 300 - sc2 + 100; line([[px, 360], [px, 470]], '#5c6470', 8); c.fillStyle = '#4e9a43'; c.beginPath(); c.arc(px + 140, 440, 34, 0, Math.PI * 2); c.fill(); }
+      c.restore();
+      for (let i = 1; i < 3; i++) card(x + 24 + i * ((BW - 48) / 3) - 6, 300, 12, 170, '#c5ced9', 4);
+      c.strokeStyle = '#c5ced9'; c.lineWidth = 10; c.beginPath(); c.roundRect(x + 24, 300, BW - 48, 170, 18); c.stroke();
+      c.fillStyle = '#5b6270'; c.fillRect(x, 700, BW, BH);
+      card(x + 20, 470, 110, 240, '#2f5d8a', 26, '#24486b', 5); card(x + 420, 470, 110, 240, '#2f5d8a', 26, '#24486b', 5); card(x + 30, 480, 90, 40, '#e9eef5', 10); card(x + 430, 480, 90, 40, '#e9eef5', 10);
+      who(BERRY, { x: x + 210, y: 705, s: 0.58, pose: P.type, expr: 'smile' });
+      card(x + 300, 575, 150, 14, '#8d99a8', 6); card(x + 368, 589, 14, 120, '#8d99a8', 4);
+      L.laptop(x + 375, 575, 0.15, screen('#7cc4f2'));
+    });
+    // abroad: sunset over the sea, a palm and a little cafe table
+    box(2, 'ABROAD', (x) => {
+      c.fillStyle = grad(TOP, 520, '#ff7a59', '#ffd08a'); c.fillRect(x, TOP, BW, BH); circle(x + 380, 470, 60, '#fff3c4');
+      c.fillStyle = grad(480, 600, '#2b8bc6', '#1f5f8f'); c.fillRect(x, 480, BW, 130); for (let i = 0; i < 7; i++) { const wy = 500 + i * 15; const wx = (f.t * 30 + i * 70) % BW; line([[x + wx, wy], [x + wx + 50, wy]], 'rgba(255,255,255,0.45)', 3); }
+      c.fillStyle = '#f2d49b'; c.fillRect(x, 600, BW, BH); c.fillStyle = '#e6c27f'; for (let i = 0; i < 20; i++) circle(x + rnd(i) * BW, 620 + rnd(i + 3) * 130, 4, '#e2bd78');
+      line([[x + 480, 700], [x + 470, 520], [x + 490, 340]], '#7a5232', 22);
+      for (let i = 0; i < 6; i++) { const a = -2.9 + i * 0.6 + Math.sin(f.t * 2 + i) * 0.05; line([[x + 490, 340], [x + 490 + Math.cos(a) * 120, 340 + Math.sin(a) * 70 + 35]], '#2f9e44', 16); }
+      line([[x + 330, 700], [x + 330, 430]], '#ececec', 8);
+      c.save(); c.translate(x + 330, 430); for (let i = 0; i < 6; i++) { c.fillStyle = i % 2 ? '#ffffff' : '#e03131'; c.beginPath(); c.moveTo(0, -60); c.lineTo(-130 + i * 43.3, 10); c.lineTo(-130 + (i + 1) * 43.3, 10); c.closePath(); c.fill(); } c.restore();
+      who(BERRY, { x: x + 170, y: 705, s: 0.58, pose: P.type, expr: 'smile' });
+      card(x + 260, 585, 150, 14, '#f8f8f8', 6, '#bbbbbb', 3); card(x + 328, 599, 14, 110, '#bbbbbb', 4);
+      card(x + 270, 560, 24, 24, '#ffffff', 5, '#cccccc', 2); circle(x + 282, 560, 9, '#6b4a2f');
+      L.laptop(x + 350, 585, 0.15, screen('#ffd08a'));
+    });
+    alpha(prog(f.t, 2.4, 2.8), () => T('MONDAY 9AM  ·  SATURDAY 11PM', 960, 160, 52, CREAM, { spacing: 3 }));
   } },
   '2h': { hits: [2.8], draw(f) {
     who(BERRY, { x: 460, y: 960, s: 1.0, pose: 'cheer', expr: 'happy' });

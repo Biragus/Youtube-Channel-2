@@ -131,7 +131,16 @@ function bar(x, y, w, k, o = {}) {
 function wave(x, y, w, h, t, o = {}) {
   const n = o.n ?? 90; for (let i = 0; i < n; i++) { const u = i / n; if ((o.gaps ?? []).some(([a, b]) => u > a && u < b)) { line([[x + u * w, y - 2], [x + u * w, y + 2]], '#3a3f55', 5); continue; } const a = (0.25 + 0.75 * Math.abs(Math.sin(i * 0.7 + t * 6) * Math.sin(i * 0.23 + 1))) * h * (o.k ?? 1); line([[x + u * w, y - a / 2], [x + u * w, y + a / 2]], o.col ?? ORANGE, o.lw ?? 7); }
 }
-function brick(x, y, w, h, col = '#a8553a', lab) { card(x, y, w, h, col, 6, '#5c2b1c', 5); if (lab) T(lab, x + w / 2, y + h / 2 + 2, 30, CREAM, { weight: 800 }); }
+// a brick with a drop shadow, a lit top edge, a darker bottom edge and a few pits; its label shrinks to fit inside
+function brick(x, y, w, h, col = '#a8553a', lab) {
+  const c = K.ctx(); card(x + 6, y + 9, w, h, 'rgba(0,0,0,0.38)', 8);
+  card(x, y, w, h, col, 8, '#4a2216', 4);
+  c.save(); c.beginPath(); c.roundRect(x, y, w, h, 8); c.clip();
+  c.fillStyle = 'rgba(255,255,255,0.16)'; c.fillRect(x, y, w, h * 0.16); c.fillStyle = 'rgba(0,0,0,0.22)'; c.fillRect(x, y + h * 0.82, w, h * 0.18);
+  const seed = Math.round(x * 7 + y * 13); c.fillStyle = 'rgba(0,0,0,0.16)'; for (let i = 0; i < 6; i++) { c.beginPath(); c.arc(x + 14 + rnd(seed + i) * (w - 28), y + 14 + rnd(seed + i + 9) * (h - 28), 2 + rnd(seed + i + 4) * 3, 0, Math.PI * 2); c.fill(); }
+  c.restore();
+  if (lab) { let size = Math.min(34, h * 0.34); c.save(); c.font = `800 ${size}px Inter`; const tw = c.measureText(lab).width; c.restore(); if (tw > w - 30) size *= (w - 30) / tw; T(lab, x + w / 2, y + h / 2, size, CREAM, { weight: 800, stroke: 'rgba(60,20,10,0.55)', strokeWidth: 5 }); }
+}
 // world-space caption bar near the bottom (kept small; the voice carries the story)
 function sub(str, k = 1, o = {}) { K.cap(str, k, { size: o.size ?? 64, y: o.y ?? 960, color: o.color ?? CREAM }); }
 // glow ring behind a focal point
