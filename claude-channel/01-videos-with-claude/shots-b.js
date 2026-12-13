@@ -84,6 +84,23 @@ module.exports = {
     const q = ([p0, p1, p2], u) => [(1 - u) ** 2 * p0[0] + 2 * (1 - u) * u * p1[0] + u * u * p2[0], (1 - u) ** 2 * p0[1] + 2 * (1 - u) * u * p1[1] + u * u * p2[1]];
     // timed to the voice: "You explain, it builds, you check, it improves." (seconds into the shot, from the pauses in the take)
     const SAY = [3.4, 4.27, 5.14, 5.89, 6.45];
+    // the patient assistant: a friendly robot in the middle that waves at the viewer, then settles smaller while the loop runs
+    const rk = pop(f.t, 0.1); const settle = easeOut(prog(f.t, 2.9, 3.4)); const wave = Math.sin(f.t * 9) * (1 - settle);
+    if (rk > 0) at(960, lerp(560, 545, settle) + Math.sin(f.t * 2.4) * 6, rk * lerp(1.15, 0.72, settle), () => {
+      const c = cx(); circle(0, 190, 0, '#000'); c.fillStyle = 'rgba(0,0,0,0.25)'; c.beginPath(); c.ellipse(0, 200, 120, 16, 0, 0, Math.PI * 2); c.fill();
+      // body
+      card(-95, 40, 190, 150, '#e9edf5', 40, '#b9c2d3', 6); card(-45, 80, 90, 56, '#ff8a3d', 18); circle(0, 108, 12, '#fff3e6');
+      // left arm resting, right arm waving
+      line([[-95, 70], [-135, 150]], '#b9c2d3', 22); circle(-137, 155, 18, '#e9edf5');
+      c.save(); c.translate(95, 70); c.rotate(lerp(-2.3, -0.5, settle) + wave * 0.35); line([[0, 0], [0, 90]], '#b9c2d3', 22); circle(0, 95, 20, '#e9edf5'); c.restore();
+      // head with a screen face
+      line([[0, -150], [0, -190]], '#b9c2d3', 8); circle(0, -198, 14, '#ff8a3d');
+      card(-130, -150, 260, 190, '#e9edf5', 56, '#b9c2d3', 6); card(-100, -122, 200, 132, '#1a1f2c', 36);
+      const blink = (f.t % 2.6) < 0.12 ? 0.15 : 1;
+      c.fillStyle = '#7ce7ff'; for (const ex of [-42, 42]) { c.beginPath(); c.ellipse(ex, -66, 16, 20 * blink, 0, 0, Math.PI * 2); c.fill(); }
+      c.strokeStyle = '#7ce7ff'; c.lineWidth = 7; c.lineCap = 'round'; c.beginPath(); c.arc(0, -40, 30, 0.25 * Math.PI, 0.75 * Math.PI); c.stroke();
+      circle(-150, -60, 0, '#000'); card(-142, -80, 14, 44, '#b9c2d3', 6); card(128, -80, 14, 44, '#b9c2d3', 6);
+    });
     arcs.forEach((arc, i) => {
       const k = easeOut(prog(f.t, SAY[i + 1] - 0.45, SAY[i + 1])); if (k <= 0) return; const col = steps[(i + 1) % 4][1];
       const pts = []; for (let j = 0; j <= 30; j++) pts.push(q(arc, 0.06 + (j / 30) * 0.86 * k));
@@ -91,7 +108,7 @@ module.exports = {
       const [ex, ey] = pts[pts.length - 1]; const [px, py] = pts[pts.length - 2]; const ang = Math.atan2(ey - py, ex - px);
       cx().save(); cx().translate(ex, ey); cx().rotate(ang); cx().fillStyle = col; cx().beginPath(); cx().moveTo(18, 0); cx().lineTo(-16, -17); cx().lineTo(-16, 17); cx().closePath(); cx().fill(); cx().restore();
     });
-    steps.forEach(([s, col, x, y], i) => { const ghost = pop(f.t, 0.15 + i * 0.12); const lit = pop(f.t, SAY[i] - 0.05); const flash = i === 0 ? pop(f.t, SAY[4]) * (1 - prog(f.t, SAY[4] + 0.2, SAY[4] + 0.6)) : 0;
+    steps.forEach(([s, col, x, y], i) => { const ghost = pop(f.t, 2.9 + i * 0.08); const lit = pop(f.t, SAY[i] - 0.05); const flash = i === 0 ? pop(f.t, SAY[4]) * (1 - prog(f.t, SAY[4] + 0.2, SAY[4] + 0.6)) : 0;
       if (ghost > 0) at(x, y, Math.max(ghost * 0.92, lit) + flash * 0.08, () => { alpha(0.25 + 0.75 * lit, () => { card(-220, -60, 440, 120, '#151823', 30, lit > 0 ? col : MUTED, 6); T(s, 0, 4, 46, lit > 0 ? col : MUTED, { spacing: 2 }); }); }); });
   } },
   '5c': { draw(f) {
