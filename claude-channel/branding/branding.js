@@ -59,7 +59,6 @@ function avatar() {
   const g = c.createRadialGradient(960, 480, 0, 960, 540, 620); g.addColorStop(0, '#ff9a52'); g.addColorStop(1, '#e0651f');
   c.fillStyle = g; c.fillRect(0, 0, 1920, 1080);
   bust(BERRY, 960, 540, 4.0, 'happy');
-  blueberry(c, 1250, 830, 115);
   const out = createCanvas(800, 800); out.getContext('2d').drawImage(cv, 420, 0, 1080, 1080, 0, 0, 800, 800);
   // preview of how it looks once YouTube crops it to a circle
   const prev = createCanvas(800, 800), p = prev.getContext('2d'); p.fillStyle = '#0f0f0f'; p.fillRect(0, 0, 800, 800);
@@ -78,11 +77,11 @@ function banner() {
   for (let x = 16; x < BW; x += 96) { c.moveTo(x, 0); c.lineTo(x, BH); } for (let y = 24; y < BH; y += 96) { c.moveTo(0, y); c.lineTo(BW, y); } c.stroke();
   for (let i = 0; i < 60; i++) K.circle(K.rnd(i) * BW, K.rnd(i + 3) * BH, 2 + K.rnd(i + 1) * 3, `rgba(255,255,255,${0.04 + K.rnd(i + 2) * 0.08})`);
   // the words, centred in the safe area, then two bills
-  const size = 170, parts = [['AI', '#ff8a3d'], [' + ', '#8a90a6'], ['YOUTUBE', '#f4efe6'], [' = ', '#8a90a6']];
-  const ws = parts.map(([p]) => K.textWidth(p, size, false, 2)), billW = 380, total = ws.reduce((a, b) => a + b, 0) + billW;
+  const size = 112, parts = [['AI', '#ff8a3d'], [' + ', '#8a90a6'], ['YOUTUBE', '#f4efe6'], [' = ', '#8a90a6']];
+  const ws = parts.map(([p]) => K.textWidth(p, size, false, 2)), billW = 260, total = ws.reduce((a, b) => a + b, 0) + billW;
   let x = BW / 2 - total / 2; const y = 720;
   parts.forEach(([p, col], i) => { K.T(p, x, y + 6, size, col, { weight: 900, spacing: 2, align: 'left' }); x += ws[i]; });
-  L.bill(x + 150, y + 30, 1.35, 0.12); L.bill(x + 215, y - 35, 1.35, -0.16);
+  L.bill(x + 105, y + 20, 0.92, 0.12); L.bill(x + 150, y - 24, 0.92, -0.16);
   // vignette
   const v = c.createRadialGradient(BW / 2, BH / 2, BH * 0.45, BW / 2, BH / 2, BH * 1.05); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,0.55)'); c.fillStyle = v; c.fillRect(0, 0, BW, BH);
   fs.writeFileSync(path.join(OUT, 'banner.png'), cv.toBuffer('image/png'));
