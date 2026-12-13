@@ -9,3 +9,9 @@ episodes/*/out/sheets/
 # product build intermediates
 product/build/
 shorts/out/*.png
+
+# claude channel render intermediates
+claude-channel/*/out/sheets/
+claude-channel/*/out/*.log
+claude-channel/*/out/part.mp4
+claude-channel/*/out/still-*.png
