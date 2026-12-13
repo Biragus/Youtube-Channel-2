@@ -96,13 +96,14 @@ function customEye(ctx, x, y, side, kind, big) {
   if (e.pupil) { ctx.fillStyle = e.pupil; ctx.beginPath(); ctx.arc(px, py, (e.pr ?? 5) * k, 0, Math.PI * 2); ctx.fill(); }
   for (const [dx, dy, r] of e.hl ?? []) { ctx.fillStyle = 'rgba(255,255,255,0.92)'; ctx.beginPath(); ctx.arc(px + dx, py + dy, r, 0, Math.PI * 2); ctx.fill(); }
   ctx.fillStyle = SKIN; ctx.beginPath(); const top = cy - ry - 2;
-  if (e.lid) ctx.rect(x - 40, top - 40, 80, 40 + ry * 2 * e.lid);
+  const lidOn = e.lid && !['shock', 'sad', 'angry'].includes(kind);
+  if (lidOn) ctx.rect(x - 40, top - 40, 80, 40 + ry * 2 * e.lid);
   if (kind === 'tired') ctx.rect(x - 40, top - 40, 80, 40 + ry * 1.05); else if (kind === 'smug') ctx.rect(x - 40, top - 40, 80, 40 + ry * 0.9);
   else if (kind === 'sad' || kind === 'angry') { const out = kind === 'sad' ? side : -side; ctx.moveTo(x - 40, top - 40); ctx.lineTo(x + 40, top - 40); ctx.lineTo(x + 40, top + (out > 0 ? ry * 0.95 : ry * 0.15)); ctx.lineTo(x - 40, top + (out > 0 ? ry * 0.15 : ry * 0.95)); ctx.closePath(); }
   ctx.fill(); if (DETAIL.blink > 0) ctx.fillRect(x - 40, y - 40, 80, 80 * DETAIL.blink);
   ctx.restore();
   if (e.outline) { ctx.save(); ctx.strokeStyle = ink; ctx.lineWidth = e.outline; path(); ctx.stroke(); ctx.restore(); }
-  if (e.lash) { ctx.save(); ctx.strokeStyle = ink; ctx.lineWidth = e.lash; ctx.lineCap = 'round'; ctx.beginPath(); const ly = kind === 'tired' ? cy - ry * 0.05 : kind === 'smug' ? cy - ry * 0.2 : e.lid ? cy - ry + ry * 2 * e.lid : null;
+  if (e.lash) { ctx.save(); ctx.strokeStyle = ink; ctx.lineWidth = e.lash; ctx.lineCap = 'round'; ctx.beginPath(); const ly = kind === 'tired' ? cy - ry * 0.05 : kind === 'smug' ? cy - ry * 0.2 : lidOn ? cy - ry + ry * 2 * e.lid : null;
     if (ly !== null) { ctx.moveTo(x - rx, ly); ctx.lineTo(x + rx, ly); } else if (kind === 'sad' || kind === 'angry') { const out = kind === 'sad' ? side : -side; ctx.moveTo(x - rx, top + (out > 0 ? ry * 0.15 : ry * 0.95)); ctx.lineTo(x + rx, top + (out > 0 ? ry * 0.95 : ry * 0.15)); } else if (e.shape === 'lens') { ctx.moveTo(x - rx, cy); ctx.quadraticCurveTo(x, cy - ry * 2, x + rx, cy); } else ctx.ellipse(x, cy, rx, ry, 0, Math.PI * 1.05, Math.PI * 1.95);
     ctx.stroke(); ctx.restore(); }
 }
@@ -523,13 +524,13 @@ const CAST = {
   },
   berry: {
     name: 'BERRY', role: 'The host. Talks to you, shows you how.',
-    skin: '#e8c3a3', skinShade: '#d9ab88', eye: '#ffffff', iris: '#5a3a24', brows: '#1d1714', mouthColor: '#7a3b34', stubble: 'rgba(70,52,44,0.16)', ears: true,
+    skin: '#e8c3a3', skinShade: '#d9ab88', eye: '#ffffff', iris: '#5a3a24', eyeStyle: { rx: 15, ry: 15, iris: '#4a2c1a', ir: 10, pupil: '#110b08', pr: 5, lid: 0.38, lash: 5, hl: [[3, -1, 2.4]] }, mouthColor: '#7a3b34', stubble: 'rgba(70,52,44,0.16)', ears: true,
     hair: { type: 'swept', color: '#1a1513' }, top: { type: 'blazer', color: '#2350b0', shirt: '#ffffff', open: true }, pants: '#1b2a4a', shoes: '#3a2418',
     acc: ['pocketSquare'],
   },
   berryCasual: {
     name: 'BERRY', role: 'Same host, at home.',
-    skin: '#e8c3a3', skinShade: '#d9ab88', eye: '#ffffff', iris: '#5a3a24', brows: '#1d1714', mouthColor: '#7a3b34', stubble: 'rgba(70,52,44,0.16)', ears: true,
+    skin: '#e8c3a3', skinShade: '#d9ab88', eye: '#ffffff', iris: '#5a3a24', eyeStyle: { rx: 15, ry: 15, iris: '#4a2c1a', ir: 10, pupil: '#110b08', pr: 5, lid: 0.38, lash: 5, hl: [[3, -1, 2.4]] }, mouthColor: '#7a3b34', stubble: 'rgba(70,52,44,0.16)', ears: true,
     hair: { type: 'swept', color: '#1a1513' }, top: { type: 'hoodie', color: '#2350b0' }, pants: '#2b3140', shoes: '#f1f1f1',
   },
   mentor: {
