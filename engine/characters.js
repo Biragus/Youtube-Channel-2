@@ -193,6 +193,7 @@ function middlePart(ctx, hx, hy, R, look) {
 
 // Draws the head centred on (hx, hy). look is -1..1 (which way the face is turned).
 function drawHead(ctx, c, hx, hy, exprName = 'neutral', look = 0) {
+  if (c.exprMap?.[exprName]) exprName = c.exprMap[exprName]; // a character's own resting face (Berry: neutral -> happy)
   const e = EXPRESSIONS[exprName] ?? EXPRESSIONS.neutral;
   usePalette(c);
   const hair = c.hair ?? {};
@@ -524,13 +525,13 @@ const CAST = {
   },
   berry: {
     name: 'BERRY', role: 'The host. Talks to you, shows you how.',
-    skin: '#e8c3a3', skinShade: '#d9ab88', eye: '#ffffff', iris: '#5a3a24', eyeStyle: { rx: 15, ry: 15, iris: '#4a2c1a', ir: 10, pupil: '#110b08', pr: 5, lid: 0.38, lash: 5, hl: [[3, -1, 2.4]] }, mouthColor: '#7a3b34', stubble: 'rgba(70,52,44,0.16)', ears: true,
+    skin: '#e8c3a3', skinShade: '#d9ab88', eye: '#ffffff', iris: '#5a3a24', eyeStyle: { rx: 15, ry: 15, iris: '#4a2c1a', ir: 10, pupil: '#110b08', pr: 5, lid: 0.38, lash: 5, hl: [[3, -1, 2.4]] }, exprMap: { neutral: 'happy', smile: 'happy' }, mouthColor: '#7a3b34', stubble: 'rgba(70,52,44,0.16)', ears: true,
     hair: { type: 'swept', color: '#1a1513' }, top: { type: 'blazer', color: '#2350b0', shirt: '#ffffff', open: true }, pants: '#1b2a4a', shoes: '#3a2418',
     acc: ['pocketSquare'],
   },
   berryCasual: {
     name: 'BERRY', role: 'Same host, at home.',
-    skin: '#e8c3a3', skinShade: '#d9ab88', eye: '#ffffff', iris: '#5a3a24', eyeStyle: { rx: 15, ry: 15, iris: '#4a2c1a', ir: 10, pupil: '#110b08', pr: 5, lid: 0.38, lash: 5, hl: [[3, -1, 2.4]] }, mouthColor: '#7a3b34', stubble: 'rgba(70,52,44,0.16)', ears: true,
+    skin: '#e8c3a3', skinShade: '#d9ab88', eye: '#ffffff', iris: '#5a3a24', eyeStyle: { rx: 15, ry: 15, iris: '#4a2c1a', ir: 10, pupil: '#110b08', pr: 5, lid: 0.38, lash: 5, hl: [[3, -1, 2.4]] }, exprMap: { neutral: 'happy', smile: 'happy' }, mouthColor: '#7a3b34', stubble: 'rgba(70,52,44,0.16)', ears: true,
     hair: { type: 'swept', color: '#1a1513' }, top: { type: 'hoodie', color: '#2350b0' }, pants: '#2b3140', shoes: '#f1f1f1',
   },
   mentor: {
