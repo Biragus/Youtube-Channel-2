@@ -23,7 +23,7 @@ function scene(line1, line2, col2) {
       const x0 = CL - 30 + i * tw, on = i === 3;
       if (on) { K.card(x0, TOP, tw, 300, '#f3f6fb', 0); c.fillStyle = '#065fd4'; c.fillRect(x0, TOP + 294, tw, 8); }
       K.T(lab, x0 + 30, 125, 36, '#5f6368', { weight: 700, align: 'left' });
-      K.T(val, x0 + 26, 210, on ? 96 : 84, '#0d0f16', { weight: 900, align: 'left' });
+      K.T(val, x0 + 26, 210, 80, '#0d0f16', { weight: 900, align: 'left' });
       K.T(up, x0 + 30, 290, 34, '#188038', { weight: 800, align: 'left' });
       if (i) { c.fillStyle = '#e3e5e8'; c.fillRect(x0, TOP + 40, 3, 220); }
     });
