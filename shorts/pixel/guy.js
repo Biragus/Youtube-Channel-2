@@ -115,7 +115,7 @@ function head(c, s, o = {}) {
     { round: 30, bumps: [[...Hp([-46, -20]), 14, 6, 5, ang], [...Hp([-30, 12]), 14, 10, 5], [...Hp([-62, 10]), 7, 12, 8, ang], [...Hp([-44, 60]), 10, 8, 5]], grooves: [[Hp([-40, 30]), Hp([-26, 46]), 2.5, 4], [Hp([-12, 62]), Hp([30, 34]), 3, 4]] });
   volume(c, HP([[10, -12], [26, -18], [34, 2], [28, 22], [14, 20], [14, 4]]), sk, { round: 7, grooves: [[Hp([22, -8]), Hp([22, 14]), 2.5, 4]], shift: 0.6 });
   c.save(); c.translate(...hc); c.rotate(ang); c.scale(sc, sc); const ex = o.expr || 'strain';
-  curve(c, [[-52, -10], [-41, -16], [-30, -12], [-40, -5]]); c.fillStyle = R.eye[0]; c.fill(); dot(c, [ex === 'shock' ? -42 : -46, -10], ex === 'shock' ? 2.6 : 4.2, R.eye[1]);
+  if (ex === 'sleep') line(c, [[-52, -9], [-41, -6], [-30, -9]], R.eye[1], 2.5); else { curve(c, [[-52, -10], [-41, -16], [-30, -12], [-40, -5]]); c.fillStyle = R.eye[0]; c.fill(); dot(c, [ex === 'shock' ? -42 : -46, -10], ex === 'shock' ? 2.6 : 4.2, R.eye[1]); }
   line(c, [[-54, -12], [-41, -19], [-28, -14]], R.hair[4], 2.5);
   const by = ex === 'shock' ? -8 : ex === 'sad' ? 4 : 0; curve(c, [[-62, -24 + by], [-44, -33 + by], [-20, -31 + (ex === 'sad' ? -6 : by)], [-18, -25 + (ex === 'sad' ? -6 : by)], [-44, -25 + by]]); c.fillStyle = R.hair[3]; c.fill();
   dot(c, [-60, 25], 2.4, sk[3]);
@@ -126,7 +126,7 @@ function head(c, s, o = {}) {
   if (o.sweat !== false) [[-12, -40, 3.5, 6], [4, 22, 3, 5], [-26, 6, 2.2, 3.6]].forEach(([x, y, rx, ry]) => { c.fillStyle = R.sweat[1]; c.beginPath(); c.ellipse(x, y, rx, ry, 0.3, 0, Math.PI * 2); c.fill(); dot(c, [x - rx * 0.3, y - ry * 0.4], rx * 0.45, R.sweat[0]); });
   c.restore();
   const grooves = []; const jit = [0, 3, -2, 4, -1, 2, -3]; for (let i = 0; i < 7; i++) { const y0 = -92 + i * 8 + jit[i]; const a0 = [-62 + i * 3, y0 + 10]; const a1 = [-30 + i * 4, y0 - 4 + jit[(i + 2) % 7]]; const a2 = [14 + i * 5, y0 + 2 + i * 2]; const a3 = [54 + i * 2, y0 + 26 + i * 4]; grooves.push([Hp(a0), Hp(a1), 1.8 + (i % 2) * 0.8, 4], [Hp(a1), Hp(a2), 1.8, 4], [Hp(a2), Hp(a3), 1.8, 3]); }
-  volume(c, HP([[-52, -40], [-66, -54], [-66, -72], [-54, -88], [-30, -96], [0, -94], [30, -88], [54, -72], [66, -48], [68, -20], [62, 4], [52, 12], [46, -2], [36, -22], [20, -32], [2, -30], [-12, -38], [-30, -40], [-42, -46]]), R.hair, { round: 18, bumps: [[...Hp([-44, -80]), 22, 14, 8], [...Hp([16, -72]), 30, 16, 5]], grooves });
+  if (!o.bald) volume(c, HP([[-52, -40], [-66, -54], [-66, -72], [-54, -88], [-30, -96], [0, -94], [30, -88], [54, -72], [66, -48], [68, -20], [62, 4], [52, 12], [46, -2], [36, -22], [20, -32], [2, -30], [-12, -38], [-30, -40], [-42, -46]]), R.hair, { round: 18, bumps: [[...Hp([-44, -80]), 22, 14, 8], [...Hp([16, -72]), 30, 16, 5]], grooves });
   return { hc, ang };
 }
 
@@ -134,7 +134,7 @@ let LAST = {};
 function drawSource(c, s, o = {}) {
   if (o.mat) { c.fillStyle = R.mat[1]; c.beginPath(); c.moveTo(110, G + 2); c.lineTo(910, G + 2); c.lineTo(940, G + 26); c.lineTo(80, G + 26); c.fill(); c.fillStyle = R.mat[0]; c.fillRect(110, G - 1, 800, 4); }
   arm(c, s.far.arm, 1, false); leg(c, s.far.leg, 1); leg(c, s.near.leg, 0); hips(c, s); tee(c, s); const hd = head(c, s, o); const ua = arm(c, s.near.arm, 0, true);
-  LAST = { bicep: ua.F(0.6, 2 + 10 * OPT.bicep), head: hd.hc, hand: s.near.arm.wrist };
+  LAST = { bicep: ua.F(0.6, 2 + 10 * OPT.bicep), head: hd.hc, ang: hd.ang, hand: s.near.arm.wrist, knee: s.near.leg.knee, kneeF: s.far.leg.knee, hip: s.hip, ankle: s.near.leg.ankle };
 }
 function sprite(s, o = {}) {
   const src = createCanvas(SW, SH); drawSource(src.getContext('2d'), s, o);
