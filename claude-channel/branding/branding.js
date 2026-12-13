@@ -68,26 +68,25 @@ function avatar() {
 }
 
 // ---- banner --------------------------------------------------------------
-function banner(name, color) {
+function banner() {
   const cv = createCanvas(2560, 1440), c = cv.getContext('2d'); K.use(c); K.setTime(0);
   const g = c.createRadialGradient(1280, 720, 0, 1280, 720, 1500); g.addColorStop(0, '#1d2540'); g.addColorStop(1, '#090b14');
   c.fillStyle = g; c.fillRect(0, 0, 2560, 1440);
-  // scattered berries outside the safe area (TV only)
-  const fn = BERRIES[name]; let seed = 7; const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
-  for (let i = 0; i < 18; i++) { const x = rnd() * 2560, y = rnd() * 1440; if (Math.abs(x - 1280) < 860 && Math.abs(y - 720) < 260) continue; c.globalAlpha = 0.28; fn(c, x, y, 40 + rnd() * 50); }
+  // scattered berries of all three kinds outside the safe area (TV only)
+  const kinds = [blueberry, raspberry, blackberry]; let seed = 7; const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
+  for (let i = 0; i < 24; i++) { const x = rnd() * 2560, y = rnd() * 1440; if (Math.abs(x - 1280) < 860 && Math.abs(y - 720) < 260) continue; c.globalAlpha = 0.28; kinds[i % 3](c, x, y, 40 + rnd() * 45); }
   c.globalAlpha = 1;
-  // safe area: Berry left, words, big berry right
+  // safe area: Berry left, words, the three berries right
   c.save(); c.beginPath(); c.rect(507, 508, 1546, 423); c.clip();
   bust(BERRY, 680, 640, 1.7, 'happy');
   c.restore();
-  K.T('SUBSCRIBE FOR A', 860, 640, 88, '#ffffff', { weight: 900, spacing: 2, align: 'left' });
-  K.T(name.toUpperCase(), 852, 780, 140, color, { weight: 900, spacing: 3, glow: color, blur: 40, align: 'left' });
-  fn(c, 1955, 730, 115);
-  fs.writeFileSync(path.join(OUT, `banner-${name}.png`), cv.toBuffer('image/png'));
+  K.T('SUBSCRIBE FOR A', 860, 615, 84, '#ffffff', { weight: 900, spacing: 2, align: 'left' });
+  K.T('BLUEBERRY', 852, 740, 140, '#7d95ff', { weight: 900, spacing: 3, glow: '#7d95ff', blur: 40, align: 'left' });
+  K.T("(or a raspberry. or maybe a blackberry. I don't know)", 862, 850, 36, '#9aa3c0', { weight: 600, align: 'left' });
+  raspberry(c, 1820, 665, 56); blackberry(c, 1980, 670, 52); blueberry(c, 1900, 760, 72);
+  fs.writeFileSync(path.join(OUT, 'banner.png'), cv.toBuffer('image/png'));
 }
 
 avatar();
-banner('blueberry', '#7d95ff');
-banner('raspberry', '#ff4d6d');
-banner('blackberry', '#b48ad6');
+banner();
 console.log('wrote', fs.readdirSync(OUT).join(', '));
