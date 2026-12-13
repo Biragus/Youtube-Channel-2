@@ -64,4 +64,4 @@ const STORY = [
   ...ending('brain', (s, t, i) => { if (i === 0 || i === 2) brain(s.head[0] + 230, s.head[1] - 230, 6, t, { mouth: i === 2 ? 'grin' : undefined, talk: i === 0, mic: false }); }),
 ];
 
-module.exports = makeShort(STORY);
+module.exports = makeShort(STORY, { name: 'brain', sfx: [['blip', 0, 0, 0.3], ['paper', 4, 0, 0.2], ['error', 5, 0, 0.5, 0.4], ['blip', 6, 0, 0.4], ['buzz', 7, 0, 0.05], ['boom', 9, 0, 0.2, 0.5], ['paper', 10, 1, 0.05], ['slam', 10, 1, 0.5, 0.6], ['chime', 11, 0, 0.1], ['cash', 14, 0, 0.4, 0.7], ['send', 15, 0, 1.9]] });

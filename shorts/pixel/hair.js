@@ -62,4 +62,4 @@ const STORY = [
   ...ending('hair', (s, t, i) => { if (i === 1) return; s.f = s.f ?? null; const h = s.head; const z = s.z; prophet([h[0] + 6 * z * 0.9, h[1] - 80 * z * 0.9], z * 3.6, t, { halo: true, mouth: i === 2 ? 'grin' : 'smirk' }); }),
 ];
 
-module.exports = makeShort(STORY);
+module.exports = makeShort(STORY, { name: 'hair', sfx: [['blip', 0, 1, 0.6], ['blip', 1, 0, 0.3], ['chime', 3, 0, 0.1], ['riser', 4, 0, 0, 0.5], ['error', 5, 1, 0.05, 0.5], ['poof', 6, 1, 0.05, 0.6], ['scratch', 8, 0, 0], ['slam', 8, 1, 0.6, 0.6], ['engine', 9, 0, 0.1, 0.6, 1.6], ['chime', 10, 0, 0.3], ['cash', 14, 0, 0.4, 0.7], ['send', 15, 0, 1.9]] });

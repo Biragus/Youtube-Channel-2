@@ -1,63 +1,147 @@
 1
-00:00:00,000 --> 00:00:03,157
-What happens if your brain starts a podcast?
+00:00:00,000 --> 00:00:01,280
+What happens if your
 
 2
-00:00:03,207 --> 00:00:06,007
-Night one. You lie down to sleep.
+00:00:01,280 --> 00:00:02,940
+brain starts a podcast?
 
 3
-00:00:06,057 --> 00:00:08,143
-Your brain puts on headphones.
+00:00:02,940 --> 00:00:03,730
+Night one.
 
 4
-00:00:08,193 --> 00:00:10,279
-"Welcome back to the show."
+00:00:03,730 --> 00:00:04,450
+You lie down to
 
 5
-00:00:10,329 --> 00:00:13,843
-Episode one: every embarrassing thing you did in 2014.
+00:00:04,450 --> 00:00:05,190
+sleep.
 
 6
-00:00:13,893 --> 00:00:15,979
-Three hours long. No ads.
+00:00:05,190 --> 00:00:06,190
+Your brain puts on
 
 7
-00:00:16,029 --> 00:00:18,471
-Night four. It brings a guest.
+00:00:06,190 --> 00:00:07,050
+headphones.
 
 8
-00:00:18,521 --> 00:00:20,607
-Anxiety. Long-time listener, first-time caller.
+00:00:07,050 --> 00:00:07,850
+"Welcome back to the
 
 9
-00:00:20,657 --> 00:00:22,743
-They talk until 5 a.m.
+00:00:07,850 --> 00:00:09,750
+show." Episode one:
 
 10
-00:00:22,793 --> 00:00:25,593
-Night ten. The podcast hits number one.
+00:00:09,750 --> 00:00:11,230
+every embarrassing thing you
 
 11
-00:00:25,643 --> 00:00:28,086
-Your eyelids file a noise complaint.
+00:00:11,230 --> 00:00:12,910
+did in 2014.
 
 12
-00:00:28,136 --> 00:00:31,293
-Night thirty. The brain announces a live tour.
+00:00:12,910 --> 00:00:14,070
+Three hours long.
 
 13
-00:00:31,343 --> 00:00:33,071
-You haven't slept since.
+00:00:14,070 --> 00:00:15,050
+No ads.
 
 14
-00:00:33,121 --> 00:00:36,636
-If you watched this far, you should know something.
+00:00:15,050 --> 00:00:16,030
+Night four.
 
 15
-00:00:36,686 --> 00:00:40,200
-Videos like this are paying people like me thousands.
+00:00:16,030 --> 00:00:17,330
+It brings a guest.
 
 16
-00:00:40,250 --> 00:00:42,736
-Comment 'brain' to learn how.
+00:00:17,330 --> 00:00:18,270
+Anxiety.
+
+17
+00:00:18,270 --> 00:00:19,390
+Long-time listener,
+
+18
+00:00:19,390 --> 00:00:20,420
+first-time caller.
+
+19
+00:00:20,420 --> 00:00:21,780
+They talk until 5
+
+20
+00:00:21,780 --> 00:00:22,290
+a.m.
+
+21
+00:00:22,290 --> 00:00:23,150
+Night ten.
+
+22
+00:00:23,150 --> 00:00:24,830
+The podcast hits number
+
+23
+00:00:24,830 --> 00:00:25,490
+one.
+
+24
+00:00:25,490 --> 00:00:26,610
+Your eyelids file a
+
+25
+00:00:26,610 --> 00:00:27,590
+noise complaint.
+
+26
+00:00:27,590 --> 00:00:28,670
+Night thirty.
+
+27
+00:00:28,670 --> 00:00:29,910
+The brain announces a
+
+28
+00:00:29,910 --> 00:00:31,050
+live tour.
+
+29
+00:00:31,050 --> 00:00:32,870
+You haven't slept since.
+
+30
+00:00:32,870 --> 00:00:33,590
+If you watched this
+
+31
+00:00:33,590 --> 00:00:34,110
+far,
+
+32
+00:00:34,110 --> 00:00:35,290
+you should know something.
+
+33
+00:00:35,290 --> 00:00:36,490
+Videos like this are
+
+34
+00:00:36,490 --> 00:00:37,760
+paying people like me
+
+35
+00:00:37,760 --> 00:00:38,960
+thousands.
+
+36
+00:00:38,960 --> 00:00:40,220
+Comment 'brain' to learn
+
+37
+00:00:40,220 --> 00:00:40,950
+how.

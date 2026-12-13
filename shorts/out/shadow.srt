@@ -1,63 +1,171 @@
 1
-00:00:00,000 --> 00:00:02,443
-What happens if your shadow quits?
+00:00:00,000 --> 00:00:01,160
+What happens if your
 
 2
-00:00:02,493 --> 00:00:06,007
-Day one. Your shadow follows you everywhere. Like always.
+00:00:01,160 --> 00:00:02,340
+shadow quits?
 
 3
-00:00:06,057 --> 00:00:09,214
-But lately, it's been staying a step behind.
+00:00:02,340 --> 00:00:03,280
+Day one.
 
 4
-00:00:09,264 --> 00:00:12,421
-Day five. It hands in a two-week notice.
+00:00:03,280 --> 00:00:04,780
+Your shadow follows you
 
 5
-00:00:12,471 --> 00:00:14,557
-Reason for leaving: "creative differences."
+00:00:04,780 --> 00:00:05,620
+everywhere.
 
 6
-00:00:14,607 --> 00:00:17,050
-Day ten. It makes a LinkedIn.
+00:00:05,620 --> 00:00:06,660
+Like always.
 
 7
-00:00:17,100 --> 00:00:20,257
-"Open to work. Ten years of following experience."
+00:00:06,660 --> 00:00:07,500
+But lately,
 
 8
-00:00:20,307 --> 00:00:24,179
-Day twelve. It posts a dance video. Forty million views.
+00:00:07,500 --> 00:00:08,260
+it's been staying a
 
 9
-00:00:24,229 --> 00:00:27,743
-Now it has a manager. And a Netflix deal.
+00:00:08,260 --> 00:00:09,700
+step behind.
 
 10
-00:00:27,793 --> 00:00:30,950
-Meanwhile, you stand in the sun… and nothing.
+00:00:09,700 --> 00:00:10,820
+Day five.
 
 11
-00:00:31,000 --> 00:00:33,800
-No shadow. People think you're a vampire.
+00:00:10,820 --> 00:00:11,700
+It hands in a
 
 12
-00:00:33,850 --> 00:00:36,293
-Day thirty. Your shadow comes back.
+00:00:11,700 --> 00:00:13,100
+two-week notice.
 
 13
-00:00:36,343 --> 00:00:39,143
-Only to ask you for a selfie.
+00:00:13,100 --> 00:00:14,340
+Reason for leaving:
 
 14
-00:00:39,193 --> 00:00:42,707
-If you watched this far, you should know something.
+00:00:14,340 --> 00:00:16,860
+"creative differences." Day ten.
 
 15
-00:00:42,757 --> 00:00:46,271
-Videos like this are paying people like me thousands.
+00:00:16,860 --> 00:00:18,260
+It makes a LinkedIn.
 
 16
-00:00:46,321 --> 00:00:48,807
-Comment 'shadow' to learn how.
+00:00:18,260 --> 00:00:19,340
+"Open to work.
+
+17
+00:00:19,340 --> 00:00:20,590
+Ten years of following
+
+18
+00:00:20,650 --> 00:00:22,570
+experience." Day twelve.
+
+19
+00:00:22,570 --> 00:00:23,530
+It posts a dance
+
+20
+00:00:23,530 --> 00:00:24,330
+video.
+
+21
+00:00:24,330 --> 00:00:26,330
+Forty million views.
+
+22
+00:00:26,330 --> 00:00:26,970
+Now it has a
+
+23
+00:00:26,970 --> 00:00:27,570
+manager.
+
+24
+00:00:27,570 --> 00:00:29,300
+And a Netflix deal.
+
+25
+00:00:29,330 --> 00:00:30,010
+Meanwhile,
+
+26
+00:00:30,010 --> 00:00:30,810
+you stand in the
+
+27
+00:00:30,810 --> 00:00:31,650
+sun…
+
+28
+00:00:31,650 --> 00:00:32,850
+and nothing.
+
+29
+00:00:32,850 --> 00:00:34,090
+No shadow.
+
+30
+00:00:34,090 --> 00:00:34,690
+People think you're a
+
+31
+00:00:34,690 --> 00:00:35,810
+vampire.
+
+32
+00:00:35,810 --> 00:00:36,850
+Day thirty.
+
+33
+00:00:36,850 --> 00:00:38,490
+Your shadow comes back.
+
+34
+00:00:38,490 --> 00:00:39,210
+Only to ask you
+
+35
+00:00:39,210 --> 00:00:40,450
+for a selfie.
+
+36
+00:00:40,450 --> 00:00:41,250
+If you watched this
+
+37
+00:00:41,250 --> 00:00:41,770
+far,
+
+38
+00:00:41,770 --> 00:00:43,130
+you should know something.
+
+39
+00:00:43,130 --> 00:00:44,050
+Videos like this are
+
+40
+00:00:44,050 --> 00:00:45,170
+paying people like me
+
+41
+00:00:45,170 --> 00:00:46,250
+thousands.
+
+42
+00:00:46,250 --> 00:00:47,490
+Comment 'shadow' to learn
+
+43
+00:00:47,490 --> 00:00:48,140
+how.

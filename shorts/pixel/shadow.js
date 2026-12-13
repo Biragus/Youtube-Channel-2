@@ -54,4 +54,4 @@ const STORY = [
   ...ending('shadow'),
 ];
 
-module.exports = makeShort(STORY);
+module.exports = makeShort(STORY, { name: 'shadow', sfx: [['blip', 0, 0, 0.5], ['paper', 3, 0, 0.35], ['slam', 4, 0, 0.35, 0.6], ['notif', 5, 0, 0.05], ['riser', 7, 1, 0, 0.6], ['cash', 8, 1, 0.3, 0.7], ['chime', 9, 0, 0.1], ['scratch', 10, 0, 0.25], ['door', 11, 0, 0.1], ['blip', 12, 0, 1.0], ['cash', 14, 0, 0.4, 0.7], ['send', 15, 0, 1.9]] });

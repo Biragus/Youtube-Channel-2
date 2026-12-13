@@ -95,15 +95,24 @@ function ending(word, mascot = () => {}) { return [
 ]; }
 
 // ---- timing and the frame driver ----
+// o.name: if shorts/pixel/audio/<name>-voice.mp3 and -words.json exist, lines follow the voice; otherwise timing is estimated.
+// o.sfx: [effect, line, shot, seconds into that shot, level multiplier]; o.music: [[track, line]] (line index where it starts)
 function makeShort(STORY, o = {}) {
-  let t0 = 0; const lines = STORY.map(([text, shots]) => { const d = Math.max(1.5, text.split(/\s+/).length / 2.8 + 0.35); const l = { text, start: t0, end: t0 + d, shots }; t0 += d; return l; });
-  const DUR = t0 + 0.4; lines[lines.length - 1].end = DUR;
-  return { duration: DUR, lines: lines.map(({ text, start, end }) => ({ text, start, end })), draw: (time) => {
-    S.now = time; K.setTime(time); let i = lines.findIndex((l) => time < l.end); if (i < 0) i = lines.length - 1; const l = lines[i]; const n = l.shots.length; const sd = (l.end - l.start) / n; const lt = Math.max(0, time - l.start); const j = Math.min(n - 1, Math.floor(lt / sd)); const st = lt - j * sd;
-    c().fillStyle = '#000'; c().fillRect(0, 0, 1080, 1920); l.shots[j](st, sd);
+  const fs = require('fs'); const path = require('path'); const VOICE = o.name && path.join(__dirname, 'audio', `${o.name}-voice.mp3`); const WF = o.name && path.join(__dirname, 'audio', `${o.name}-words.json`);
+  const words = WF && fs.existsSync(WF) && fs.existsSync(VOICE) ? JSON.parse(fs.readFileSync(WF, 'utf8')) : null; let lines; let DUR;
+  if (words) { let w = 0; lines = STORY.map(([text, shots]) => { const n = text.split(/\s+/).length; const ws = words.slice(w, w + n); w += n; return { text, shots, first: ws[0][1], last: ws[n - 1][2] }; });
+    if (w !== words.length) throw new Error(`script has ${w} words, voice has ${words.length}`);
+    lines.forEach((l, i) => { l.start = i ? l.first - 0.12 : 0; }); lines.forEach((l, i) => { l.end = lines[i + 1] ? lines[i + 1].start : l.last + 0.5; }); DUR = lines[lines.length - 1].end; }
+  else { let t0 = 0; lines = STORY.map(([text, shots]) => { const d = Math.max(1.5, text.split(/\s+/).length / 2.8 + 0.35); const l = { text, start: t0, end: t0 + d, shots }; t0 += d; return l; }); DUR = t0 + 0.4; lines[lines.length - 1].end = DUR; }
+  const sd = (i) => (lines[i].end - lines[i].start) / lines[i].shots.length;
+  const out = { duration: DUR, cut: DUR, lines: lines.map(({ text, start, end }) => ({ text, start, end })), draw: (time) => {
+    S.now = time; K.setTime(time); let i = lines.findIndex((l) => time < l.end); if (i < 0) i = lines.length - 1; const l = lines[i]; const n = l.shots.length; const d = sd(i); const lt = Math.max(0, time - l.start); const j = Math.min(n - 1, Math.floor(lt / d)); const st = lt - j * d;
+    c().fillStyle = '#000'; c().fillRect(0, 0, 1080, 1920); l.shots[j](st, d);
     if ((i > 0 || j > 0) && st < 0.07) flash(0.22 * (1 - st / 0.07));
     if (time > DUR - 0.35) dim(prog(time, DUR - 0.35, DUR));
   } };
+  if (words) { out.voice = VOICE; out.words = words; out.sfx = (o.sfx ?? []).map(([n, li, j, t, mul = 1, dur]) => [n, li, sd(li) * j + t, mul, dur]); out.music = (o.music ?? [['curious', 0], ['drive', lines.length - 3]]).map(([tr, li]) => [tr, lines[li].start]); }
+  return out;
 }
 
 module.exports = { K, GY, S, c, INK, clamp, prog, sm, lerp, pop, fig, silhouette, room, scr, draw, drawAt, shot, pt, block, face, hud, callout, bigText, bubble, prop, ptxt, paper, phone, money, coin, sign, commentBox, counter, flash, dim, ending, makeShort, createCanvas };

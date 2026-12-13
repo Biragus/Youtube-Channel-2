@@ -50,4 +50,4 @@ const STORY = [
 ];
 function sock(x, y, s, i) { const cols = ['#ff6b6b', '#4dabf7', '#ffd43b', '#69db7c', '#e599f7']; const col = cols[i % cols.length]; block(x, y, 6, 12, '#170f0c', s); block(x + s, y + s, 4, 10, col, s); block(x - 4 * s, y + 9 * s, 10, 4, '#170f0c', s); block(x - 3 * s, y + 10 * s, 8, 2, col, s); block(x + s, y + 3 * s, 4, 1, '#fff', s); block(x + s, y + 6 * s, 4, 1, '#fff', s); }
 
-module.exports = makeShort(STORY);
+module.exports = makeShort(STORY, { name: 'leg', sfx: [['blip', 0, 1, 0.6], ['slam', 1, 0, 0.3, 0.6], ['chime', 2, 0, 0.1], ['notif', 3, 0, 0.05], ['riser', 4, 0, 0, 0.5], ['paper', 5, 0, 0.35], ['slam', 5, 0, 1.0, 0.6], ['poof', 6, 0, 0.1, 0.5], ['scratch', 7, 0, 0.1], ['error', 8, 0, 0.3, 0.5], ['blip', 10, 0, 0.2], ['riser', 11, 0, 0, 0.5], ['cash', 14, 0, 0.4, 0.7], ['send', 15, 0, 1.9]] });
