@@ -7,7 +7,7 @@ const ASSETS = path.join(__dirname, '..', '..', 'episodes', '01-nine-dollars', '
 const decode = (file, filter) => { const a = ['-loglevel', 'error', '-i', file]; if (filter) a.push('-af', filter); const r = spawnSync('ffmpeg', [...a, '-f', 'f32le', '-ac', '2', '-ar', String(SR), '-'], { maxBuffer: 1 << 30 }); return new Float32Array(r.stdout.buffer.slice(r.stdout.byteOffset, r.stdout.byteOffset + r.stdout.byteLength)); };
 // approved levels (episode 01 table) with the episode 02 reductions; every effect also gets the 0.5 global gain
 const SFX_GAIN = 0.5;
-const LEVEL = { whoosh: 0.26, boom: 1.0, slam: 0.55, riser: 0.4, buzz: 0.16 / 3, counter: 0.075 / 5, cash: 0.55, notif: 0.8 / 3, typing: 0.27 / 2, paper: 0.1625 / 5, poof: 0.7, chime: 0.7 / 5, send: 0.8 / 5, blip: 0.5, drumroll: 0.9, error: 0.5, pen: 0.36, airhorn: 0.5 };
+const LEVEL = { whoosh: 0.26, boom: 1.0, slam: 0.55, riser: 0.4, buzz: 0.16 / 3, counter: 0.075 / 5, cash: 0.55, notif: 0.8 / 3, typing: 0.27 / 2, paper: 0.1625 / 5, poof: 0.7, chime: 0.7 / 5, send: 0.8 / 5, blip: 0.5, drumroll: 0.9, error: 0.5, pen: 0.36, airhorn: 0.89 }; // real airhorn sample, level matched to the earlier synth one
 const MUSIC = (V.musicLevel ?? 0.22);
 const len = Math.ceil(V.duration * SR) * 2; const mix = new Float32Array(len);
 const add = (pcm, at, vol, dur = Infinity, fadeIn = 0, fadeOut = 0) => { const n = Math.min(pcm.length / 2, Math.floor(dur * SR)); const d0 = Math.round(at * SR);
@@ -25,12 +25,7 @@ function blip() { const n = Math.floor(0.11 * SR); const out = new Float32Array(
 function drumroll(len = 1.6) { const n = Math.floor((len + 0.4) * SR); const out = new Float32Array(n * 2); let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647) * 2 - 1;
   const hit = (t0, amp, decay) => { const i0 = Math.floor(t0 * SR); for (let i = 0; i < 0.12 * SR && i0 + i < n; i++) { const e = Math.exp(-i / SR * decay) * amp; const v = rnd() * e + Math.sin(i / SR * 2 * Math.PI * 190) * e * 0.5; out[(i0 + i) * 2] += v; out[(i0 + i) * 2 + 1] += v; } };
   let t = 0; while (t < len) { const k = t / len; hit(t, 0.18 + 0.32 * k, 38); t += 0.075 - 0.035 * k; } hit(len, 0.9, 14); return out; }
-// 'airhorn': three detuned saw-ish horns in a chord with a little wobble, about 1.1 s
-function airhorn(len = 1.1) { const n = Math.floor(len * SR); const out = new Float32Array(n * 2); const ph = [0, 0, 0, 0, 0, 0]; const fr = [415, 523, 622, 417, 526, 619];
-  for (let i = 0; i < n; i++) { const t = i / SR; const wob = 1 + 0.006 * Math.sin(t * 2 * Math.PI * 7); let v = 0;
-    for (let k = 0; k < 6; k++) { ph[k] = (ph[k] + fr[k] * wob / SR) % 1; const x = ph[k]; v += (2 * x - 1) * 0.6 + (x < 0.5 ? 0.25 : -0.25); }
-    const env = Math.min(1, t / 0.03) * Math.min(1, (len - t) / 0.12); v = Math.tanh(v * 0.35) * env * 0.55; out[i * 2] = v; out[i * 2 + 1] = v; } return out; }
-const fx = {}; const sfx = (n) => (fx[n] ??= n === 'drumroll' ? drumroll() : n === 'blip' ? blip() : n === 'airhorn' ? airhorn() : decode(path.join(ASSETS, 'sfx', `${n}.mp3`)));
+const fx = {}; const sfx = (n) => (fx[n] ??= n === 'drumroll' ? drumroll() : n === 'blip' ? blip() : decode(path.join(ASSETS, 'sfx', `${n}.mp3`)));
 V.lines.forEach((l, i) => { if (i) add(sfx('whoosh'), l.start - 0.1, LEVEL.whoosh * 0.8 * SFX_GAIN); });
 for (const [n, li, off = 0, mul = 1, dur] of V.sfx ?? []) { if (!(n in LEVEL)) throw new Error(`unknown sfx ${n}`); if (mul > 1) throw new Error('shot multipliers stay at 1 or below');
   const l = V.lines[li]; const at = l.start + off; const lim = Math.min(dur ?? Infinity, l.end - at); const pcm = sfx(n); const loops = dur ? Math.ceil(lim / (pcm.length / 2 / SR)) : 1; // only long sounds with a set length loop; one-shots play once
