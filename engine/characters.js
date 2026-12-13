@@ -77,6 +77,7 @@ function eye(ctx, x, y, side, kind) {
   ctx.fill();
   if (DETAIL.blink > 0) { ctx.fillStyle = SKIN; const h = (big ? 46 : 38) * DETAIL.blink; ctx.fillRect(x - 32, y - 24, 64, h); ctx.fillRect(x - 32, y + 24 - h * 0.35, 64, h); }
   ctx.restore();
+  if (DETAIL.marker) { ctx.save(); ctx.strokeStyle = '#141416'; ctx.lineWidth = 4; ctx.beginPath(); ctx.ellipse(x, y, big ? 19 : 14, big ? 23 : 19, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore(); } // marker look: outline the eye
 }
 
 function mouth(ctx, x, y, kind, color = '#ffffff') {
@@ -336,7 +337,7 @@ function drawTorso(ctx, c, prof = false) {
     stroke(ctx, [[-13, T + 2], [-13, T + 38]], '#ffffff', 5); stroke(ctx, [[13, T + 2], [13, T + 38]], '#ffffff', 5);
   } else if (t.type === 'blazer') {
     ctx.fillStyle = t.shirt ?? '#ffffff'; ctx.beginPath(); ctx.moveTo(-20, T - 6); ctx.lineTo(20, T - 6); ctx.lineTo(0, T + 74); ctx.closePath(); ctx.fill();
-    if (t.open) { ctx.fillStyle = SKIN; ctx.beginPath(); ctx.moveTo(-9, T - 6); ctx.lineTo(9, T - 6); ctx.lineTo(0, T + 16); ctx.closePath(); ctx.fill(); ctx.fillStyle = shade(t.shirt ?? '#ffffff', -0.06); for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(s * 8, T - 10); ctx.lineTo(s * 26, T - 6); ctx.lineTo(s * 6, T + 24); ctx.closePath(); ctx.fill(); } }
+    if (t.open && !DETAIL.marker) { ctx.fillStyle = SKIN; ctx.beginPath(); ctx.moveTo(-9, T - 6); ctx.lineTo(9, T - 6); ctx.lineTo(0, T + 16); ctx.closePath(); ctx.fill(); ctx.fillStyle = shade(t.shirt ?? '#ffffff', -0.06); for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(s * 8, T - 10); ctx.lineTo(s * 26, T - 6); ctx.lineTo(s * 6, T + 24); ctx.closePath(); ctx.fill(); } }
     stroke(ctx, [[-22, T - 6], [0, T + 76], [22, T - 6]], shade(t.color, -0.3), 7);
     if (t.tie) { ctx.fillStyle = t.tie; ctx.beginPath(); ctx.moveTo(0, T - 2); ctx.lineTo(10, T + 12); ctx.lineTo(4, T + 62); ctx.lineTo(0, T + 70); ctx.lineTo(-4, T + 62); ctx.lineTo(-10, T + 12); ctx.closePath(); ctx.fill(); }
   } else if (t.type === 'turtleneck') {
