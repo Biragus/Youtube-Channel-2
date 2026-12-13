@@ -19,7 +19,7 @@ const shots = { ...require('./shots-a'), ...require('./shots-b') };
 const W = 1920; const H = 1080; const FPS = 30; const WPS = 175 / 60; const BREATH = 0.45; const CH_GAP = 0.35;
 const OUT = path.join(__dirname, 'out'); const args = process.argv.slice(2); const opt = (n) => (args.includes(n) ? args[args.indexOf(n) + 1] : null);
 
-const VOICE = path.join(__dirname, 'audio', 'voice'); const voiced = !args.includes('--silent') && narration.every((c) => fs.existsSync(path.join(VOICE, `ch${c.ch}.mp3`)));
+const VOICE = fs.existsSync(path.join(__dirname, 'audio', 'voice-fast')) ? path.join(__dirname, 'audio', 'voice-fast') : path.join(__dirname, 'audio', 'voice'); const voiced = !args.includes('--silent') && narration.every((c) => fs.existsSync(path.join(VOICE, `ch${c.ch}.mp3`)));
 const timeline = []; const voiceClips = []; const chapterSpan = {}; let cursor = 0.3; let n = 0;
 for (const c of narration) {
   chapterSpan[c.ch] = { start: cursor };
@@ -84,7 +84,8 @@ const LEVEL = { whoosh: 0.26, boom: 1.0, slam: 0.55, riser: 0.4, heartbeat: 0.9,
 const SCALE = { counter: 1 / 5, paper: 1 / 5, chime: 1 / 5, send: 1 / 5, typing: 1 / 2 };
 const LOOPY = new Set(['pen', 'typing', 'crowd', 'counter', 'clock']); const TAIL = { boom: 'aecho=0.8:0.7:90|180:0.45|0.3', slam: 'aecho=0.8:0.7:90|180:0.45|0.3' };
 // [track, first chapter, last chapter, volume]: each track compressed and levelled first, about 11 dB under the voice
-const MUSIC = [['music-curious', 1, 1, 0.21], ['music-bed', 2, 2, 0.22], ['music-drive', 3, 4, 0.24], ['music-curious', 5, 5, 0.21], ['music-bed', 6, 6, 0.22], ['music-warm', 7, 7, 0.24]];
+// Tracks generated for this video (audio/music), one per mood: curious open, dreamy freedom, money math, the build, the honest part, warm close.
+const MUSIC = [['m1-curious', 1, 1, 0.22], ['m2-dream', 2, 2, 0.22], ['m3-math', 3, 4, 0.22], ['m5-build', 5, 5, 0.22], ['m6-honest', 6, 6, 0.22], ['m7-outro', 7, 7, 0.23]];
 function decode(file, filter) {
   const a = ['-loglevel', 'error', '-i', file]; if (filter) a.push('-af', filter);
   const r = spawnSync('ffmpeg', [...a, '-f', 'f32le', '-ac', '2', '-ar', String(SR), '-'], { maxBuffer: 1 << 30 });
@@ -98,7 +99,7 @@ function buildAudio(file, from, to) {
   };
   const voice = {}; for (const c of voiceClips) { voice[c.file] ??= decode(c.file); add(voice[c.file], c.at, 1.0, c.from, c.to, 0.004, 0.004); }
   for (const [name, a, b, vol] of MUSIC) {
-    const pcm = decode(path.join(ASSETS, `${name}.mp3`), 'acompressor=threshold=-30dB:ratio=6:attack=20:release=500,loudnorm=I=-24:LRA=3:TP=-2'); const start = chapterSpan[a].start - 0.3; const end = chapterSpan[b].end + 0.6; const tl = pcm.length / 2 / SR;
+    const pcm = decode(path.join(__dirname, 'audio', 'music', `${name}.mp3`), 'acompressor=threshold=-30dB:ratio=6:attack=20:release=500,loudnorm=I=-24:LRA=3:TP=-2'); const start = chapterSpan[a].start - 0.3; const end = chapterSpan[b].end + 0.6; const tl = pcm.length / 2 / SR;
     for (let t = start, first = true; t < end; t += tl - 2, first = false) add(pcm, t, vol, 0, Math.min(tl, end - t), first ? 1.2 : 2, t + tl >= end ? 2.2 : 2);
   }
   const fx = {}; const sfx = (nm) => (fx[nm] ??= decode(nm === 'clock' ? SLOW_CLOCK : path.join(ASSETS, 'sfx', `${nm}.mp3`), TAIL[nm]));
