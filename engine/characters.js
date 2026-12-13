@@ -55,6 +55,7 @@ const HEAD_R = 62;
 
 function eye(ctx, x, y, side, kind) {
   const big = kind === 'shock';
+  if (IRIS && kind === 'happy') { ctx.save(); ctx.strokeStyle = '#1d1714'; ctx.lineWidth = 6; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(x, y + 8, 14, Math.PI * 1.12, Math.PI * 1.88); ctx.stroke(); ctx.restore(); return; } // closed, smiling eyes
   if (GLOW) { ctx.save(); ctx.shadowColor = EYE; ctx.shadowBlur = 26; ctx.fillStyle = EYE; ctx.globalAlpha = 0.55; ctx.beginPath(); ctx.ellipse(x, y + 4, 9, 9, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
   ctx.save();
   ctx.beginPath(); ctx.ellipse(x, y, big ? 19 : 14, big ? 23 : 19, 0, 0, Math.PI * 2); ctx.clip();
@@ -74,7 +75,6 @@ function eye(ctx, x, y, side, kind) {
   ctx.fill();
   if (DETAIL.blink > 0) { ctx.fillStyle = SKIN; const h = (big ? 46 : 38) * DETAIL.blink; ctx.fillRect(x - 32, y - 24, 64, h); ctx.fillRect(x - 32, y + 24 - h * 0.35, 64, h); }
   ctx.restore();
-  if (kind === 'happy' && IRIS) { ctx.save(); ctx.strokeStyle = SKIN; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(x, y, 15, 20, 0, 0.15, Math.PI - 0.15); ctx.stroke(); ctx.restore(); } // hide the faint rim under the smiling lid
 }
 
 function mouth(ctx, x, y, kind, color = '#ffffff') {
