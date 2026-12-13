@@ -17,13 +17,60 @@ function beach(f, x, y, s) {
 // hand-drawn laptop on a lap
 function lapLaptop(x, y, s, screen) { L.laptop(x, y, s, screen); }
 
+
+// ---- the show-off profile (generic photo app, no real brand) ---------------------
+const D = require('../../engine/draw');
+const g = () => L.K.ctx();
+function sky(top, bot, h = 400) { const gr = g().createLinearGradient(0, 0, 0, h); gr.addColorStop(0, top); gr.addColorStop(1, bot); g().fillStyle = gr; g().fillRect(0, 0, 400, h); }
+function guru(x, y, s, pose = 'hipHand') { who('mentor', { x, y, s, pose, expr: 'smug', still: true }); card(x - 30 * s * 2.2, y - 455 * s, 62 * s * 2.2, 20 * s * 2.2, '#111114', 6 * s); }
+const PICS = {
+  yacht() { sky('#5ec8f2', '#bfe9ff', 250); card(0, 240, 400, 160, '#1c7ed6', 0); for (let i = 0; i < 5; i++) line([[20 + i * 80, 300 + (i % 2) * 30], [60 + i * 80, 300 + (i % 2) * 30]], 'rgba(255,255,255,0.5)', 5);
+    const c = g(); c.fillStyle = '#ffffff'; c.beginPath(); c.moveTo(40, 230); c.lineTo(370, 230); c.lineTo(330, 290); c.lineTo(70, 290); c.closePath(); c.fill(); card(110, 180, 200, 52, '#f1f3f5', 10); card(160, 145, 110, 38, '#e9ecef', 10);
+    for (let i = 0; i < 5; i++) card(125 + i * 36, 195, 24, 18, '#1f3346', 4); card(70, 262, 270, 8, '#1f3346', 4); guru(330, 232, 0.26, 'wave'); circle(330, 60, 34, '#fff3bf'); },
+  jet() { sky('#ff9a5a', '#ffd6a5'); card(0, 330, 400, 70, '#6c757d', 0); line([[0, 362], [400, 362]], '#ffd43b', 4);
+    const c = g(); c.fillStyle = '#f8f9fa'; c.beginPath(); c.moveTo(20, 250); c.quadraticCurveTo(20, 205, 90, 205); c.lineTo(330, 205); c.lineTo(390, 140); c.lineTo(395, 215); c.quadraticCurveTo(380, 262, 320, 262); c.lineTo(70, 262); c.quadraticCurveTo(20, 262, 20, 250); c.closePath(); c.fill();
+    for (let i = 0; i < 6; i++) circle(110 + i * 34, 225, 8, '#1f3346'); card(40, 215, 34, 14, '#1f3346', 6); line([[150, 262], [270, 300]], '#ced4da', 14); line([[60, 262], [60, 330]], '#343a40', 6); line([[300, 262], [300, 330]], '#343a40', 6);
+    for (let i = 0; i < 4; i++) card(250 - i * 0, 270 + i * 15, 40, 8, '#adb5bd', 2); guru(140, 335, 0.26); },
+  lambo() { sky('#2b1055', '#ff7e5f', 330); card(0, 300, 400, 100, '#2a2a33', 0); D.supercar(g(), 210, 330, { s: 0.55, color: '#ffd43b', door: 0 }); guru(62, 335, 0.24); },
+  redcar() { sky('#89f7fe', '#66a6ff', 300); card(0, 290, 400, 110, '#ced4da', 0); for (let i = 0; i < 4; i++) card(i * 110, 330, 60, 8, '#ffffff', 2); D.supercar(g(), 200, 330, { s: 0.55, color: '#e03131' }); },
+  villa() { sky('#74c0fc', '#d0ebff', 240); card(30, 110, 340, 130, '#f8f9fa', 6); card(60, 140, 90, 70, '#1f3346', 4); card(180, 140, 160, 70, '#1f3346', 4); card(0, 240, 400, 160, '#e9d8a6', 0); card(40, 270, 320, 90, '#3bc9db', 30); guru(300, 300, 0.18, 'cheer'); },
+  cash() { sky('#1b4332', '#081c15'); for (let i = 0; i < 7; i++) at(200, 260, 1, () => card(-120, -60, 240, 120, '#2f9e44', 10, '#1b5e2a', 5), -0.6 + i * 0.2); T('$', 200, 262, 70, '#d3f9d8'); },
+  blackcar() { sky('#141517', '#343a40', 300); card(0, 300, 400, 100, '#1b1b1f', 0); D.supercar(g(), 200, 330, { s: 0.55, color: '#22252b', lights: true }); guru(330, 330, 0.18, 'crossed'); },
+  watch() { sky('#f1f3f5', '#dee2e6'); card(170, 40, 60, 320, '#adb5bd', 20); circle(200, 200, 95, '#f2c14e'); circle(200, 200, 78, '#1b1b1f'); line([[200, 200], [200, 140]], '#f2c14e', 6); line([[200, 200], [240, 215]], '#f2c14e', 6); },
+  orangecar() { sky('#f8f9fa', '#ced4da', 300); card(0, 300, 400, 100, '#868e96', 0); D.supercar(g(), 200, 330, { s: 0.55, color: '#ff8a3d', door: 0 }); guru(70, 330, 0.24, 'point'); },
+};
+const ORDER = ['lambo', 'yacht', 'jet', 'redcar', 'villa', 'cash', 'jet', 'blackcar', 'yacht', 'watch', 'orangecar', 'lambo', 'yacht', 'redcar', 'jet', 'villa', 'lambo', 'cash', 'blackcar', 'yacht', 'orangecar', 'jet', 'redcar', 'watch'];
+// screen is 400x720; scroll moves everything below the top bar up
+function profileScreen(f, scroll) {
+  const c = g(); c.fillStyle = '#ffffff'; c.fillRect(0, 0, 400, 720);
+  c.save(); c.beginPath(); c.rect(0, 80, 400, 640); c.clip(); c.translate(0, -scroll);
+  c.translate(0, 16);
+  // header
+  circle(70, 130, 46, '#f59f00'); circle(70, 130, 41, '#ffffff'); circle(70, 130, 37, '#ffe8cc'); L.K.head('mentor', 70, 132, 0.5, 'smug'); card(46, 116, 48, 12, '#111114', 4);
+  [['312', 'posts'], ['1.2M', 'followers'], ['4', 'following']].forEach(([n, l], i) => { T(n, 180 + i * 80, 118, 24, INK, { weight: 800 }); T(l, 180 + i * 80, 144, 15, '#6b7280', { weight: 600 }); });
+  T('Max | AI money machine', 24, 200, 18, INK, { align: 'left', weight: 800 }); T('made $1M with AI before 25 🚀', 24, 226, 16, INK, { align: 'left', weight: 500 }); T('free course in bio 👇', 24, 250, 16, INK, { align: 'left', weight: 500 });
+  card(24, 272, 170, 36, '#1c7ed6', 10); T('Follow', 109, 291, 17, '#ffffff', { weight: 800 }); card(204, 272, 172, 36, '#e9ecef', 10); T('Message', 290, 291, 17, INK, { weight: 800 });
+  for (let i = 0; i < 4; i++) { circle(52 + i * 84, 350, 28, '#dee2e6'); circle(52 + i * 84, 350, 24, ['#ffd43b', '#74c0fc', '#ff8787', '#69db7c'][i]); }
+  line([[0, 398], [400, 398]], '#e9ecef', 2);
+  // grid
+  const tw = 132; const gap = 2; const y0 = 402;
+  ORDER.forEach((name, i) => { const x = (i % 3) * (tw + gap); const y = y0 + Math.floor(i / 3) * (tw + gap); if (y - scroll > 720 || y + tw - scroll < 80) return;
+    c.save(); c.beginPath(); c.rect(x, y, tw, tw); c.clip(); c.translate(x, y); c.scale(tw / 400, tw / 400); PICS[name](); c.restore();
+    if (i % 4 === 1) { const hk = pop(f.t, 1 + i * 0.25); if (hk > 0 && hk < 1.2) at(x + tw / 2, y + tw / 2, hk * 0.9, () => T('♥', 0, 0, 70, '#ffffff', { glow: '#ff4d6d', blur: 20 })); } });
+  c.restore();
+  // top bar (fixed)
+  c.fillStyle = '#ffffff'; c.fillRect(0, 0, 400, 80); line([[0, 80], [400, 80]], '#e9ecef', 2);
+  const hx = 200 + L.textWidth('max.money.ai', 22) * 0.5 * 0.93 + 16; T('‹', 24, 58, 34, INK, { weight: 600 }); T('max.money.ai', 200, 58, 22, INK, { weight: 800 }); circle(hx, 58, 10, '#1c7ed6'); line([[hx - 5, 58], [hx - 1, 62], [hx + 6, 54]], '#ffffff', 3);
+}
+
 module.exports = {
   // ---- 1. open loop -----------------------------------------------------------------
-  '1a': { cam: { z: [1.18, 1.0], r: [0.02, 0] }, draw(f) {
-    beach(f, 960, 520, 1.05);
-    who('mentor', { x: 800, y: 760, s: 0.95, pose: P.sitFloor, expr: 'smug' });
-    lapLaptop(1010, 760, 0.42, () => { L.K.ctx().fillStyle = '#0f1420'; L.K.ctx().fillRect(0, 0, 640, 400); chart(40, 60, 560, 300, kin(f, 0.4, 3), UP, GREEN, true, { lw: 10 }); });
-    const k = pop(f.t, 2.2); if (k > 0) at(1500, 300, k, () => { card(-170, -60, 340, 120, '#0d0f16', 24, GREEN, 6); T('+ 340%', 0, 4, 64, GREEN, { mono: true }); }, -0.06);
+  '1a': { cam: { z: [1.0, 1.07], r: [0.012, -0.006] }, noSlide: true, draw(f) {
+    // a show-off profile on a phone: the header, then a grid of yachts, jets and supercars scrolling past
+    const scroll = Math.max(0, f.t - 1.7) * 125 + easeOut(prog(f.t, 1.7, 2.6)) * 40;
+    L.phone(960, 545, 1.27, 1, () => profileScreen(f, scroll));
+    const pills = [['♥  48,210 likes', 0.9, 360, 330, -0.06], ['+ 2,140 followers', 1.9, 1560, 420, 0.05], ['"how do you do it??"', 2.9, 380, 700, 0.04], ['♥  91,377 likes', 3.9, 1550, 760, -0.05]];
+    pills.forEach(([str, t0, x, y, r]) => { const k = pop(f.t, t0) * (1 - prog(f.t, t0 + 2.2, t0 + 2.6)); if (k > 0) at(x, y - prog(f.t, t0, t0 + 2.6) * 40, k, () => { const w = L.textWidth(str, 36) + 70; card(-w / 2, -40, w, 80, '#ffffff', 40); T(str, 0, 2, 36, str.startsWith('♥') ? '#e8364f' : INK, { weight: 800 }); }, r); });
   } },
   '1b': { hits: [0.5], draw(f) {
     const cards = [[-560, -40, -0.08, '@laptop.life', '$42,318 / mo', BLUE, 'J'], [0, 30, 0.04, '@ai.hustle', '$27,900 / mo', ORANGE, 'A'], [560, -30, 0.07, '@no.boss.ever', '$61,045 / mo', MINT, 'N']];
