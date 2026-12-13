@@ -82,15 +82,17 @@ module.exports = {
     const steps = [['YOU EXPLAIN', CREAM, 960, 250], ['IT BUILDS', ORANGE, 1490, 540], ['YOU CHECK', BLUE, 960, 830], ['IT IMPROVES', MINT, 430, 540]];
     const arcs = [[[1180, 250], [1490, 250], [1490, 480]], [[1490, 600], [1490, 830], [1180, 830]], [[740, 830], [430, 830], [430, 600]], [[430, 480], [430, 250], [740, 250]]];
     const q = ([p0, p1, p2], u) => [(1 - u) ** 2 * p0[0] + 2 * (1 - u) * u * p1[0] + u * u * p2[0], (1 - u) ** 2 * p0[1] + 2 * (1 - u) * u * p1[1] + u * u * p2[1]];
-    const gap = Math.min(0.9, (f.d - 1.2) / 4);
+    // timed to the voice: "You explain, it builds, you check, it improves." (seconds into the shot, from the pauses in the take)
+    const SAY = [3.4, 4.27, 5.14, 5.89, 6.45];
     arcs.forEach((arc, i) => {
-      const k = easeOut(prog(f.t, 0.5 + i * gap, 0.5 + i * gap + 0.5)); if (k <= 0) return; const col = steps[(i + 1) % 4][1];
+      const k = easeOut(prog(f.t, SAY[i + 1] - 0.45, SAY[i + 1])); if (k <= 0) return; const col = steps[(i + 1) % 4][1];
       const pts = []; for (let j = 0; j <= 30; j++) pts.push(q(arc, 0.06 + (j / 30) * 0.86 * k));
       line(pts, col, 10);
       const [ex, ey] = pts[pts.length - 1]; const [px, py] = pts[pts.length - 2]; const ang = Math.atan2(ey - py, ex - px);
       cx().save(); cx().translate(ex, ey); cx().rotate(ang); cx().fillStyle = col; cx().beginPath(); cx().moveTo(18, 0); cx().lineTo(-16, -17); cx().lineTo(-16, 17); cx().closePath(); cx().fill(); cx().restore();
     });
-    steps.forEach(([s, col, x, y], i) => { const k = i === 0 ? pop(f.t, 0.1) : pop(f.t, 0.5 + (i - 1) * gap + 0.35); if (k > 0) at(x, y, k, () => { card(-220, -60, 440, 120, '#151823', 30, col, 6); T(s, 0, 4, 46, col, { spacing: 2 }); }); });
+    steps.forEach(([s, col, x, y], i) => { const ghost = pop(f.t, 0.15 + i * 0.12); const lit = pop(f.t, SAY[i] - 0.05); const flash = i === 0 ? pop(f.t, SAY[4]) * (1 - prog(f.t, SAY[4] + 0.2, SAY[4] + 0.6)) : 0;
+      if (ghost > 0) at(x, y, Math.max(ghost * 0.92, lit) + flash * 0.08, () => { alpha(0.25 + 0.75 * lit, () => { card(-220, -60, 440, 120, '#151823', 30, lit > 0 ? col : MUTED, 6); T(s, 0, 4, 46, lit > 0 ? col : MUTED, { spacing: 2 }); }); }); });
   } },
   '5c': { draw(f) {
     stepTitle(f, 1, 'TELL IT WHAT YOU WANT');
