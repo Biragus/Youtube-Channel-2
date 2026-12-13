@@ -124,11 +124,19 @@ const STORY = [
     (t) => { const f = BF('flex', 1, { expr: 'smile', bicep: 2 }); const s = shot('flex', 1, { expr: 'smile', bicep: 2 }, [f[0] + 20, f[1] + 140], 3.2); gerald(s.b, 3.2, { hat: true, wink: t > 1.2, mouth: 'grin' }); commentBox(t, pop(t, 0.15)); }]],
 ];
 
-// timing (estimated until a voice exists): ~2.8 words a second
-let t0 = 0; const lines = STORY.map(([text, shots]) => { const d = Math.max(1.4, text.split(/\s+/).length / 2.8 + 0.35); const l = { text, start: t0, end: t0 + d, shots }; t0 += d; return l; });
-const DUR = t0 + 0.4;
+// timing from the voice's word timings (Jarnathan, eleven_v4): each line runs from just before its first word to the next line
+const fs = require('fs'); const path = require('path');
+const VOICE = path.join(__dirname, 'audio', 'gerald-voice.mp3'); const WORDS = JSON.parse(fs.readFileSync(path.join(__dirname, 'audio', 'gerald-words.json'), 'utf8'));
+let w = 0; const lines = STORY.map(([text, shots]) => { const n = text.split(/\s+/).length; const ws = WORDS.slice(w, w + n); w += n; return { text, shots, first: ws[0][1], last: ws[n - 1][2] }; });
+lines.forEach((l, i) => { l.start = i ? l.first - 0.12 : 0; }); lines.forEach((l, i) => { l.end = lines[i + 1] ? lines[i + 1].start : l.last + 0.5; });
+const DUR = lines[lines.length - 1].end;
+// effects as [name, line, offset, level multiplier]; sh(i, j, t) = offset of time t into shot j of line i
+const sh = (i, j, t) => (lines[i].end - lines[i].start) / lines[i].shots.length * j + t;
+const sfx = [['riser', 2, sh(2, 1, 0.1), 0.6], ['blip', 3, sh(3, 0, 0.7)], ['airhorn', 5, sh(5, 1, 0.2)], ['paper', 6, 0.35], ['blip', 7, 0.1],
+  ['slam', 8, sh(8, 1, 0.3), 0.8], ['paper', 9, 0.2], ['slam', 10, 0.45, 0.6], ['paper', 12, 0.15], ['slam', 12, 0.9, 0.6], ['airhorn', 13, 0.15, 0.6], ['cash', 15, 0.4, 0.7], ['send', 16, 1.9]];
+const music = [['curious', 0], ['drive', lines[14].start]];
 
-module.exports = { duration: DUR, lines: lines.map(({ text, start, end }) => ({ text, start, end })), draw: (time) => {
+module.exports = { duration: DUR, cut: DUR, voice: VOICE, music, sfx, words: WORDS, lines: lines.map(({ text, start, end }) => ({ text, start, end })), draw: (time) => {
   NOW = time; K.setTime(time); let i = lines.findIndex((l) => time < l.end); if (i < 0) i = lines.length - 1; const l = lines[i]; const n = l.shots.length; const sd = (l.end - l.start) / n; const lt = Math.max(0, time - l.start); const j = Math.min(n - 1, Math.floor(lt / sd)); const st = lt - j * sd;
   c().fillStyle = '#000'; c().fillRect(0, 0, 1080, 1920); l.shots[j](st, sd);
   if ((i > 0 || j > 0) && st < 0.07) flash(0.22 * (1 - st / 0.07));
