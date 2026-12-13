@@ -6,8 +6,8 @@ const BLACK = '#111114';
 // Skin and eye colour of the character being drawn; set from the spec (c.skin, c.eye) on each draw call.
 let SKIN = BLACK;
 let EYE = '#ffffff';
-let GLOW = false;
-function usePalette(c) { SKIN = c.skin ?? BLACK; EYE = c.eye ?? '#ffffff'; GLOW = !!c.eyeGlow; }
+let GLOW = false; let IRIS = null;
+function usePalette(c) { SKIN = c.skin ?? BLACK; EYE = c.eye ?? '#ffffff'; GLOW = !!c.eyeGlow; IRIS = c.iris ?? null; }
 const rad = (d) => (d * Math.PI) / 180;
 // DETAIL.on: shaded, textured drawing (hoodie seams, pocket, cords, cuffs, soles, head light). Off by default so older videos stay identical.
 // DETAIL.mouth: 0..1 how open the mouth is while talking (null = the expression's own mouth). DETAIL.blink: 0..1 eyelids closing.
@@ -59,6 +59,7 @@ function eye(ctx, x, y, side, kind) {
   ctx.save();
   ctx.beginPath(); ctx.ellipse(x, y, big ? 19 : 14, big ? 23 : 19, 0, 0, Math.PI * 2); ctx.clip();
   ctx.fillStyle = EYE; ctx.fillRect(x - 32, y - 32, 64, 64);
+  if (IRIS && kind !== 'happy') { const r = big ? 9 : 10.5; ctx.fillStyle = IRIS; ctx.beginPath(); ctx.arc(x + side * 1.5, y + 3, r, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#140c08'; ctx.beginPath(); ctx.arc(x + side * 1.5, y + 3, r * 0.48, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.beginPath(); ctx.arc(x + side * 1.5 + 3, y - 1, 2.6, 0, Math.PI * 2); ctx.fill(); }
   ctx.fillStyle = SKIN; ctx.beginPath();
   if (kind === 'happy') ctx.ellipse(x, y + 17, 24, 19, 0, 0, Math.PI * 2);
   else if (kind === 'tired') ctx.rect(x - 32, y - 32, 64, 30);
@@ -146,7 +147,10 @@ function drawHead(ctx, c, hx, hy, exprName = 'neutral', look = 0) {
     ctx.strokeStyle = c.accent ?? '#ff7a1a'; ctx.lineWidth = 12; ctx.beginPath(); ctx.arc(hx, hy, R + 6, rad(200), rad(340)); ctx.stroke();
   }
 
+  if (c.ears) { ctx.fillStyle = c.skinShade ?? shade(SKIN, -0.12); for (const s of [-1, 1]) { ctx.beginPath(); ctx.ellipse(hx + s * (R - 2), hy + 6, 13, 19, 0, 0, Math.PI * 2); ctx.fill(); } }
+  if (hair.type === 'swept') { ctx.fillStyle = hair.color; ctx.beginPath(); ctx.moveTo(hx - R - 2, hy + 2); ctx.bezierCurveTo(hx - R - 12, hy - R - 6, hx + R + 12, hy - R - 6, hx + R + 2, hy + 2); ctx.lineTo(hx + R - 8, hy - 6); ctx.lineTo(hx - R + 8, hy - 6); ctx.closePath(); ctx.fill(); }
   ctx.fillStyle = SKIN; ctx.beginPath(); ctx.arc(hx, hy, R, 0, Math.PI * 2); ctx.fill();
+  if (c.stubble) { ctx.save(); ctx.beginPath(); ctx.arc(hx, hy, R - 1, 0, Math.PI * 2); ctx.clip(); ctx.fillStyle = c.stubble; ctx.beginPath(); ctx.ellipse(hx + look * 9, hy + 58, R * 0.85, 26, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
 
   // hair on top of the head
   const cap = (a0, a1, extra = 3) => { ctx.beginPath(); ctx.arc(hx, hy, R + extra, rad(a0), rad(a1)); ctx.closePath(); ctx.fill(); };
@@ -160,6 +164,15 @@ function drawHead(ctx, c, hx, hy, exprName = 'neutral', look = 0) {
         ctx.save(); ctx.strokeStyle = 'rgba(165,185,235,0.3)'; ctx.lineWidth = 2.5; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(hx + dx - w * 0.45, hy - R + 6); ctx.quadraticCurveTo(hx + dx + 2, hy - R - h * 0.75, hx + dx + 8, hy - R - h + 3); ctx.stroke();
         ctx.strokeStyle = 'rgba(0,0,0,0.45)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(hx + dx + w * 0.55, hy - R + 8); ctx.quadraticCurveTo(hx + dx + 8, hy - R - h * 0.4, hx + dx + 9, hy - R - h * 0.8); ctx.stroke(); ctx.restore(); ctx.fillStyle = SKIN; }
     }
+  } else if (hair.type === 'swept') { // thick dark hair swept up and back: a high hairline with temple corners, volume on top
+    const top = hy - R - 34; ctx.fillStyle = hair.color; ctx.beginPath();
+    ctx.moveTo(hx - R - 2, hy + 2); ctx.bezierCurveTo(hx - R - 10, hy - R + 6, hx - 44, top - 4, hx + 4, top);
+    ctx.bezierCurveTo(hx + 52, top - 6, hx + R + 12, hy - R + 4, hx + R + 2, hy + 2);
+    ctx.lineTo(hx + R - 4, hy - 6); ctx.quadraticCurveTo(hx + R - 12, hy - 30, hx + 40, hy - 34); // temple corner
+    ctx.quadraticCurveTo(hx + 20, hy - 52, hx - 2, hy - 52); ctx.quadraticCurveTo(hx - 24, hy - 52, hx - 40, hy - 34);
+    ctx.quadraticCurveTo(hx - R + 12, hy - 30, hx - R + 4, hy - 6); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = hair.shine ?? 'rgba(255,255,255,0.08)'; ctx.lineWidth = 2.5; ctx.lineCap = 'round';
+    for (const [a, b] of [[-26, -44], [-6, -14], [14, 20]]) { ctx.beginPath(); ctx.moveTo(hx + a, hy - 56); ctx.quadraticCurveTo(hx + a + 4, top + 10, hx + b, top + 6); ctx.stroke(); }
   } else if (hair.type === 'short') cap(212, 328);
   else if (hair.type === 'slick') cap(214, 336, 2);
   else if (hair.type === 'long' || hair.type === 'pony') cap(208, 332, 4);
@@ -200,7 +213,12 @@ function drawHead(ctx, c, hx, hy, exprName = 'neutral', look = 0) {
     ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 4;
     for (const s of [-1, 1]) { ctx.beginPath(); ctx.arc(fx + s * 24, fy, 24, 0, Math.PI * 2); ctx.stroke(); }
   }
-  mouth(ctx, fx, hy + 36, e.mouth, hair.beard ? BLACK : EYE); // dark mouth reads on a beard
+  if (c.brows) { // thick brows that follow the expression: [inner, outer] lift, positive = lower
+    const lift = { angry: [9, -5], sad: [-9, 5], shock: [-10, -10], happy: [-3, -3], smug: [3, -6], tired: [2, 2] }[e.eyes] ?? [0, 0];
+    ctx.strokeStyle = c.brows; ctx.lineWidth = 7; ctx.lineCap = 'round';
+    for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(fx + s * 10, fy - 30 + lift[0] * 0.7); ctx.quadraticCurveTo(fx + s * 26, fy - 33 + (lift[0] + lift[1]) * 0.35, fx + s * 40, fy - 30 + lift[1] * 0.7); ctx.stroke(); }
+  }
+  mouth(ctx, fx, hy + 36, e.mouth, c.mouthColor ?? (hair.beard ? BLACK : EYE)); // dark mouth reads on a beard
   if (e.tear) { ctx.fillStyle = '#6ec6ff'; ctx.beginPath(); ctx.moveTo(fx - 24, fy + 20); ctx.quadraticCurveTo(fx - 36, fy + 40, fx - 24, fy + 44); ctx.quadraticCurveTo(fx - 12, fy + 40, fx - 24, fy + 20); ctx.fill(); }
   if (e.sweat) { ctx.fillStyle = '#6ec6ff'; ctx.beginPath(); ctx.moveTo(hx + R - 6, hy - 44); ctx.quadraticCurveTo(hx + R - 20, hy - 20, hx + R - 6, hy - 14); ctx.quadraticCurveTo(hx + R + 8, hy - 20, hx + R - 6, hy - 44); ctx.fill(); }
   ctx.restore();
@@ -314,6 +332,7 @@ function drawTorso(ctx, c, prof = false) {
     stroke(ctx, [[-13, T + 2], [-13, T + 38]], '#ffffff', 5); stroke(ctx, [[13, T + 2], [13, T + 38]], '#ffffff', 5);
   } else if (t.type === 'blazer') {
     ctx.fillStyle = t.shirt ?? '#ffffff'; ctx.beginPath(); ctx.moveTo(-20, T - 6); ctx.lineTo(20, T - 6); ctx.lineTo(0, T + 74); ctx.closePath(); ctx.fill();
+    if (t.open) { ctx.fillStyle = SKIN; ctx.beginPath(); ctx.moveTo(-9, T - 6); ctx.lineTo(9, T - 6); ctx.lineTo(0, T + 16); ctx.closePath(); ctx.fill(); ctx.fillStyle = shade(t.shirt ?? '#ffffff', -0.06); for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(s * 8, T - 10); ctx.lineTo(s * 26, T - 6); ctx.lineTo(s * 6, T + 24); ctx.closePath(); ctx.fill(); } }
     stroke(ctx, [[-22, T - 6], [0, T + 76], [22, T - 6]], shade(t.color, -0.3), 7);
     if (t.tie) { ctx.fillStyle = t.tie; ctx.beginPath(); ctx.moveTo(0, T - 2); ctx.lineTo(10, T + 12); ctx.lineTo(4, T + 62); ctx.lineTo(0, T + 70); ctx.lineTo(-4, T + 62); ctx.lineTo(-10, T + 12); ctx.closePath(); ctx.fill(); }
   } else if (t.type === 'turtleneck') {
@@ -328,6 +347,7 @@ function drawTorso(ctx, c, prof = false) {
     ctx.fillStyle = t.shirt ?? '#ffffff'; ctx.beginPath(); ctx.roundRect(-15, T - 6, 30, B.torso + 6, 6); ctx.fill();
   }
   if (c.acc?.includes('chain')) { ctx.strokeStyle = '#f2c14e'; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(0, T - 4, 26, rad(20), rad(160)); ctx.stroke(); }
+  if (c.acc?.includes('pocketSquare')) { ctx.fillStyle = shade(t.color, -0.28); ctx.fillRect(14, T + 64, 30, 4); ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.moveTo(16, T + 64); ctx.lineTo(42, T + 58); ctx.lineTo(42, T + 64); ctx.closePath(); ctx.fill(); }
   if (c.acc?.includes('badge')) { ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.roundRect(18, T + 30, 22, 28, 4); ctx.fill(); }
 }
 
@@ -433,6 +453,17 @@ const CAST = {
     name: 'NORA', role: 'The tired recruiter who tells the truth.',
     hair: { type: 'short', color: '#3a2a4a' }, top: { type: 'blazer', color: '#0c8599', shirt: '#ffffff' }, pants: '#22303a', shoes: '#1b1b1f',
     acc: ['badge', 'earrings'],
+  },
+  berry: {
+    name: 'BERRY', role: 'The host. Talks to you, shows you how.',
+    skin: '#e8c3a3', skinShade: '#d9ab88', eye: '#ffffff', iris: '#5a3a24', brows: '#1d1714', mouthColor: '#7a3b34', stubble: 'rgba(70,52,44,0.16)', ears: true,
+    hair: { type: 'swept', color: '#1a1513' }, top: { type: 'blazer', color: '#2350b0', shirt: '#ffffff', open: true }, pants: '#1b2a4a', shoes: '#3a2418',
+    acc: ['pocketSquare'],
+  },
+  berryCasual: {
+    name: 'BERRY', role: 'Same host, at home.',
+    skin: '#e8c3a3', skinShade: '#d9ab88', eye: '#ffffff', iris: '#5a3a24', brows: '#1d1714', mouthColor: '#7a3b34', stubble: 'rgba(70,52,44,0.16)', ears: true,
+    hair: { type: 'swept', color: '#1a1513' }, top: { type: 'hoodie', color: '#2350b0' }, pants: '#2b3140', shoes: '#f1f1f1',
   },
   mentor: {
     name: 'THE MENTOR', role: 'The creator in the video that starts it all.',
