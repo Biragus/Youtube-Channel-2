@@ -72,7 +72,11 @@ ElevenLabs is your sound department. Voices, music and sound effects, all made f
 
 Even the voice you are hearing, and every note of music behind it, came from there.
 
-It has a free plan to try it, and paid plans when you need more.
+And here is the best part. You connect ElevenLabs straight into Claude Code. One time setup, a couple of minutes.
+
+After that, you never open their website. You just tell Claude, make the voice, make the music, and it does it from the same window.
+
+ElevenLabs has a free plan to try it, and paid plans when you need more.
 
 That's it. No camera. No microphone if you don't want one. No editing software.
 
@@ -116,9 +120,9 @@ Cloning takes a few minutes of you talking. After that, it reads anything you gi
 
 That's what you're hearing right now. My voice, without me recording this video.
 
-Paste in one chapter of the script at a time. One take per chapter sounds more natural than one long file.
+Then just tell Claude, read the script in my voice. It sends each chapter to ElevenLabs and saves the files in your folder. One take per chapter sounds more natural than one long file.
 
-Listen back. If a word sounds strange, regenerate just that chapter. It takes seconds.
+Listen back. If a word sounds strange, ask Claude to redo just that chapter. It takes seconds.
 
 Remember those separate lines? Each one becomes a tiny pause in the voice.
 
@@ -158,7 +162,7 @@ It is also much cheaper than it sounds. You are not paying an animator. You are 
 
 Step four. Music, sound effects, and the final video.
 
-Back to ElevenLabs. Describe the music you want, and it makes it.
+Same window. Describe the music you want to Claude, and it asks ElevenLabs to make it.
 
 Calm and curious for the intro. Soft piano for the honest part. Something warm for the ending.
 
@@ -168,7 +172,7 @@ Same for sound effects. A whoosh for every cut. A ding when a number pops up. A 
 
 You can even describe them in your own words. A heavy door slamming in an empty hallway. And it makes exactly that.
 
-Then hand everything to Claude, and ask it to mix.
+Everything lands in the same folder, so Claude already has it all. Just ask it to mix.
 
 Voice on top. Music well underneath. Effects quiet. Then trust your ears, because they will usually be too loud at first.
 
@@ -227,4 +231,4 @@ So if this helped, even a little, a like and a subscribe genuinely helps.
 I really want to see you win. See you in the next one.
 
 ---
-1552 words, about 8.9 minutes at 175 words per minute.
+1624 words, about 9.3 minutes at 175 words per minute.
