@@ -4,231 +4,227 @@ One paragraph per line; each line is its own shot.
 
 ## 1. Open loop
 
-This YouTube channel has one employee. And it is not me.
+You've probably watched a faceless channel today. And you had no idea how it was made.
 
-It finds the ideas. It writes the scripts. It draws every frame you are looking at right now.
+No face. No camera. Just a voice, some animation, and a few hundred thousand views.
 
-It mixes the music. It makes the thumbnail. It even wrote the description under this video.
+Here's what most people don't know. More and more of those channels are made almost entirely with AI.
 
-Its name is Claude. And it runs this channel.
+The script, the voice, the visuals, the music, the thumbnail. One person, a laptop, and a couple of tools.
 
-I know how that sounds. So let me be clear about what I do, because I'm not doing nothing.
+And some of them are making real money from it. Not lottery money. Steady, every month money.
 
-I say yes or no. I fix what feels wrong. And I press upload.
+This video was made exactly the same way. Every frame, every sound, every word.
 
-That is about an hour a day. No camera. No editing software. Nobody needs to see my face.
+And here's the part I really want you to hear. If you're watching this, you are still early.
 
-This is what people call a faceless channel. And it is, honestly, the laziest way I know to build something online that pays.
+Most people still think YouTube needs a camera, editing skills, and a face that likes being filmed.
 
-In this video, I'll open the whole thing up. Every job on this channel, and exactly how Claude does it.
+It doesn't. Not anymore.
 
-No studio. No team. No expensive gear. Just a laptop and a subscription that costs about the same as a couple of pizzas a month.
+And before you ask. I'm not here to sell you anything. No course. No link. No secret group.
 
-And there's one job I will never hand over. Stay until the end, because it's the one that decides if any of this works.
+I genuinely want to see more people win with this. So I am going to show you the whole thing, step by step.
 
-
-## 2. A channel is a team
-
-Here is something most people miss about YouTube.
-
-A channel isn't one job. It's a whole team pretending to be one person.
-
-Someone finds the ideas. Someone writes. Someone records. Someone edits.
-
-Someone designs the thumbnail. Someone writes the title. Someone handles the music, the sound, the branding.
-
-Big channels pay real people for every one of those seats. Thousands of dollars a month, sometimes much more.
-
-Small channels? It is just you. Doing all of it. Badly, and tired, after work.
-
-That's why most channels quit after ten videos. Not because the idea was bad. Because the workload was.
-
-So I asked a simple question. What if every seat on that team was filled by the same assistant?
-
-I counted. On this channel, there are eight seats. Claude sits in all of them.
-
-Let's go through the team, one seat at a time.
+Two tools. Claude Code, and ElevenLabs. Let me show you how they fit together.
 
 
-## 3. Ideas and titles
+## 2. Why now
 
-Seat number one. Ideas.
+First, why this works at all.
 
-Every video starts with a topic. And picking the wrong topic is the fastest way to waste a week.
+YouTube pays you every time an ad plays on your video. For long videos, you keep a share of that money.
 
-So I ask Claude for ten ideas that fit my channel. Then I push back.
+What you earn for every thousand views is called RPM. And it changes a lot between topics.
 
-Too broad. Too boring. Nobody searches for that. Give me ten more.
+Topics like money, tech and AI often pay many times more than gaming or entertainment.
 
-It never gets tired of that. A human would quit on round three.
+And once a video is past eight minutes, YouTube lets you place ads in the middle too. More ads, same view.
 
-For this exact video, I said no to the first list. Then no to the second one.
+The best part? A video keeps working after you post it. People can find it next week, next month, next year.
 
-The third time, I wrote three words. Claude runs YouTube. And here we are.
+Let's do some quick math. Say your topic pays ten dollars for every thousand views.
 
-Then the title. Claude gives me options, and tells me which ones might be a stretch.
+One video with fifty thousand views is five hundred dollars. Ten videos like that, and it starts to look like a second income.
 
-That part surprised me. When I wanted a title that promised big money, it told me no. We hadn't earned it yet.
+Those are example numbers, not a promise. But they show why people get excited.
 
-It also helps me use the words people would actually type into the search bar, not the clever ones.
+So the game is simple. Make good videos, often, without burning out.
 
-And it was right. A title that lies gets clicks once. Then it gets you reported.
+That second part used to be impossible for one person. Writing, recording, animating, editing. It's a full team.
 
+That is the part AI changed. The team now fits inside your laptop.
 
-## 4. The script
-
-Seat number two. The writer.
-
-This is where most people use AI wrong. They type, write me a YouTube script, and they post whatever comes out.
-
-And it sounds like a robot reading a brochure. Viewers can feel it in five seconds.
-
-What I do instead is talk. I tell Claude who I am, who is watching, and how I want it to feel.
-
-Humble. Honest. Short sentences. Talk to one person, not a crowd.
-
-Then it writes a draft, and I read it out loud. Every line that feels fake, I flag.
-
-This doesn't sound like me. Cut this. Say it simpler. Make the ending land.
-
-Two or three rounds, and the script sounds like something I would actually say.
-
-It also counts the words for me. For an eight minute video, I need around fifteen hundred.
-
-Eight minutes matters, because past that point, YouTube lets you place ads in the middle of the video.
-
-More ad breaks, more money from the same view. Same work, bigger paycheck.
-
-But never stretch a video just to hit eight minutes. If people leave halfway, YouTube shows it to fewer people. Length only pays when people stay.
+And right now, while most people are still scrolling past it, the door is wide open.
 
 
-## 5. Visuals and thumbnail
+## 3. The tools
 
-Seat number three. The animator. And this is the one people don't believe.
+Here's everything you need.
 
-Everything you see in this video is drawn in code. Not stock footage. Not clips from other channels.
+A computer. A Claude Pro subscription, about twenty dollars a month. And an ElevenLabs account.
 
-Claude Code writes small programs that draw each scene. Characters, charts, icons, all of it.
+Claude Code comes with Claude Pro. It works inside a folder on your computer. It writes files, runs them, and fixes its own mistakes.
 
-You describe the scene in plain English. A guy at a desk, a chart going up, money falling from the ceiling.
+Think of it as your writer, animator and editor, all in one. You talk, it builds.
 
-Claude builds it. Then you watch it and say what to change.
+ElevenLabs is your sound department. Voices, music and sound effects, all made from text.
+
+Even the voice you are hearing, and every note of music behind it, came from there.
+
+It has a free plan to try it, and paid plans when you need more.
+
+That's it. No camera. No microphone if you don't want one. No editing software.
+
+Now let's make a video. Five steps.
+
+
+## 4. Step 1: the script
+
+Step one. The idea and the script.
+
+Make an empty folder, open Claude Code inside it, and just talk to it like a person.
+
+Tell it what your channel is about, who is watching, and how you want it to feel.
+
+For example. I want a calm, honest channel about making money with AI, for people who are tired of hype.
+
+Then ask for ten video ideas. Say no to most of them. Ask for ten more.
+
+When one gives you a little spark, ask Claude to write the script with you.
+
+Here is the trick most people miss. Read the draft out loud.
+
+Every line that doesn't sound like a real person, flag it. Say it simpler. Cut this. Make the ending land.
+
+Two or three rounds, and it stops sounding like AI and starts sounding like you.
+
+Claude also counts the words for you, so you always know how long the video will be.
+
+Aim for about fifteen hundred words. That lands just over eight minutes, so you get those mid video ads.
+
+And ask Claude to put each sentence on its own line. You will see why in the next step.
+
+
+## 5. Step 2: the voice
+
+Step two. The voice, with ElevenLabs.
+
+You have two choices. Pick a voice from their library, or clone your own.
+
+Cloning takes a few minutes of you talking. After that, it reads anything you give it, in your voice.
+
+That's what you're hearing right now. My voice, without me recording this video.
+
+Paste in one chapter of the script at a time. One take per chapter sounds more natural than one long file.
+
+Listen back. If a word sounds strange, regenerate just that chapter. It takes seconds.
+
+Remember those separate lines? Each one becomes a tiny pause in the voice.
+
+Claude uses those pauses to cut the video. One scene for every sentence. Which is why this video never sits still.
+
+If it reads too slowly, ask Claude to speed it up a little and trim the long silences. Without cutting off any words.
+
+
+## 6. Step 3: the visuals
+
+Step three. The visuals, with Claude Code.
+
+This is the part people never believe. Everything you see in this video is drawn in code.
+
+You describe a scene in plain English. A guy at a desk. A chart going up. Money falling from the sky.
+
+Claude writes a small program that draws it, frame by frame. Then you watch it and give notes.
 
 Make him smaller. Move the text lower. These arrows should arrive with the voice, not before it.
 
-That last one was a real note from the first video. Claude timed every arrow to the exact word.
+Claude goes away, changes the code, and renders it again. Usually in under a minute.
 
-Here's why drawing in code matters so much. Everything is original.
+It never gets tired of notes. That is honestly its best quality.
 
-YouTube doesn't pay channels that reupload other people's work. That's called reused content, and it gets you demonetized.
+And here's why drawing everything yourself matters so much.
 
-When every frame is made from scratch, that problem simply does not exist.
+YouTube doesn't pay channels that reupload other people's clips. It's called reused content, and it's the number one reason faceless channels get demonetized.
 
-Seat number four. The thumbnail designer.
+When every frame is made from scratch, that problem is gone.
 
-Same idea. Claude draws it in code, I look at it, and I complain.
+You keep one main character, one color style, one look. After a few videos, people recognize you without ever seeing your face.
 
-Text too big. That number is going out of the box. Move it to the left.
-
-A few rounds later, the thumbnail you clicked on was finished.
+It is also much cheaper than it sounds. You are not paying an animator. You are paying for a subscription you already have.
 
 
-## 6. Voice, music and sound
+## 7. Step 4: music, sound and render
 
-Seat number five. Voice, music and sound.
+Step four. Music, sound effects, and the final video.
 
-The voice you are hearing is mine. Well, sort of. It is a clone of my voice, made with an AI voice tool.
+Back to ElevenLabs. Describe the music you want, and it makes it.
 
-I recorded a few minutes once. Now Claude sends each chapter of the script to that voice, and it reads it for me.
+Calm and curious for the intro. Soft piano for the honest part. Something warm for the ending.
 
-If you'd rather, you can record yourself with any microphone. Both work.
+Make a different piece for each part of the video. It changes the whole feeling.
 
-The music is generated too. A different piece for every part of the video, matching the mood.
+Same for sound effects. A whoosh for every cut. A ding when a number pops up. A cash register when money appears.
 
-Curious at the start. Calm for the math. Warm for the ending.
+You can even describe them in your own words. A heavy door slamming in an empty hallway. And it makes exactly that.
 
-Then the sound effects. A whoosh on every cut. A little ding when a number appears.
+Then hand everything to Claude, and ask it to mix.
 
-And Claude mixes all of it. Voice on top, music well underneath, effects quiet.
+Voice on top. Music well underneath. Effects quiet. Then trust your ears, because they will usually be too loud at first.
 
-My only job here is to listen and say, that's too loud. That happens a lot.
+Mine were. Every single time.
 
-A mix like that used to need a sound engineer. Now it is a sentence. Make the voice clearer and the music softer.
-
-Then Claude renders the whole thing into one file. Ready to upload.
+When it sounds right, Claude renders everything into one video file. Ready to upload.
 
 
-## 7. The rest of the team
+## 8. Step 5: thumbnail, title, upload
 
-Seat number six. Branding.
+Step five. Thumbnail, title, and upload.
 
-The profile picture, the banner at the top of this channel. Claude drew those too.
+Ask Claude to draw the thumbnail in code too. Big simple text, one strong image, nothing busy.
 
-The first banner said, subscribe for a blueberry. Then a raspberry. Then a blackberry. I could not decide.
+Then ask for ten titles, and pick the one you would click yourself.
 
-In the end, I threw all of them out and went with something simple. That is normal. Most ideas die, and that is fine when they cost you ten seconds.
+Claude writes the description and the chapters from your script in seconds.
 
-Seat number seven. The editor who keeps notes.
+Two rules before you press upload.
 
-Every time I give feedback, Claude keeps it. Effects quieter. Captions smaller. No long pauses.
+One. Never fake it. No fake earnings, no promises you can't keep. It gets clicks once, and then it gets you reported.
 
-So the next video starts where the last one finished. The channel gets better without me repeating myself.
+Two. If your video shows realistic AI people or events, YouTube asks you to label it. Just do it. It costs you nothing.
 
-Seat number eight. The person who writes everything under the video.
+Then upload. And start the next one.
 
-Title, description, chapters, timestamps. Claude writes them from the script in seconds.
+Try to post on a rhythm. One video a week is plenty. YouTube rewards channels that show up.
 
-And once the video is live, I can paste in my numbers and ask, what should the next video be?
+And after a few videos, paste your numbers into Claude and ask what to make next. Which videos kept people watching, and where they left.
 
-Which videos kept people watching. Where they left. What they searched for to find me.
+Once you know the steps, a video takes about an hour of your time. Spread over a few days.
 
-That is the closest thing to a manager this channel has.
+Is that zero work? No. Anyone who says zero work is selling you something.
 
-
-## 8. The one job I keep
-
-So, Claude runs the channel. But I promised you one job I never hand over.
-
-It's taste.
-
-Claude can make a hundred options. It cannot tell you which one gives you a little feeling in your chest.
-
-That part is you. Your opinion is the product. Claude is just very, very fast hands.
-
-And taste is also about honesty. Never fake numbers. Never steal clips. Never promise what you have not done.
-
-If your video uses realistic AI people or events, YouTube asks you to label it. Do it. It costs you nothing.
-
-Here is what a normal day looks like for me now.
-
-Ten minutes picking an idea. Twenty minutes fixing the script. Half an hour of notes on the visuals and sound.
-
-About an hour. Spread over a few days, one video a week.
-
-Is it zero work? No. Anyone who says that is selling you something.
-
-But it is the kind of work you can do tired, on a sofa, after your real job. And that is what makes it possible.
+But it is work you can do tired, on the sofa, after your real job. And that is what makes it possible.
 
 
 ## 9. Close
 
-This channel is new. I am not going to pretend it makes thousands yet.
+So that's the whole thing. Two tools, five steps, nothing hidden.
 
-But every video on it is proof of the method. You are watching the result right now.
+I'm not selling you a course. Everything I use is right here in this video.
 
-And I'm not selling you a course. Everything I use is in this video.
+I just think this is one of the best chances regular people have had in a long time. And it is still early.
 
-Claude. An AI voice, or your own. And about an hour a day.
+Your first video will not be perfect. Mine was not either. Publish it anyway.
 
-If you start a faceless channel after this, start with one video. Make it. Publish it. Learn from it.
+Then make the next one a little better. That is the whole secret.
 
-Then let Claude do a little more of the work every time.
+The people winning with this are not geniuses. They just started before everyone else, and they did not stop.
 
-And if you want to see how far this goes, I'll be documenting all of it here. The real numbers, too.
+I'll keep documenting this channel as it grows. The wins, the mistakes, and the real numbers.
 
-So if this helped, a like and a subscribe genuinely helps the channel.
+So if this helped, even a little, a like and a subscribe genuinely helps.
 
-See you in the next one.
+I really want to see you win. See you in the next one.
 
 ---
-1562 words, about 8.9 minutes at 175 words per minute.
+1552 words, about 8.9 minutes at 175 words per minute.
