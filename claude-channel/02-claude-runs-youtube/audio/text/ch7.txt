@@ -1,0 +1,19 @@
+Step four. Music, sound effects, and the final video.
+
+Same window. Describe the music you want to Claude, and it asks ElevenLabs to make it.
+
+Calm and curious for the intro. Soft piano for the honest part. Something warm for the ending.
+
+Make a different piece for each part of the video. It changes the whole feeling.
+
+Same for sound effects. A whoosh for every cut. A ding when a number pops up. A cash register when money appears.
+
+You can even describe them in your own words. A heavy door slamming in an empty hallway. And it makes exactly that.
+
+Everything lands in the same folder, so Claude already has it all. Just ask it to mix.
+
+Voice on top. Music well underneath. Effects quiet. Then trust your ears, because they will usually be too loud at first.
+
+Mine were. Every single time.
+
+When it sounds right, Claude renders everything into one video file. Ready to upload.

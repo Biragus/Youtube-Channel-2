@@ -84,8 +84,8 @@ const LEVEL = { whoosh: 0.26, boom: 1.0, slam: 0.55, riser: 0.4, heartbeat: 0.9,
 const SCALE = { counter: 1 / 5, paper: 1 / 5, chime: 1 / 5, send: 1 / 5, typing: 1 / 2 };
 const LOOPY = new Set(['pen', 'typing', 'crowd', 'counter', 'clock']); const TAIL = { boom: 'aecho=0.8:0.7:90|180:0.45|0.3', slam: 'aecho=0.8:0.7:90|180:0.45|0.3' };
 // [track, first chapter, last chapter, volume]: each track compressed and levelled first, about 11 dB under the voice
-// Tracks generated for this video (audio/music), one per mood: curious open, dreamy freedom, money math, the build, the honest part, warm close.
-const MUSIC = []; // tracks for this video come later
+// Tracks generated for this video (audio/music): curious open, focused tutorial, building montage, warm close.
+const MUSIC = [['m1-open', 1, 2, 0.22], ['m2-focus', 3, 5, 0.22], ['m3-build', 6, 8, 0.22], ['m4-close', 9, 9, 0.23]];
 function decode(file, filter) {
   const a = ['-loglevel', 'error', '-i', file]; if (filter) a.push('-af', filter);
   const r = spawnSync('ffmpeg', [...a, '-f', 'f32le', '-ac', '2', '-ar', String(SR), '-'], { maxBuffer: 1 << 30 });

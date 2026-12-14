@@ -1,0 +1,17 @@
+Step two. The voice, with ElevenLabs.
+
+You have two choices. Pick a voice from their library, or clone your own.
+
+Cloning takes a few minutes of you talking. After that, it reads anything you give it, in your voice.
+
+That's what you're hearing right now. My voice, without me recording this video.
+
+Then just tell Claude, read the script in my voice. It sends each chapter to ElevenLabs and saves the files in your folder. One take per chapter sounds more natural than one long file.
+
+Listen back. If a word sounds strange, ask Claude to redo just that chapter. It takes seconds.
+
+Remember those separate lines? Each one becomes a tiny pause in the voice.
+
+Claude uses those pauses to cut the video. One scene for every sentence. Which is why this video never sits still.
+
+If it reads too slowly, ask Claude to speed it up a little and trim the long silences. Without cutting off any words.

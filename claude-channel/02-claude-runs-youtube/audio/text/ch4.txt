@@ -1,0 +1,23 @@
+Step one. The idea and the script.
+
+Make an empty folder, open Claude Code inside it, and just talk to it like a person.
+
+Tell it what your channel is about, who is watching, and how you want it to feel.
+
+For example. I want a calm, honest channel about making money with AI, for people who are tired of hype.
+
+Then ask for ten video ideas. Say no to most of them. Ask for ten more.
+
+When one gives you a little spark, ask Claude to write the script with you.
+
+Here is the trick most people miss. Read the draft out loud.
+
+Every line that doesn't sound like a real person, flag it. Say it simpler. Cut this. Make the ending land.
+
+Two or three rounds, and it stops sounding like AI and starts sounding like you.
+
+Claude also counts the words for you, so you always know how long the video will be.
+
+Aim for about fifteen hundred words. That lands just over eight minutes, so you get those mid video ads.
+
+And ask Claude to put each sentence on its own line. You will see why in the next step.

@@ -1,0 +1,21 @@
+Here's everything you need.
+
+A computer. A Claude Pro subscription, about twenty dollars a month. And an ElevenLabs account.
+
+Claude Code comes with Claude Pro. It works inside a folder on your computer. It writes files, runs them, and fixes its own mistakes.
+
+Think of it as your writer, animator and editor, all in one. You talk, it builds.
+
+ElevenLabs is your sound department. Voices, music and sound effects, all made from text.
+
+Even the voice you are hearing, and every note of music behind it, came from there.
+
+And here is the best part. You connect ElevenLabs straight into Claude Code. One time setup, a couple of minutes.
+
+After that, you never open their website. You just tell Claude, make the voice, make the music, and it does it from the same window.
+
+ElevenLabs has a free plan to try it, and paid plans when you need more.
+
+That's it. No camera. No microphone if you don't want one. No editing software.
+
+Now let's make a video. Five steps.

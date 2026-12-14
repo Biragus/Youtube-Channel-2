@@ -1,0 +1,23 @@
+Step three. The visuals, with Claude Code.
+
+This is the part people never believe. Everything you see in this video is drawn in code.
+
+You describe a scene in plain English. A guy at a desk. A chart going up. Money falling from the sky.
+
+Claude writes a small program that draws it, frame by frame. Then you watch it and give notes.
+
+Make him smaller. Move the text lower. These arrows should arrive with the voice, not before it.
+
+Claude goes away, changes the code, and renders it again. Usually in under a minute.
+
+It never gets tired of notes. That is honestly its best quality.
+
+And here's why drawing everything yourself matters so much.
+
+YouTube doesn't pay channels that reupload other people's clips. It's called reused content, and it's the number one reason faceless channels get demonetized.
+
+When every frame is made from scratch, that problem is gone.
+
+You keep one main character, one color style, one look. After a few videos, people recognize you without ever seeing your face.
+
+It is also much cheaper than it sounds. You are not paying an animator. You are paying for a subscription you already have.
