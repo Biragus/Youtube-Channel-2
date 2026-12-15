@@ -20,11 +20,20 @@ const W = 1920; const H = 1080; const FPS = 30; const WPS = 175 / 60; const BREA
 const OUT = path.join(__dirname, 'out'); const args = process.argv.slice(2); const opt = (n) => (args.includes(n) ? args[args.indexOf(n) + 1] : null);
 
 const VOICE = fs.existsSync(path.join(__dirname, 'audio', 'voice-fast')) ? path.join(__dirname, 'audio', 'voice-fast') : path.join(__dirname, 'audio', 'voice'); const voiced = !args.includes('--silent') && narration.every((c) => fs.existsSync(path.join(VOICE, `ch${c.ch}.mp3`)));
+// Trimmed voice: pauses between lines get as short as pauses inside sentences, so line starts are found on the
+// original take (audio/voice) and carried over through the speed-up and the cuts tighten-voice.js recorded.
+function alignLines(file, lines) {
+  const map = file.replace(/\.mp3$/, '.json'); const raw = file.replace(`${path.sep}voice-fast${path.sep}`, `${path.sep}voice${path.sep}`);
+  if (!fs.existsSync(map) || !fs.existsSync(raw)) return align(file, lines);
+  const { speed, cuts } = JSON.parse(fs.readFileSync(map, 'utf8'));
+  const to = (t) => { let x = t / speed; let shift = 0; for (const [a, b] of cuts) { if (x >= b) shift += b - a; else if (x > a) { x = a; } } return Math.max(0, x - shift); };
+  return align(raw, lines).map((r) => ({ start: to(r.start), end: to(r.end), pause: r.pause }));
+}
 const timeline = []; const voiceClips = []; const chapterSpan = {}; let cursor = 0.3; let n = 0;
 for (const c of narration) {
   chapterSpan[c.ch] = { start: cursor };
   if (voiced) { // each line runs from its start in the voice file to the next line's start
-    const file = path.join(VOICE, `ch${c.ch}.mp3`); const al = align(file, c.lines.map((l) => l[1])); const total = duration(file);
+    const file = path.join(VOICE, `ch${c.ch}.mp3`); const al = alignLines(file, c.lines.map((l) => l[1])); const total = duration(file);
     c.lines.forEach(([id, text], i) => { const from = i === 0 ? 0 : al[i].start; const to = i < c.lines.length - 1 ? al[i + 1].start : total; voiceClips.push({ file, from, to, at: cursor }); timeline.push({ id, ch: c.ch, chName: c.name, first: i === 0, text, start: cursor, n: n++ }); cursor += to - from; });
     cursor += CH_GAP;
   } else c.lines.forEach(([id, text], i) => { const d = text.split(/\s+/).length / WPS + BREATH + (i === c.lines.length - 1 ? CH_GAP : 0) + (/[?]/.test(text) ? 0.15 : 0); timeline.push({ id, ch: c.ch, chName: c.name, first: i === 0, text, start: cursor, d, n: n++ }); cursor += d; });
