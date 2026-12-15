@@ -29,12 +29,28 @@ function alignLines(file, lines) {
   const to = (t) => { let x = t / speed; let shift = 0; for (const [a, b] of cuts) { if (x >= b) shift += b - a; else if (x > a) { x = a; } } return Math.max(0, x - shift); };
   return align(raw, lines).map((r) => ({ start: to(r.start), end: to(r.end), pause: r.pause }));
 }
+// Word cues: f.at('still early') is the time into the shot when that phrase is spoken. The line's characters are spread
+// over its spoken parts (pauses skipped), which lands within a few tenths of a second.
+const SIL = {};
+function quiet(file) {
+  return (SIL[file] ??= (() => { const r = spawnSync('ffmpeg', ['-hide_banner', '-i', file, '-af', 'silencedetect=noise=-35dB:d=0.1', '-f', 'null', '-'], { encoding: 'utf8' }); const o = []; const re = /silence_end: ([\d.]+) \| silence_duration: ([\d.]+)/g; let m; while ((m = re.exec(r.stderr))) o.push([+m[1] - +m[2], +m[1]]); return o; })());
+}
+function cueFn(file, from, to, text) {
+  const spans = []; let a = from;
+  for (const [s0, s1] of quiet(file)) { if (s1 <= from || s0 >= to) continue; if (s0 > a) spans.push([a, s0]); a = Math.max(a, s1); }
+  if (a < to) spans.push([a, to]); const talk = spans.reduce((x, [p, q]) => x + q - p, 0);
+  return (phrase, lead = 0.12) => {
+    const i = text.toLowerCase().indexOf(phrase.toLowerCase()); if (i < 0) throw new Error(`cue "${phrase}" not in: ${text}`);
+    let left = (i / text.length) * talk; for (const [p, q] of spans) { if (left <= q - p) return Math.max(0, p + left - from - lead); left -= q - p; }
+    return to - from;
+  };
+}
 const timeline = []; const voiceClips = []; const chapterSpan = {}; let cursor = 0.3; let n = 0;
 for (const c of narration) {
   chapterSpan[c.ch] = { start: cursor };
   if (voiced) { // each line runs from its start in the voice file to the next line's start
     const file = path.join(VOICE, `ch${c.ch}.mp3`); const al = alignLines(file, c.lines.map((l) => l[1])); const total = duration(file);
-    c.lines.forEach(([id, text], i) => { const from = i === 0 ? 0 : al[i].start; const to = i < c.lines.length - 1 ? al[i + 1].start : total; voiceClips.push({ file, from, to, at: cursor }); timeline.push({ id, ch: c.ch, chName: c.name, first: i === 0, text, start: cursor, n: n++ }); cursor += to - from; });
+    c.lines.forEach(([id, text], i) => { const from = i === 0 ? 0 : al[i].start; const to = i < c.lines.length - 1 ? al[i + 1].start : total; voiceClips.push({ file, from, to, at: cursor }); timeline.push({ id, ch: c.ch, chName: c.name, first: i === 0, text, start: cursor, n: n++, at: cueFn(file, from, to, text) }); cursor += to - from; });
     cursor += CH_GAP;
   } else c.lines.forEach(([id, text], i) => { const d = text.split(/\s+/).length / WPS + BREATH + (i === c.lines.length - 1 ? CH_GAP : 0) + (/[?]/.test(text) ? 0.15 : 0); timeline.push({ id, ch: c.ch, chName: c.name, first: i === 0, text, start: cursor, d, n: n++ }); cursor += d; });
   chapterSpan[c.ch].end = cursor;
@@ -57,14 +73,16 @@ function background(s, def, t, camX, camY) {
   // drifting dust
   for (let i = 0; i < 26; i++) { const x = (L.rnd(i) * W + t * (8 + L.rnd(i + 9) * 16) + camX * 0.3) % W; const y = (L.rnd(i + 3) * H - t * (6 + L.rnd(i + 5) * 10) + H * 10) % H; L.circle(x, y, 2 + L.rnd(i + 1) * 3, `rgba(255,255,255,${0.04 + L.rnd(i + 2) * 0.08})`); }
 }
+// without a voice, a phrase is placed by its share of the line's words
+function memo(s) { const c = {}; const fn = s.at ?? ((p, lead = 0.12) => { const i = s.text.toLowerCase().indexOf(p.toLowerCase()); if (i < 0) throw new Error(`cue "${p}" not in: ${s.text}`); return Math.max(0, (i / s.text.length) * (s.d - 0.4) - lead); }); return (p, lead) => (c[`${p}|${lead}`] ??= fn(p, lead)); }
 function drawFrame(t) {
   const s = shotAt(t); const local = Math.max(0, t - s.start); L.K.setTime(t);
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.filter = 'none'; ctx.shadowBlur = 0;
-  const def = shots[s.id] ?? {}; const draw = typeof def === 'function' ? def : def.draw; const f = { t: local, d: s.d, k: L.clamp(local / s.d), id: s.id };
+  const def = shots[s.id] ?? {}; const draw = typeof def === 'function' ? def : def.draw; const f = { t: local, d: s.d, k: L.clamp(local / s.d), id: s.id, at: s.atMemo ??= memo(s) };
   const cam = def.cam ?? CAMS[s.n % CAMS.length]; const e = L.ease(f.k); const get = (p, d0 = 0) => (cam[p] ? L.lerp(cam[p][0], cam[p][1], e) : d0);
   const punch = 0.07 * (1 - L.easeOut(L.prog(local, 0, 0.3)));
   const [dx, dy] = DIRS[s.n % 4]; const slide = 1 - L.easeOut(L.prog(local, 0, 0.32)); const sx = def.noSlide ? 0 : dx * 160 * slide; const sy = def.noSlide ? 0 : dy * 110 * slide;
-  let shk = 0; for (const h of def.hits ?? []) { const k = L.prog(local, h, h + 0.4); if (k > 0 && k < 1) shk = Math.max(shk, 22 * (1 - k)); }
+  let shk = 0; for (const h0 of def.hits ?? []) { const h = typeof h0 === 'string' ? f.at(h0) : h0; const k = L.prog(local, h, h + 0.4); if (k > 0 && k < 1) shk = Math.max(shk, 22 * (1 - k)); }
   const camX = get('x') + sx + Math.sin(t * 61) * shk; const camY = get('y') + sy + Math.cos(t * 53) * shk;
   background(s, def, t, camX, camY);
   ctx.save(); ctx.translate(W / 2 + camX, H / 2 + camY); ctx.rotate(get('r')); const z = get('z', 1) + punch; ctx.scale(z, z); ctx.translate(-W / 2, -H / 2);
@@ -114,7 +132,7 @@ function buildAudio(file, from, to) {
   const fx = {}; const sfx = (nm) => (fx[nm] ??= decode(nm === 'clock' ? SLOW_CLOCK : path.join(ASSETS, 'sfx', `${nm}.mp3`), TAIL[nm]));
   timeline.forEach((s, i) => {
     if (i > 0) add(sfx('whoosh'), s.start - 0.12, LEVEL.whoosh * SFX_GAIN * 0.8);
-    for (const [nm, off = 0, m = 1] of SFX[s.id] ?? []) { if (!LEVEL[nm]) throw new Error(`unknown sfx ${nm} in ${s.id}`); const g = LEVEL[nm] * SFX_GAIN * m * (SCALE[nm] ?? 1); if (off >= s.d) continue; if (LOOPY.has(nm)) add(sfx(nm), s.start + off, g, 0, Math.max(0.3, s.d - off), 0, 0.2); else add(sfx(nm), s.start + off, g); }
+    for (const [nm, off0 = 0, m = 1] of SFX[s.id] ?? []) { const off = typeof off0 === 'string' ? (s.atMemo ??= memo(s))(off0, 0) : off0; if (!LEVEL[nm]) throw new Error(`unknown sfx ${nm} in ${s.id}`); const g = LEVEL[nm] * SFX_GAIN * m * (SCALE[nm] ?? 1); if (off >= s.d) continue; if (LOOPY.has(nm)) add(sfx(nm), s.start + off, g, 0, Math.max(0.3, s.d - off), 0, 0.2); else add(sfx(nm), s.start + off, g); }
   });
   for (let i = 0; i < len; i++) { const v = mix[i]; mix[i] = Math.abs(v) > 0.7 ? Math.sign(v) * (0.7 + 0.28 * Math.tanh((Math.abs(v) - 0.7) / 0.28)) : v; }
   const raw = `${file}.f32`; fs.writeFileSync(raw, Buffer.from(mix.buffer));
