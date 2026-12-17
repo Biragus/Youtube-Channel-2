@@ -28,36 +28,58 @@ function body(x, y) {
   c.fillStyle = '#1a1c24'; c.beginPath(); c.moveTo(x - 110, y - 20); c.lineTo(x - 30, y + 160); c.lineTo(x - 190, y + 120); c.closePath(); c.fill(); c.beginPath(); c.moveTo(x + 110, y - 20); c.lineTo(x + 30, y + 160); c.lineTo(x + 190, y + 120); c.closePath(); c.fill();
 }
 // an arm reaching from the shoulder, ending in a hand whose fingers curl over the globe
-// a big gloved hand resting on the globe, fingers together and curled over the edge.
-// local frame: +y points into the globe, the wrist is up at -y; dir mirrors it.
+// a black leather glove resting on the globe, fingers spread.
+// local frame: +y points into the globe, wrist up at -y, +x faces the light (toward the head); dir mirrors it.
 function hand(x, y, rot, dir, sc = 1) {
-  const c = K.ctx(); const GL = '#1c1d24', GL2 = '#121318';
+  const c = K.ctx();
+  // a finger as a chain of phalanges: base point, angle, lengths, widths
+  const finger = (bx, by, ang, lens, w0) => {
+    const pts = [[bx, by]]; let a = ang, px = bx, py = by;
+    lens.forEach((L, i) => { px += Math.sin(a) * L; py += Math.cos(a) * L; pts.push([px, py]); });
+    return { pts, w0 };
+  };
+  const F = [
+    finger(98, -14, 0.30, [78, 56, 40], 78),   // index
+    finger(34, -2, 0.10, [86, 62, 44], 80),    // middle
+    finger(-32, -6, -0.10, [80, 58, 42], 76),  // ring
+    finger(-94, -26, -0.32, [64, 46, 34], 66), // pinky
+  ];
+  // one continuous stroke along the finger (no overlapping caps at the joints), tapering by drawing it twice
+  const strokeChain = (f, wMul, col, off = 0) => {
+    c.strokeStyle = col; c.lineCap = 'round'; c.lineJoin = 'round';
+    const P = f.pts.map((p, i) => { const q = f.pts[Math.min(i + 1, f.pts.length - 1)], r = f.pts[Math.max(i - 1, 0)]; const nx = q[1] - r[1], ny = -(q[0] - r[0]); const nl = Math.hypot(nx, ny) || 1; return [p[0] + nx / nl * off, p[1] + ny / nl * off]; });
+    c.lineWidth = f.w0 * 0.9 * wMul; c.beginPath(); c.moveTo(...P[0]); for (let i = 1; i < P.length - 1; i++) { const m = [(P[i][0] + P[i + 1][0]) / 2, (P[i][1] + P[i + 1][1]) / 2]; c.quadraticCurveTo(P[i][0], P[i][1], m[0], m[1]); } c.lineTo(...P[P.length - 1]); c.stroke();
+  };
   K.at(x, y, sc, () => {
     c.save(); c.scale(dir, 1);
-    c.shadowColor = 'rgba(0,0,0,0.7)'; c.shadowBlur = 50; c.shadowOffsetY = 20;
-    // cuff
-    K.card(-120, -330, 240, 80, '#ece6da', 26);
-    c.fillStyle = '#c9c1b2'; c.fillRect(-120, -262, 240, 12);
-    // thumb, tucked along the inner side
-    c.fillStyle = GL; c.beginPath(); c.ellipse(165, -40, 50, 125, -0.35, 0, Math.PI * 2); c.fill();
-    // back of the hand
-    c.beginPath(); c.moveTo(-130, -255); c.lineTo(120, -255); c.quadraticCurveTo(175, -150, 165, -10);
-    c.lineTo(-165, -10); c.quadraticCurveTo(-170, -150, -130, -255); c.closePath(); c.fill();
-    // four fingers side by side: first joint lies flat, tips curl down out of sight
-    const W = 80, G = 3, X0 = -2 * W - 1.5 * G;
-    for (let i = 0; i < 4; i++) {
-      const fx = X0 + i * (W + G); const len = [190, 225, 215, 175][i];
-      c.fillStyle = GL; K.card(fx, -60, W, len, GL, 38);
-    }
-    c.shadowColor = 'transparent';
-    for (let i = 0; i < 4; i++) { const fx = X0 + i * (W + G); const len = [190, 225, 215, 175][i];
-      c.strokeStyle = GL2; c.lineWidth = 5; c.beginPath(); c.moveTo(fx + 16, len * 0.45); c.quadraticCurveTo(fx + W / 2, len * 0.45 + 8, fx + W - 16, len * 0.45); c.stroke(); }
-    c.restore();
-    // rim light along the knuckles and the outer edge
-    c.save(); c.scale(dir, 1); c.strokeStyle = RIM; c.lineWidth = 6; c.lineCap = 'round';
-    c.beginPath(); c.moveTo(-160, -30); c.quadraticCurveTo(-172, -150, -128, -250); c.stroke();
-    c.strokeStyle = 'rgba(255,90,60,0.35)'; c.lineWidth = 4;
-    for (let i = 0; i < 4; i++) { const fx = X0 + i * (W + G); c.beginPath(); c.moveTo(fx + 14, -20); c.quadraticCurveTo(fx + W / 2, -34, fx + W - 14, -20); c.stroke(); }
+    // contact shadow on the globe
+    c.save(); c.filter = 'blur(18px)'; c.globalAlpha = 0.55; c.translate(-10, 28);
+    c.fillStyle = '#000'; c.beginPath(); c.ellipse(0, -110, 175, 150, 0, 0, Math.PI * 2); c.fill();
+    F.forEach(f => strokeChain(f, 1.05, '#000')); c.restore();
+    // cuff with a fold line
+    const cg = c.createLinearGradient(-130, 0, 130, 0); cg.addColorStop(0, '#9e978a'); cg.addColorStop(0.6, '#f2ede3'); cg.addColorStop(1, '#d8d1c4');
+    K.card(-125, -340, 250, 90, cg, 22); c.fillStyle = 'rgba(0,0,0,0.18)'; c.fillRect(-125, -268, 250, 8);
+    // thumb, angled in toward the centre
+    const T = { pts: [[120, -150], [185, -70], [222, 0]], w0: 74 };
+    strokeChain(T, 1, '#202128'); strokeChain(T, 0.35, 'rgba(255,255,255,0.10)', 16);
+    // back of the hand, shaded leather
+    const hg = c.createLinearGradient(-170, -260, 160, 0); hg.addColorStop(0, '#111217'); hg.addColorStop(0.55, '#22232a'); hg.addColorStop(1, '#30313a');
+    c.fillStyle = hg; c.beginPath(); c.moveTo(-130, -262); c.lineTo(125, -262);
+    c.bezierCurveTo(170, -190, 175, -90, 135, -10); c.bezierCurveTo(60, 20, -60, 10, -128, -20);
+    c.bezierCurveTo(-178, -100, -170, -200, -130, -262); c.closePath(); c.fill();
+    // fingers: base, a shadow side and a specular streak toward the light
+    F.forEach(f => strokeChain(f, 1, '#24252c'));
+    F.forEach(f => strokeChain(f, 0.45, 'rgba(0,0,0,0.35)', -f.w0 * 0.26));
+    F.forEach(f => strokeChain(f, 0.16, 'rgba(255,235,225,0.22)', f.w0 * 0.24));
+    // knuckle bumps and joint creases
+    F.forEach(f => { const [kx, ky] = f.pts[0]; const g = c.createRadialGradient(kx + 8, ky - 8, 2, kx, ky, f.w0 * 0.6); g.addColorStop(0, 'rgba(255,255,255,0.16)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.beginPath(); c.arc(kx, ky, f.w0 * 0.6, 0, Math.PI * 2); c.fill();
+      c.strokeStyle = 'rgba(0,0,0,0.6)'; c.lineWidth = 3; [1, 2].forEach(j => { const [jx, jy] = f.pts[j]; const w = f.w0 * 0.32; c.beginPath(); c.moveTo(jx - w, jy - 4); c.quadraticCurveTo(jx, jy + 6, jx + w, jy - 4); c.stroke(); }); });
+    // tendons and a stitched seam on the back of the glove
+    c.strokeStyle = 'rgba(255,255,255,0.02)'; c.lineWidth = 12; F.forEach(f => { c.beginPath(); c.moveTo(f.pts[0][0] * 0.5, -220); c.quadraticCurveTo(f.pts[0][0] * 0.8, -110, f.pts[0][0], f.pts[0][1] - 20); c.stroke(); });
+    c.setLineDash([10, 9]); c.strokeStyle = 'rgba(255,255,255,0.12)'; c.lineWidth = 3;
+    c.beginPath(); c.moveTo(-100, -240); c.bezierCurveTo(-140, -160, -140, -80, -110, -30); c.stroke(); c.setLineDash([]);
+    // red rim light from the glow behind, on the outer edge
+    c.strokeStyle = RIM; c.lineWidth = 5; c.beginPath(); c.moveTo(-128, -30); c.bezierCurveTo(-176, -110, -168, -200, -128, -258); c.stroke();
     c.restore();
   }, rot);
 }
