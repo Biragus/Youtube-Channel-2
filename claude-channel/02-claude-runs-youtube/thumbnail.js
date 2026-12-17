@@ -8,25 +8,41 @@ const CLAY = '#d97757';
 
 function glow(x, y, r, rgb, a) { const c = K.ctx(); const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(${rgb},${a})`); g.addColorStop(1, `rgba(${rgb},0)`); c.fillStyle = g; c.fillRect(x - r, y - r, 2 * r, 2 * r); }
 
-// the Claude Code mascot, in pixels, unchanged: a blocky body, two tall dark eyes, stubby arms, four legs.
-// The menace comes from the light: red from behind, lit from below, darker at the top.
-const MASCOT = [
-  '..XXXXXXX..',
-  '..XEXXXEX..',
-  '..XEXXXEX..',
-  'XXXXXXXXXXX',
-  'XXXXXXXXXXX',
-  '..XXXXXXX..',
-  '..X.X.X.X..',
-  '..X.X.X.X..',
-];
-function mascot(x, y, cell) {
-  const c = K.ctx(); const w = MASCOT[0].length * cell; const x0 = x - w / 2;
-  const each = (fn) => MASCOT.forEach((row, r) => [...row].forEach((ch, k) => fn(ch, x0 + k * cell, y + r * cell)));
-  c.save(); c.shadowColor = 'rgba(255,40,20,0.85)'; c.shadowBlur = 130; c.fillStyle = CLAY; each((ch, px, py) => { if (ch !== '.') c.fillRect(px, py, cell + 1, cell + 1); }); c.restore();
-  const g = c.createLinearGradient(0, y, 0, y + MASCOT.length * cell); g.addColorStop(0, '#7a2f1e'); g.addColorStop(0.5, CLAY); g.addColorStop(1, '#f08a6e');
-  c.fillStyle = g; each((ch, px, py) => { if (ch !== '.') c.fillRect(px, py, cell + 1, cell + 1); });
-  c.fillStyle = '#120807'; each((ch, px, py) => { if (ch === 'E') c.fillRect(px, py, cell + 1, cell + 1); });
+// the Claude starburst: rays of slightly different lengths with rounded tips
+function claudeMark(x, y, r) {
+  const c = K.ctx(); const lens = [1, 0.82, 0.95, 0.78, 1, 0.86, 0.93, 0.8, 0.98, 0.84, 0.9, 0.79];
+  c.save(); c.translate(x, y); c.rotate(-0.12); c.shadowColor = 'rgba(255,60,30,0.9)'; c.shadowBlur = 90; c.fillStyle = CLAY;
+  lens.forEach((k, i) => { const L = r * k; const w0 = r * 0.07; const w1 = r * 0.1; c.save(); c.rotate((i / 12) * Math.PI * 2); c.beginPath(); c.moveTo(-w0, 0); c.lineTo(-w1, -L + w1); c.arc(0, -L + w1, w1, Math.PI, 0); c.lineTo(w0, 0); c.closePath(); c.fill(); c.restore(); });
+  c.beginPath(); c.arc(0, 0, r * 0.14, 0, Math.PI * 2); c.fill(); c.restore();
+}
+const SUIT = '#0e0f14', RIM = 'rgba(255,50,25,0.75)';
+// shoulders and chest in a dark suit, white collar and a red tie, behind the Earth
+function body(x, y) {
+  const c = K.ctx();
+  const torso = () => { c.beginPath(); c.moveTo(x - 520, y + 760); c.lineTo(x - 500, y + 160); c.quadraticCurveTo(x - 480, y + 30, x - 330, y + 5); c.quadraticCurveTo(x - 200, y - 20, x - 110, y - 20); c.lineTo(x + 110, y - 20); c.quadraticCurveTo(x + 200, y - 20, x + 330, y + 5); c.quadraticCurveTo(x + 480, y + 30, x + 500, y + 160); c.lineTo(x + 520, y + 760); c.closePath(); };
+  c.save(); c.shadowColor = RIM; c.shadowBlur = 70; torso(); c.fillStyle = SUIT; c.fill(); c.restore();
+  torso(); c.strokeStyle = RIM; c.lineWidth = 5; c.stroke();
+  // collar, tie, lapels
+  c.fillStyle = '#e9e4da'; c.beginPath(); c.moveTo(x - 110, y - 20); c.lineTo(x, y + 120); c.lineTo(x + 110, y - 20); c.closePath(); c.fill();
+  c.fillStyle = '#b3121a'; c.beginPath(); c.moveTo(x - 30, y + 30); c.lineTo(x + 30, y + 30); c.lineTo(x + 45, y + 260); c.lineTo(x, y + 320); c.lineTo(x - 45, y + 260); c.closePath(); c.fill();
+  c.fillStyle = '#1a1c24'; c.beginPath(); c.moveTo(x - 110, y - 20); c.lineTo(x - 30, y + 160); c.lineTo(x - 190, y + 120); c.closePath(); c.fill(); c.beginPath(); c.moveTo(x + 110, y - 20); c.lineTo(x + 30, y + 160); c.lineTo(x + 190, y + 120); c.closePath(); c.fill();
+}
+// an arm reaching from the shoulder, ending in a hand whose fingers curl over the globe
+function arm(sx, sy, hx, hy, dir) {
+  const c = K.ctx();
+  c.save(); c.lineCap = 'round'; c.shadowColor = RIM; c.shadowBlur = 40;
+  c.strokeStyle = SUIT; c.lineWidth = 130; c.beginPath(); c.moveTo(sx, sy); c.lineTo(hx, hy - 70); c.stroke(); c.restore();
+  // cuff
+  K.at(hx, hy - 60, 1, () => { K.card(-80, -30, 160, 60, '#e9e4da', 20); }, dir * 0.5);
+  // gloved hand: palm and four fingers bending down over the edge
+  K.at(hx, hy, 1, () => {
+    c.save(); c.shadowColor = 'rgba(0,0,0,0.6)'; c.shadowBlur = 30;
+    K.card(-90, -60, 180, 130, '#1b1c22', 60);
+    for (let i = 0; i < 4; i++) K.card(-88 + i * 46, 20, 40, 130 - Math.abs(i - 1.5) * 18, '#1b1c22', 20);
+    K.card(dir > 0 ? -130 : 70, -30, 60, 110, '#1b1c22', 30);
+    c.restore();
+    c.strokeStyle = RIM; c.lineWidth = 4; c.beginPath(); c.moveTo(-80, -50); c.quadraticCurveTo(0, -80, 80, -50); c.stroke();
+  }, dir * 0.45);
 }
 
 // the Earth: ocean, continents, a soft terminator and an atmosphere rim
@@ -58,13 +74,14 @@ function playButton(x, y, w) {
 
 render(path.join(__dirname, 'out', 'thumbnail.png'), () => {
   const c = K.ctx();
-  K.bg('#3d0806', '#030202', 960, 360, 1250);
-  glow(960, 330, 760, '255,30,10', 0.4);
-  mascot(960, 70, 86);
-  earth(960, 1150, 640);
-  // the red light falls on the top of the world
-  c.save(); c.beginPath(); c.arc(960, 1150, 640, 0, Math.PI * 2); c.clip(); const rg = c.createLinearGradient(0, 510, 0, 900); rg.addColorStop(0, 'rgba(255,40,20,0.45)'); rg.addColorStop(1, 'rgba(255,40,20,0)'); c.fillStyle = rg; c.fillRect(300, 500, 1320, 420); c.restore();
-  playButton(960, 810, 430);
-  // vignette
-  const v = c.createRadialGradient(960, 540, 500, 960, 540, 1150); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,0.7)'); c.fillStyle = v; c.fillRect(0, 0, 1920, 1080);
+  K.bg('#3d0806', '#030202', 960, 300, 1250);
+  glow(960, 260, 700, '255,30,10', 0.45);
+  body(960, 430);
+  claudeMark(960, 230, 210);
+  const EX = 960, EY = 1290, ER = 620;
+  earth(EX, EY, ER);
+  c.save(); c.beginPath(); c.arc(EX, EY, ER, 0, Math.PI * 2); c.clip(); const rg = c.createLinearGradient(0, EY - ER, 0, EY - ER + 380); rg.addColorStop(0, 'rgba(255,40,20,0.5)'); rg.addColorStop(1, 'rgba(255,40,20,0)'); c.fillStyle = rg; c.fillRect(EX - ER, EY - ER, 2 * ER, 400); c.restore();
+  playButton(960, 920, 360);
+  arm(500, 560, 580, 830, 1); arm(1420, 560, 1340, 830, -1);
+  const v = c.createRadialGradient(960, 540, 520, 960, 540, 1150); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,0.7)'); c.fillStyle = v; c.fillRect(0, 0, 1920, 1080);
 });
