@@ -28,21 +28,38 @@ function body(x, y) {
   c.fillStyle = '#1a1c24'; c.beginPath(); c.moveTo(x - 110, y - 20); c.lineTo(x - 30, y + 160); c.lineTo(x - 190, y + 120); c.closePath(); c.fill(); c.beginPath(); c.moveTo(x + 110, y - 20); c.lineTo(x + 30, y + 160); c.lineTo(x + 190, y + 120); c.closePath(); c.fill();
 }
 // an arm reaching from the shoulder, ending in a hand whose fingers curl over the globe
-function arm(sx, sy, hx, hy, dir) {
-  const c = K.ctx();
-  c.save(); c.lineCap = 'round'; c.shadowColor = RIM; c.shadowBlur = 40;
-  c.strokeStyle = SUIT; c.lineWidth = 130; c.beginPath(); c.moveTo(sx, sy); c.lineTo(hx, hy - 70); c.stroke(); c.restore();
-  // cuff
-  K.at(hx, hy - 60, 1, () => { K.card(-80, -30, 160, 60, '#e9e4da', 20); }, dir * 0.5);
-  // gloved hand: palm and four fingers bending down over the edge
-  K.at(hx, hy, 1, () => {
-    c.save(); c.shadowColor = 'rgba(0,0,0,0.6)'; c.shadowBlur = 30;
-    K.card(-90, -60, 180, 130, '#1b1c22', 60);
-    for (let i = 0; i < 4; i++) K.card(-88 + i * 46, 20, 40, 130 - Math.abs(i - 1.5) * 18, '#1b1c22', 20);
-    K.card(dir > 0 ? -130 : 70, -30, 60, 110, '#1b1c22', 30);
+// a big gloved hand resting on the globe, fingers together and curled over the edge.
+// local frame: +y points into the globe, the wrist is up at -y; dir mirrors it.
+function hand(x, y, rot, dir) {
+  const c = K.ctx(); const GL = '#1c1d24', GL2 = '#121318';
+  K.at(x, y, 1, () => {
+    c.save(); c.scale(dir, 1);
+    c.shadowColor = 'rgba(0,0,0,0.7)'; c.shadowBlur = 50; c.shadowOffsetY = 20;
+    // cuff
+    K.card(-120, -330, 240, 80, '#ece6da', 26);
+    c.fillStyle = '#c9c1b2'; c.fillRect(-120, -262, 240, 12);
+    // thumb, tucked along the inner side
+    c.fillStyle = GL; c.beginPath(); c.ellipse(165, -40, 50, 125, -0.35, 0, Math.PI * 2); c.fill();
+    // back of the hand
+    c.beginPath(); c.moveTo(-130, -255); c.lineTo(120, -255); c.quadraticCurveTo(175, -150, 165, -10);
+    c.lineTo(-165, -10); c.quadraticCurveTo(-170, -150, -130, -255); c.closePath(); c.fill();
+    // four fingers side by side: first joint lies flat, tips curl down out of sight
+    const W = 80, G = 3, X0 = -2 * W - 1.5 * G;
+    for (let i = 0; i < 4; i++) {
+      const fx = X0 + i * (W + G); const len = [190, 225, 215, 175][i];
+      c.fillStyle = GL; K.card(fx, -60, W, len, GL, 38);
+    }
+    c.shadowColor = 'transparent';
+    for (let i = 0; i < 4; i++) { const fx = X0 + i * (W + G); const len = [190, 225, 215, 175][i];
+      c.strokeStyle = GL2; c.lineWidth = 5; c.beginPath(); c.moveTo(fx + 16, len * 0.45); c.quadraticCurveTo(fx + W / 2, len * 0.45 + 8, fx + W - 16, len * 0.45); c.stroke(); }
     c.restore();
-    c.strokeStyle = RIM; c.lineWidth = 4; c.beginPath(); c.moveTo(-80, -50); c.quadraticCurveTo(0, -80, 80, -50); c.stroke();
-  }, dir * 0.45);
+    // rim light along the knuckles and the outer edge
+    c.save(); c.scale(dir, 1); c.strokeStyle = RIM; c.lineWidth = 6; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(-160, -30); c.quadraticCurveTo(-172, -150, -128, -250); c.stroke();
+    c.strokeStyle = 'rgba(255,90,60,0.35)'; c.lineWidth = 4;
+    for (let i = 0; i < 4; i++) { const fx = X0 + i * (W + G); c.beginPath(); c.moveTo(fx + 14, -20); c.quadraticCurveTo(fx + W / 2, -34, fx + W - 14, -20); c.stroke(); }
+    c.restore();
+  }, rot);
 }
 
 // the Earth: ocean, continents, a soft terminator and an atmosphere rim
@@ -82,6 +99,6 @@ render(path.join(__dirname, 'out', 'thumbnail.png'), () => {
   earth(EX, EY, ER);
   c.save(); c.beginPath(); c.arc(EX, EY, ER, 0, Math.PI * 2); c.clip(); const rg = c.createLinearGradient(0, EY - ER, 0, EY - ER + 380); rg.addColorStop(0, 'rgba(255,40,20,0.5)'); rg.addColorStop(1, 'rgba(255,40,20,0)'); c.fillStyle = rg; c.fillRect(EX - ER, EY - ER, 2 * ER, 400); c.restore();
   playButton(960, 920, 360);
-  arm(500, 560, 580, 830, 1); arm(1420, 560, 1340, 830, -1);
+  hand(470, 830, -0.38, 1); hand(1450, 830, 0.38, -1);
   const v = c.createRadialGradient(960, 540, 520, 960, 540, 1150); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,0.7)'); c.fillStyle = v; c.fillRect(0, 0, 1920, 1080);
 });
