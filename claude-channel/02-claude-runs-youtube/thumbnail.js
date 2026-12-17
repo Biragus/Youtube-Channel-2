@@ -1,5 +1,5 @@
 // Thumbnail for video 02 -> out/thumbnail.png ("Claude Runs YouTube"), from the owner's sketch:
-// the Claude Code mascot's big orange head peeking out from behind the Earth, with the YouTube play button on the globe.
+// the Claude Code mascot (pixel style) peeking out from behind the Earth, with the YouTube play button on the globe.
 const path = require('path');
 const K = require('../../engine/kit');
 const { render } = require('../../engine/thumb');
@@ -8,12 +8,23 @@ const CLAY = '#d97757';
 
 function glow(x, y, r, rgb, a) { const c = K.ctx(); const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(${rgb},${a})`); g.addColorStop(1, `rgba(${rgb},0)`); c.fillStyle = g; c.fillRect(x - r, y - r, 2 * r, 2 * r); }
 
-// the mascot's head: a blocky orange slab with two tall dark eyes
-function head(x, y, w, h) {
-  const c = K.ctx();
-  c.save(); c.shadowColor = 'rgba(217,119,87,0.8)'; c.shadowBlur = 120; K.card(x - w / 2, y, w, h, CLAY, 26); c.restore();
-  const g = c.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, 'rgba(255,255,255,0.12)'); g.addColorStop(1, 'rgba(0,0,0,0.15)'); K.card(x - w / 2, y, w, h, g, 26);
-  for (const ex of [-0.25, 0.25]) K.card(x + ex * w - 48, y + h * 0.28, 96, 190, '#1c1412', 18);
+// the Claude Code mascot, in pixels: a blocky body, two tall dark eyes, stubby arms out to the sides, four legs
+const MASCOT = [
+  '..XXXXXXX..',
+  '..XEXXXEX..',
+  '..XEXXXEX..',
+  'XXXXXXXXXXX',
+  'XXXXXXXXXXX',
+  '..XXXXXXX..',
+  '..X.X.X.X..',
+  '..X.X.X.X..',
+];
+function mascot(x, y, cell) {
+  const c = K.ctx(); const w = MASCOT[0].length * cell; const x0 = x - w / 2;
+  const each = (fn) => MASCOT.forEach((row, r) => [...row].forEach((ch, k) => fn(ch, x0 + k * cell, y + r * cell)));
+  c.save(); c.shadowColor = 'rgba(217,119,87,0.85)'; c.shadowBlur = 110; c.fillStyle = CLAY; each((ch, px, py) => { if (ch !== '.') c.fillRect(px, py, cell + 1, cell + 1); }); c.restore();
+  c.fillStyle = CLAY; each((ch, px, py) => { if (ch !== '.') c.fillRect(px, py, cell + 1, cell + 1); });
+  c.fillStyle = '#1c1412'; each((ch, px, py) => { if (ch === 'E') c.fillRect(px, py, cell + 1, cell + 1); });
 }
 
 // the Earth: ocean, continents, a soft terminator and an atmosphere rim
@@ -45,7 +56,7 @@ function playButton(x, y, w) {
 
 render(path.join(__dirname, 'out', 'thumbnail.png'), () => {
   K.bg('#14100e', '#030304', 960, 400, 1300);
-  head(960, 110, 860, 620);
+  mascot(960, 80, 84);
   earth(960, 1130, 640);
   playButton(960, 790, 440);
 });
