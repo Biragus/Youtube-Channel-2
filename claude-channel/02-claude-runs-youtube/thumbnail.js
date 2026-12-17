@@ -30,9 +30,9 @@ function body(x, y) {
 // an arm reaching from the shoulder, ending in a hand whose fingers curl over the globe
 // a big gloved hand resting on the globe, fingers together and curled over the edge.
 // local frame: +y points into the globe, the wrist is up at -y; dir mirrors it.
-function hand(x, y, rot, dir) {
+function hand(x, y, rot, dir, sc = 1) {
   const c = K.ctx(); const GL = '#1c1d24', GL2 = '#121318';
-  K.at(x, y, 1, () => {
+  K.at(x, y, sc, () => {
     c.save(); c.scale(dir, 1);
     c.shadowColor = 'rgba(0,0,0,0.7)'; c.shadowBlur = 50; c.shadowOffsetY = 20;
     // cuff
@@ -99,6 +99,6 @@ render(path.join(__dirname, 'out', 'thumbnail.png'), () => {
   earth(EX, EY, ER);
   c.save(); c.beginPath(); c.arc(EX, EY, ER, 0, Math.PI * 2); c.clip(); const rg = c.createLinearGradient(0, EY - ER, 0, EY - ER + 380); rg.addColorStop(0, 'rgba(255,40,20,0.5)'); rg.addColorStop(1, 'rgba(255,40,20,0)'); c.fillStyle = rg; c.fillRect(EX - ER, EY - ER, 2 * ER, 400); c.restore();
   playButton(960, 920, 360);
-  hand(560, 760, -0.45, 1); hand(1360, 760, 0.45, -1);
+  hand(560, 900, -0.45, 1, 0.75); hand(1360, 900, 0.45, -1, 0.75);
   const v = c.createRadialGradient(960, 540, 520, 960, 540, 1150); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,0.7)'); c.fillStyle = v; c.fillRect(0, 0, 1920, 1080);
 });
