@@ -95,10 +95,10 @@ render(path.join(__dirname, 'out', 'thumbnail.png'), () => {
   glow(960, 260, 700, '255,30,10', 0.45);
   body(960, 430);
   claudeMark(960, 230, 210);
-  const EX = 960, EY = 1290, ER = 620;
+  const EX = 960, EY = 1580, ER = 920;
   earth(EX, EY, ER);
   c.save(); c.beginPath(); c.arc(EX, EY, ER, 0, Math.PI * 2); c.clip(); const rg = c.createLinearGradient(0, EY - ER, 0, EY - ER + 380); rg.addColorStop(0, 'rgba(255,40,20,0.5)'); rg.addColorStop(1, 'rgba(255,40,20,0)'); c.fillStyle = rg; c.fillRect(EX - ER, EY - ER, 2 * ER, 400); c.restore();
   playButton(960, 920, 360);
-  hand(470, 830, -0.38, 1); hand(1450, 830, 0.38, -1);
+  hand(560, 760, -0.45, 1); hand(1360, 760, 0.45, -1);
   const v = c.createRadialGradient(960, 540, 520, 960, 540, 1150); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,0.7)'); c.fillStyle = v; c.fillRect(0, 0, 1920, 1080);
 });
