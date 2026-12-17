@@ -8,23 +8,35 @@ const CLAY = '#d97757';
 
 function glow(x, y, r, rgb, a) { const c = K.ctx(); const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(${rgb},${a})`); g.addColorStop(1, `rgba(${rgb},0)`); c.fillStyle = g; c.fillRect(x - r, y - r, 2 * r, 2 * r); }
 
-// the Claude Code mascot, in pixels: a blocky body, two tall dark eyes, stubby arms out to the sides, four legs
+// the Claude Code mascot, in pixels, gone evil: slanted red eyes, a toothy grin, hands clutching the globe.
+// X body, R glowing eye, D mouth, T tooth. Rows from 8 down are the hands, drawn again in front of the Earth.
 const MASCOT = [
-  '..XXXXXXX..',
-  '..XEXXXEX..',
-  '..XEXXXEX..',
-  'XXXXXXXXXXX',
-  'XXXXXXXXXXX',
-  '..XXXXXXX..',
-  '..X.X.X.X..',
-  '..X.X.X.X..',
+  '...XXXXXXXXX...',
+  '...XXXXXXXXX...',
+  '...XRXXXXXRX...',
+  '...XRRXXXRRX...',
+  '...XRRXXXRRX...',
+  '...XXXXXXXXX...',
+  'XXXXDTDTDTDXXXX',
+  'XXXXDDDDDDDXXXX',
+  'XX.XXXXXXXXX.XX',
+  'XX.XXXXXXXXX.XX',
+  'XX...........XX',
+  'XX...........XX',
 ];
-function mascot(x, y, cell) {
+function mascot(x, y, cell, fromRow = 0) {
   const c = K.ctx(); const w = MASCOT[0].length * cell; const x0 = x - w / 2;
-  const each = (fn) => MASCOT.forEach((row, r) => [...row].forEach((ch, k) => fn(ch, x0 + k * cell, y + r * cell)));
-  c.save(); c.shadowColor = 'rgba(217,119,87,0.85)'; c.shadowBlur = 110; c.fillStyle = CLAY; each((ch, px, py) => { if (ch !== '.') c.fillRect(px, py, cell + 1, cell + 1); }); c.restore();
-  c.fillStyle = CLAY; each((ch, px, py) => { if (ch !== '.') c.fillRect(px, py, cell + 1, cell + 1); });
-  c.fillStyle = '#1c1412'; each((ch, px, py) => { if (ch === 'E') c.fillRect(px, py, cell + 1, cell + 1); });
+  const each = (fn) => MASCOT.forEach((row, r) => { if (r >= fromRow) [...row].forEach((ch, k) => fn(ch, x0 + k * cell, y + r * cell, k)); });
+  const keep = (ch, k) => ch !== '.' && (fromRow === 0 || k < 2 || k > 12);
+  if (!fromRow) { c.save(); c.shadowColor = 'rgba(255,40,20,0.8)'; c.shadowBlur = 120; c.fillStyle = CLAY; each((ch, px, py, k) => { if (keep(ch, k)) c.fillRect(px, py, cell + 1, cell + 1); }); c.restore(); }
+  // lit from below in red: darker at the top
+  const g = c.createLinearGradient(0, y, 0, y + MASCOT.length * cell); g.addColorStop(0, '#8f3b25'); g.addColorStop(0.55, CLAY); g.addColorStop(1, '#e8826a');
+  c.fillStyle = g; each((ch, px, py, k) => { if (keep(ch, k)) c.fillRect(px, py, cell + 1, cell + 1); });
+  if (fromRow) { c.fillStyle = '#fff1dc'; for (const k of [0, 13]) for (let i = 0; i < 3; i++) { const cx = x0 + k * cell + 10 + i * (cell * 2 - 20) / 2; const cy = y + 12 * cell; c.beginPath(); c.moveTo(cx - 12, cy - 2); c.lineTo(cx + 12, cy - 2); c.lineTo(cx, cy + 30); c.closePath(); c.fill(); } return; }
+  c.fillStyle = '#140807'; each((ch, px, py) => { if (ch === 'D' || ch === 'T') c.fillRect(px, py, cell + 1, cell + 1); });
+  c.fillStyle = '#fff1dc'; each((ch, px, py) => { if (ch === 'T') { c.beginPath(); c.moveTo(px + 4, py); c.lineTo(px + cell - 4, py); c.lineTo(px + cell / 2, py + cell * 0.85); c.closePath(); c.fill(); } });
+  c.save(); c.shadowColor = '#ff2a1a'; c.shadowBlur = 60; c.fillStyle = '#ff2a1a'; each((ch, px, py) => { if (ch === 'R') c.fillRect(px, py, cell + 1, cell + 1); }); c.restore();
+  c.fillStyle = '#ffe2c8'; for (const k of [5, 9]) c.fillRect(x0 + k * cell + cell * 0.3, y + 4 * cell + cell * 0.25, cell * 0.4, cell * 0.4); // pupils, low and inward
 }
 
 // the Earth: ocean, continents, a soft terminator and an atmosphere rim
@@ -55,8 +67,15 @@ function playButton(x, y, w) {
 }
 
 render(path.join(__dirname, 'out', 'thumbnail.png'), () => {
-  K.bg('#14100e', '#030304', 960, 400, 1300);
-  mascot(960, 80, 84);
-  earth(960, 1130, 640);
-  playButton(960, 790, 440);
+  const c = K.ctx();
+  K.bg('#3d0806', '#030202', 960, 360, 1250);
+  glow(960, 330, 760, '255,30,10', 0.4);
+  mascot(960, 40, 62);
+  earth(960, 1150, 640);
+  // the red light falls on the top of the world
+  c.save(); c.beginPath(); c.arc(960, 1150, 640, 0, Math.PI * 2); c.clip(); const rg = c.createLinearGradient(0, 510, 0, 900); rg.addColorStop(0, 'rgba(255,40,20,0.45)'); rg.addColorStop(1, 'rgba(255,40,20,0)'); c.fillStyle = rg; c.fillRect(300, 500, 1320, 420); c.restore();
+  mascot(960, 40, 62, 8);
+  playButton(960, 810, 430);
+  // vignette
+  const v = c.createRadialGradient(960, 540, 500, 960, 540, 1150); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,0.7)'); c.fillStyle = v; c.fillRect(0, 0, 1920, 1080);
 });
