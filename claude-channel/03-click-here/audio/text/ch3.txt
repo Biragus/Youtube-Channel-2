@@ -1,0 +1,21 @@
+The best part?
+
+Claude Code made this whole video. The final render took about ten minutes.
+
+Not just the script. The stickman. The charts. The camera moves. The timing. The words that pop up on screen.
+
+There is no editing software here. No animation program. No stock footage.
+
+Every single frame you're watching was drawn with code, and I didn't write a single line of it.
+
+I just told Claude what I wanted, in plain English. It wrote the code, ran it, looked at the result, and fixed what was wrong.
+
+When something looked off, I said so, and Claude fixed it. Over and over, until it looked right.
+
+The voice you're hearing and the music behind it came from ElevenLabs, which plugs right into Claude Code.
+
+A few years ago, a video like this needed a writer, an animator and an editor. Now it needs one person and a good description.
+
+And it's getting easier for everybody, every single month.
+
+Which is exactly why I want to show you how it works, before everybody else figures it out.

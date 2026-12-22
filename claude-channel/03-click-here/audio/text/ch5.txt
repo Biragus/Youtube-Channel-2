@@ -1,0 +1,59 @@
+Now, the style. This is where the real work is, and where most people quit way too early.
+
+Here is the truth. Your first attempt will not look the way you want. Your second probably won't either.
+
+It took me several rounds to land on this look. That is not a flaw. That is the process.
+
+On this channel alone, I got the wrong character, text that showed up too early, and hands that looked like blobs.
+
+Claude cannot read your mind. It can only read what you tell it. So the more detailed you are, the closer it gets.
+
+Compare these two requests.
+
+Make it look cool. That gives Claude almost nothing to work with.
+
+Now this one. A dark navy background, with a faint grid that drifts slowly behind everything.
+
+One character. A simple stickman in a blue blazer, with sleepy, happy eyes and no eyebrows.
+
+Bold white text that pops in exactly when the voice says the word, with a soft orange glow on the important ones.
+
+On every shot, the camera slowly pushes in or drifts sideways. And every cut gets a quick slide and a whoosh.
+
+That second request is a style. Claude can build it, and it can build it the same way, every single time.
+
+So when you describe a style, go through it piece by piece.
+
+Colors. Pick two or three and stick to them. Dark or bright. Warm or cool.
+
+Characters. What they look like, what they wear, how they move, and what their face does.
+
+Text. How big it is, which font, how often it shows up, and how it comes in.
+
+Motion. How the camera moves, how fast things appear, and what happens on every cut.
+
+And sound. Which effects, how loud they are, and how far under the voice the music sits.
+
+Then watch the result, and react to it like a movie director.
+
+Don't just say, this is bad. Say exactly what is wrong, and what you want instead.
+
+The text shows up too early. Make it pop in right when I say the word.
+
+The hands look like they are floating. Put them on the globe, and spread the fingers.
+
+The effects are too loud. Bring every sound down, and keep the music well under the voice.
+
+Every one of those is a real note I gave while making my videos. And every single one made it better.
+
+If you can't find the words, show it instead. Give Claude a screenshot of a style you like, or a quick sketch.
+
+For one of my thumbnails, I drew a rough sketch, sent it over, and Claude rebuilt it.
+
+And here is the trick that saves the most time. Once you love the look, ask Claude to write it down.
+
+Have it save a style guide in your folder. The colors, the character, the sound levels, everything you agreed on.
+
+On the next video, Claude reads that file first, and your new video looks like it belongs to the same channel from the very first try.
+
+That's how you go from many rounds of fixing, to almost none.

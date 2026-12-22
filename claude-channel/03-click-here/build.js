@@ -143,7 +143,7 @@ const SCALE = { counter: 1 / 5, paper: 1 / 5, chime: 1 / 5, send: 1 / 5, typing:
 const LOOPY = new Set(['pen', 'typing', 'crowd', 'counter', 'clock']); const TAIL = { boom: 'aecho=0.8:0.7:90|180:0.45|0.3', slam: 'aecho=0.8:0.7:90|180:0.45|0.3' };
 // [track, first chapter, last chapter, volume]: each track compressed and levelled first, about 11 dB under the voice
 // Tracks generated for this video (audio/music): curious open, focused tutorial, building montage, warm close.
-const MUSIC = []; // generated once the voice is approved
+const MUSIC = [['m1-open', 1, 2, 0.22], ['m2-focus', 3, 4, 0.22], ['m3-build', 5, 6, 0.22], ['m4-close', 7, 7, 0.23]]; // same tracks as video 02
 function decode(file, filter) {
   const a = ['-loglevel', 'error', '-i', file]; if (filter) a.push('-af', filter);
   const r = spawnSync('ffmpeg', [...a, '-f', 'f32le', '-ac', '2', '-ar', String(SR), '-'], { maxBuffer: 1 << 30 });

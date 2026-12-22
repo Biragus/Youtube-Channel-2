@@ -1,0 +1,21 @@
+Here's how it works.
+
+You need a computer, a Claude subscription, and Claude Code, which works inside a folder on your computer.
+
+Claude Code comes with the paid Claude plans. You install it once, and there is no editing software to buy.
+
+Make an empty folder. Open Claude Code inside it. And just start talking.
+
+Tell it what the video is about. Paste in your script, or ask it to write one with you.
+
+Then ask for the visuals. Something like, make an animated video for this script, one shot for every sentence.
+
+Claude writes a small program that draws every frame, like a flip book. Thirty drawings for every second of video.
+
+Then it stitches all those frames into a real video file, ready to upload.
+
+The first time you watch it play, it honestly feels like magic.
+
+And then you look closer, and you realize it looks nothing like the video you had in your head.
+
+That's normal. That's step one.

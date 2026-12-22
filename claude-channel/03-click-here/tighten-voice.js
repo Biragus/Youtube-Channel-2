@@ -2,7 +2,7 @@
 // Only true silence (quieter than -45 dB for over MAX seconds) is shortened: half of MAX is kept on each side of
 // the cut, so word endings and breaths into the next word are never touched.
 const fs = require('fs'); const path = require('path'); const { spawnSync, execFileSync } = require('child_process');
-const SPEED = 1.1; const MAX = 0.4; const SR = 44100;
+const SPEED = 1.07; const MAX = 0.4; const SR = 44100;
 const IN = path.join(__dirname, 'audio', 'voice'); const OUT = path.join(__dirname, 'audio', 'voice-fast'); fs.mkdirSync(OUT, { recursive: true });
 for (const f of fs.readdirSync(IN).filter((x) => x.endsWith('.mp3')).sort()) {
   const r = spawnSync('ffmpeg', ['-loglevel', 'error', '-i', path.join(IN, f), '-af', `atempo=${SPEED}`, '-f', 'f32le', '-ac', '1', '-ar', String(SR), '-'], { maxBuffer: 1 << 30 });
