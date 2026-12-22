@@ -124,12 +124,13 @@ function drawFrame(t) {
 // the full picture is split between 4 processes and joined without re-encoding
 async function render(file, from, to) {
   const N = 4; const total = Math.round((to - from) * FPS); const parts = [...Array(N).keys()].map((i) => ({ a: Math.floor((total * i) / N), b: Math.floor((total * (i + 1)) / N), f: `${file}.${i}.mp4` }));
-  await Promise.all(parts.map((p) => new Promise((ok, no) => { const c = spawn(process.execPath, [__filename, ...args, '--seg', `${from}:${p.a}:${p.b}`, '--seg-out', p.f], { stdio: ['ignore', 'ignore', 'inherit'] }); c.on('close', (code) => (code ? no(new Error(`segment failed: ${p.f}`)) : ok())); })));
-  const list = `${file}.txt`; fs.writeFileSync(list, parts.map((p) => `file '${p.f}'`).join('\n')); execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', list, '-c', 'copy', '-movflags', '+faststart', file]); [list, ...parts.map((p) => p.f)].forEach((x) => fs.unlinkSync(x));
+  const plan = `${file}.plan.txt`; fs.writeFileSync(plan, JSON.stringify(timeline.map(({ cut, beat, frames }) => ({ cut, beat, frames }))));
+  await Promise.all(parts.map((p) => new Promise((ok, no) => { const c = spawn(process.execPath, ['--expose-gc', __filename, ...args, '--seg', `${from}:${p.a}:${p.b}`, '--seg-out', p.f, '--plan', plan], { stdio: ['ignore', 'ignore', 'inherit'] }); c.on('close', (code) => (code ? no(new Error(`segment failed: ${p.f}`)) : ok())); })));
+  const list = `${file}.txt`; fs.writeFileSync(list, parts.map((p) => `file '${p.f}'`).join('\n')); execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', list, '-c', 'copy', '-movflags', '+faststart', file]); [list, plan, ...parts.map((p) => p.f)].forEach((x) => fs.unlinkSync(x));
 }
 async function renderSeg(file, from, fa, fb) {
   const ff = spawn('ffmpeg', ['-loglevel', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgba', '-s', `${W}x${H}`, '-r', String(FPS), '-i', '-', '-c:v', 'libx264', '-crf', '23', '-preset', 'veryfast', '-threads', '2', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', file], { stdio: ['pipe', 'inherit', 'inherit'] });
-  for (let i = fa; i < fb; i++) { drawFrame(from + i / FPS); if (!ff.stdin.write(canvas.data())) await new Promise((r) => ff.stdin.once('drain', r)); }
+  for (let i = fa; i < fb; i++) { drawFrame(from + i / FPS); if (!ff.stdin.write(canvas.data())) await new Promise((r) => ff.stdin.once('drain', r)); if (i % 6 === 0) global.gc?.(); } // each frame is an 8 MB buffer outside the heap, which node would otherwise let pile up to gigabytes
   ff.stdin.end(); await new Promise((r) => ff.on('close', r));
 }
 
@@ -171,7 +172,8 @@ function buildAudio(file, from, to) {
 
 async function main() {
   fs.mkdirSync(OUT, { recursive: true });
-  survey();
+  // the render workers reuse the survey made by the main process
+  const plan = opt('--plan'); if (plan) JSON.parse(fs.readFileSync(plan, 'utf8')).forEach((p, i) => Object.assign(timeline[i], p)); else survey();
   if (opt('--seg')) { const [f0, a, b] = opt('--seg').split(':').map(Number); await renderSeg(opt('--seg-out'), f0, a, b); return; }
   const mmss = (t) => `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, '0')}`;
   console.log(`${timeline.length} shots, ${mmss(END)}`);

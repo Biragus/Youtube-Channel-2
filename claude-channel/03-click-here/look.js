@@ -15,8 +15,12 @@ const rgba = (h, a) => { const c = hex(h) ?? [255, 138, 61]; return `rgba(${c.jo
 function noiseTile(size, amp, seed) { const c = createCanvas(size, size); const x = c.getContext('2d'); const d = x.createImageData(size, size); let s = seed * 7919 + 1; const r = () => { s = (s * 16807) % 2147483647; return s / 2147483647; }; for (let i = 0; i < d.data.length; i += 4) { const v = 128 + (r() + r() - 1) * amp; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; } x.putImageData(d, 0, 0); return c; }
 const MATTE = noiseTile(256, 90, 3); const GRAIN = [1, 2, 3].map((i) => noiseTile(512, 110, i));
 
+const PAT = new Map(); // patterns are made once: a new one per card piles up gigabytes
+const pattern = (c, img) => { if (!PAT.has(img)) PAT.set(img, c.createPattern(img, 'repeat')); return PAT.get(img); };
+
 // ---- materials ------------------------------------------------------------------
 K.card = function card(x, y, w, h, fill, r = 28, stroke, lw = 8) {
+  if (K.surveying) { base.card(x, y, w, h, fill, r, stroke, lw); return; }
   const c = K.ctx(); const col = typeof fill === 'string' ? hex(fill) : null;
   if (typeof fill === 'string' && /^rgba\(0,\s*0,\s*0/.test(fill) && w > 120 && h > 80) { c.save(); c.shadowColor = 'rgba(0,0,0,0.55)'; c.shadowBlur = 46; c.shadowOffsetY = 18; base.card(x, y, w, h, 'rgba(0,0,0,0.3)', r); c.restore(); return; }
   if (!col || w < 50 || h < 34) { base.card(x, y, w, h, fill, r, stroke, lw); return; }
@@ -24,7 +28,7 @@ K.card = function card(x, y, w, h, fill, r = 28, stroke, lw = 8) {
   c.save(); if (stroke && hex(stroke) && lum(hex(stroke)) > 0.35) { c.shadowColor = stroke; c.shadowBlur = 26; } base.card(x, y, w, h, g, r, stroke, stroke ? Math.max(3, lw * 0.75) : lw); c.restore();
   if (w < 90 || h < 60) return;
   c.save(); c.beginPath(); c.roundRect(x, y, w, h, r); c.clip();
-  c.globalAlpha *= dark ? 0.16 : 0.12; c.globalCompositeOperation = 'overlay'; c.fillStyle = c.createPattern(MATTE, 'repeat'); c.fillRect(x, y, w, h); c.restore();
+  c.globalAlpha *= dark ? 0.16 : 0.12; c.globalCompositeOperation = 'overlay'; c.fillStyle = pattern(c, MATTE); c.fillRect(x, y, w, h); c.restore();
   // light catching the top edge, and a broad diagonal sheen
   c.save(); c.beginPath(); c.roundRect(x, y, w, h, r); c.clip(); const s = c.createLinearGradient(x, y, x + w * 0.7, y + h); s.addColorStop(0, `rgba(255,255,255,${dark ? 0.1 : 0.22})`); s.addColorStop(0.38, `rgba(255,255,255,${dark ? 0.025 : 0.05})`); s.addColorStop(0.385, 'rgba(255,255,255,0)'); c.fillStyle = s; c.fillRect(x, y, w, h);
   const e = c.createLinearGradient(0, y, 0, y + Math.min(h, 60)); e.addColorStop(0, `rgba(255,255,255,${dark ? 0.35 : 0.6})`); e.addColorStop(1, 'rgba(255,255,255,0)'); c.strokeStyle = e; c.lineWidth = 3; c.beginPath(); c.roundRect(x + 3, y + 3, w - 6, h - 6, Math.max(2, r - 3)); c.stroke(); c.restore();
@@ -96,6 +100,6 @@ function finish(c, canvas, frame) {
   s2.globalCompositeOperation = 'copy'; s2.filter = 'brightness(0.75) contrast(1.7) blur(7px)'; s2.drawImage(small, 0, 0); s2.filter = 'none';
   c.save(); c.globalCompositeOperation = 'screen'; c.globalAlpha = 0.3; c.imageSmoothingEnabled = true; c.drawImage(small2, 0, 0, W, H); c.restore();
   const v = c.createRadialGradient(W / 2, H / 2, H * 0.5, W / 2, H / 2, H * 1.1); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,0.42)'); c.fillStyle = v; c.fillRect(0, 0, W, H);
-  c.save(); c.globalCompositeOperation = 'overlay'; c.globalAlpha = 0.07; const g = GRAIN[Math.floor(frame / 2) % 3]; const ox = Math.floor(rnd(Math.floor(frame / 2)) * 400); c.translate(-ox, -ox); c.fillStyle = c.createPattern(g, 'repeat'); c.fillRect(0, 0, W + 512, H + 512); c.restore();
+  c.save(); c.globalCompositeOperation = 'overlay'; c.globalAlpha = 0.07; const g = GRAIN[Math.floor(frame / 2) % 3]; const ox = Math.floor(rnd(Math.floor(frame / 2)) * 400); c.translate(-ox, -ox); c.fillStyle = pattern(c, g); c.fillRect(0, 0, W + 512, H + 512); c.restore();
 }
 module.exports = { background, transition, finish, setAccent, prog };
