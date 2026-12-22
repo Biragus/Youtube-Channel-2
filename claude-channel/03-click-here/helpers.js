@@ -63,10 +63,12 @@ function contactSheet(x, y, s, k = 1, mark = -1) {
       if (i === mark) { cx().strokeStyle = RED; cx().lineWidth = 8; cx().beginPath(); cx().ellipse(gx + 95, gy + 60, 120, 82, 0, 0, Math.PI * 2); cx().stroke(); } } });
 }
 // a speech card with a quoted request (multi-line)
-function request(x, y, w, lines, k = 1, col = ORANGE, size = 40) {
+function request(x, y, w, lines, k = 1, col = ORANGE, size = 40, f = null) {
   if (k <= 0) return; const h = lines.length * size * 1.45 + 70;
   at(x, y, k, () => { card(-w / 2 + 10, -h / 2 + 14, w, h, 'rgba(0,0,0,0.35)', 26); card(-w / 2, -h / 2, w, h, '#151823', 26, col, 5);
-    lines.forEach((ln, i) => T(ln, -w / 2 + 50, -h / 2 + 35 + size * 0.75 + i * size * 1.45, size, CREAM, { align: 'left', weight: 600 })); });
+    // with f, the words arrive at the speed they are spoken instead of all at once
+    let left = f ? Math.ceil((lines.join(' ').length * Math.max(0, f.t - 0.1)) / (f.d * 0.88)) : 1e9;
+    lines.map((ln) => { if (!f) return ln; const n = left; left -= ln.length + 1; return n >= ln.length ? ln : ln.slice(0, Math.max(0, ln.lastIndexOf(' ', n))); }).forEach((ln, i) => T(ln, -w / 2 + 50, -h / 2 + 35 + size * 0.75 + i * size * 1.45, size, CREAM, { align: 'left', weight: 600 })); });
 }
 // a big pill with a style category name and a little icon drawn by fn
 function stylePill(x, y, k, name, col, fn) {

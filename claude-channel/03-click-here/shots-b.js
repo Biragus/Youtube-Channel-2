@@ -87,21 +87,21 @@ module.exports = {
     const a = f.at('almost nothing'); const ka = pop(f.t, a); if (ka > 0) { shotFrame(960, 790, 0.55 * ka, 0, f.t, RED); label('ALMOST NOTHING TO WORK WITH', 960, 1010, ka, RED, 34); }
   } },
   '5g': { draw(f) {
-    request(700, 360, 1100, ['"A dark navy background,', 'with a faint grid that', 'drifts slowly behind everything."'], pop(f.t, 0.15), MINT, 50);
+    request(700, 360, 1100, ['"A dark navy background,', 'with a faint grid that', 'drifts slowly behind everything."'], pop(f.t, 0.15), MINT, 50, f);
     const k = kin(f, f.at('dark navy'), f.at('dark navy') + 0.6); const g = kin(f, f.at('faint grid'), f.at('faint grid') + 0.6);
     at(1390, 780, pop(f.t, f.at('dark navy')) * 0.95, () => { card(-330, -195, 660, 390, '#11131c', 22, MINT, 6); cx().save(); cx().beginPath(); cx().roundRect(-320, -180, 640, 360, 14); cx().clip(); cx().fillStyle = `rgba(20,26,44,${k})`; cx().fillRect(-320, -180, 640, 360); cx().strokeStyle = `rgba(255,255,255,${0.18 * g})`; cx().lineWidth = 2; cx().beginPath(); for (let x = -320 + (f.t * 20) % 40; x < 320; x += 40) { cx().moveTo(x, -180); cx().lineTo(x, 180); } for (let y = -180; y < 180; y += 40) { cx().moveTo(-320, y); cx().lineTo(320, y); } cx().stroke(); cx().restore(); });
   } },
   '5h': { draw(f) {
-    request(700, 300, 1100, ['"One character. A simple stickman', 'in a blue blazer, with sleepy,', 'happy eyes and no eyebrows."'], pop(f.t, 0.15), MINT, 48);
+    request(700, 300, 1100, ['"One character. A simple stickman', 'in a blue blazer, with sleepy,', 'happy eyes and no eyebrows."'], pop(f.t, 0.15), MINT, 48, f);
     const k = pop(f.t, f.at('simple stickman')); if (k > 0) who(BERRY, { x: 1500, y: 1000, s: 1.0 * k, pose: 'wave', expr: 'happy' });
     label('BLUE BLAZER', 1500, 300, pop(f.t, f.at('blue blazer')), BLUE, 34); label('SLEEPY EYES', 1500, 400, pop(f.t, f.at('sleepy')), CREAM, 34);
   } },
   '5i': { draw(f) {
-    request(700, 300, 1100, ['"Bold white text that pops in', 'exactly when the voice says the word,', 'soft orange glow on important ones."'], pop(f.t, 0.15), MINT, 46);
+    request(700, 300, 1100, ['"Bold white text that pops in', 'exactly when the voice says the word,', 'soft orange glow on important ones."'], pop(f.t, 0.15), MINT, 46, f);
     const p = f.at('pops in'); words({ t: f.t }, ['WORDS', 'THAT *POP*'], { size: 110, x: 1300, y: 760, start: p, gap: 0.25 });
   } },
   '5j': { cam: { z: [1.0, 1.07], x: [30, -30] }, draw(f) {
-    request(700, 300, 1100, ['"The camera slowly pushes in or', 'drifts sideways. Every cut gets', 'a quick slide and a whoosh."'], pop(f.t, 0.15), MINT, 48);
+    request(700, 300, 1100, ['"The camera slowly pushes in or', 'drifts sideways. Every cut gets', 'a quick slide and a whoosh."'], pop(f.t, 0.15), MINT, 48, f);
     const z = 1 + 0.25 * kin(f, f.at('pushes in'), f.d); at(1360, 760, 0.75 * z, () => { card(-330, -195, 660, 390, '#11131c', 22, MINT, 6); cx().save(); cx().beginPath(); cx().roundRect(-320, -180, 640, 360, 14); cx().clip(); cx().translate(-320, -180); sample(f.t, 1); cx().restore(); });
     const w = f.at('whoosh'); for (let i = 0; i < 4; i++) { const p = prog(f.t, w + i * 0.04, w + 0.4 + i * 0.04); if (p > 0 && p < 1) alpha(1 - p, () => line([[900 + p * 300, 660 + i * 50], [1100 + p * 400, 660 + i * 50]], CREAM, 6)); }
   } },
@@ -147,21 +147,21 @@ module.exports = {
     const k = pop(f.t, f.at('this is bad') + 0.5); if (k > 0) at(560, 640, k, () => T('✗', 0, 0, 120, RED)); const k2 = pop(f.t, f.at('what you want')); if (k2 > 0) at(1360, 660, k2, () => T('✓', 0, 0, 120, MINT));
   } },
   '5t': { draw(f) {
-    request(960, 220, 1200, ['"The text shows up too early. Make it', 'pop in right when I say the word."'], pop(f.t, 0.1), ORANGE, 46);
+    request(960, 220, 1200, ['"The text shows up too early. Make it', 'pop in right when I say the word."'], pop(f.t, 0.1), ORANGE, 46, f);
     // voice wave with the word marker; before / after
     L.wave(310, 560, 1300, 140, f.t, { n: 60 }); const mk = 960 + 120; line([[mk, 470], [mk, 650]], ORANGE, 6); T('"early"', mk, 440, 34, ORANGE, { mono: true });
     const fix = f.at('right when'); const before = f.t < fix; const x = before ? 960 - 350 : mk; at(x, 800, pop(f.t, before ? 0.3 : fix), () => { card(-180, -60, 360, 120, before ? RED : MINT, 24); T('EARLY', 0, 4, 60, INK, { spacing: 4 }); });
     T(before ? 'BEFORE' : 'AFTER', 960, 960, 40, before ? RED : MINT, { spacing: 6 });
   } },
   '5u': { draw(f) {
-    request(960, 200, 1200, ['"The hands look like they are floating.', 'Put them on the globe. Spread the fingers."'], pop(f.t, 0.1), ORANGE, 44);
+    request(960, 200, 1200, ['"The hands look like they are floating.', 'Put them on the globe. Spread the fingers."'], pop(f.t, 0.1), ORANGE, 44, f);
     const fix = f.at('Put them'); const k = kin(f, fix, fix + 0.8); const c = cx();
     c.save(); c.beginPath(); c.arc(960, 1300, 620, 0, Math.PI * 2); c.clip(); const g = c.createRadialGradient(900, 800, 50, 960, 1100, 700); g.addColorStop(0, '#4aa3ff'); g.addColorStop(1, '#0b2a63'); c.fillStyle = g; c.fillRect(300, 600, 1400, 700); circle(760, 900, 120, '#4caf50'); circle(1180, 940, 150, '#3d8f41'); c.restore();
     [-1, 1].forEach((d) => { const hx = 960 + d * lerp(470, 330, k); const hy = lerp(560, 760, k); at(hx, hy, 1, () => { card(-62, -80, 124, 130, '#6b7083', 44); card(-66, -120, 132, 50, CREAM, 12); for (let i = 0; i < 4; i++) { const a = (1.5 - i) * lerp(0.03, 0.3, k); at((i - 1.5) * 30, 30, 1, () => card(-15, 0, 30, [92, 112, 106, 84][i], '#6b7083', 15), a); } at(-d * 50, -20, 1, () => card(-16, 0, 32, 90, '#6b7083', 16), d * lerp(0.2, 0.9, k)); }, d * lerp(0, -0.3, k)); });
     label(k < 0.5 ? 'FLOATING' : 'ON THE GLOBE', 960, 430, 1, k < 0.5 ? RED : MINT, 44);
   } },
   '5v': { draw(f) {
-    request(960, 220, 1200, ['"The effects are too loud. Bring every', 'sound down, keep the music under the voice."'], pop(f.t, 0.1), ORANGE, 44);
+    request(960, 220, 1200, ['"The effects are too loud. Bring every', 'sound down, keep the music under the voice."'], pop(f.t, 0.1), ORANGE, 44, f);
     const fix = f.at('Bring every'); const k = kin(f, fix, fix + 1.0);
     const ch = [['VOICE', 1.0, 1.0, CREAM], ['EFFECTS', 0.95, 0.4, GOLD], ['MUSIC', 0.85, 0.3, BLUE]];
     ch.forEach(([s, a, b, col], i) => { const v = lerp(a, b, k); at(640 + i * 320, 680, 1, () => { card(-40, -200, 80, 400, '#151823', 20, '#2a2f42', 4); card(-28, 180 - 360 * v, 56, 360 * v, col, 14); card(-70, 180 - 360 * v - 20, 140, 40, CREAM, 10); T(s, 0, 250, 34, CREAM, { spacing: 3 }); }); });

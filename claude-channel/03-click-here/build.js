@@ -12,11 +12,12 @@ const { spawn, spawnSync, execFileSync } = require('child_process');
 const { align, duration } = require('../../engine/align');
 const SFX = require('./sfx');
 const { createCanvas } = require('@napi-rs/canvas');
+const LOOK = require('./look'); // first: it upgrades the kit's drawing functions before lib.js copies them
 const L = require('../01-videos-with-claude/lib');
 const narration = require('./narration');
 const shots = { ...require('./shots-a'), ...(require('fs').existsSync(require('path').join(__dirname, 'shots-b.js')) ? require('./shots-b') : {}) };
 
-const W = 1920; const H = 1080; const FPS = 30; const WPS = 175 / 60; const BREATH = 0.45; const CH_GAP = 0.35;
+const W = 1920; const H = 1080; const FPS = 30; const WPS = 192 / 60; const BREATH = 0.1; const CH_GAP = 0.25; // the pace of the finished voice (1.1x, pauses trimmed)
 const OUT = path.join(__dirname, 'out'); const args = process.argv.slice(2); const opt = (n) => (args.includes(n) ? args[args.indexOf(n) + 1] : null);
 
 const VOICE = fs.existsSync(path.join(__dirname, 'audio', 'voice-fast')) ? path.join(__dirname, 'audio', 'voice-fast') : path.join(__dirname, 'audio', 'voice'); const voiced = !args.includes('--silent') && narration.every((c) => fs.existsSync(path.join(VOICE, `ch${c.ch}.mp3`)));
@@ -58,48 +59,77 @@ for (const c of narration) {
 const END = cursor + (voiced ? 1.6 : 0.8); timeline.forEach((s, i) => { s.d = (i < timeline.length - 1 ? timeline[i + 1].start : END) - s.start; });
 const missing = timeline.filter((s) => !shots[s.id]).map((s) => s.id); if (missing.length) console.log('shots without drawings:', missing.join(' '));
 
-// camera moves: each shot gets one unless it sets its own (cam: { z: [a, b], x: [a, b], y: [a, b], r: [a, b] })
-const CAMS = [{ z: [1.0, 1.1] }, { z: [1.12, 1.0] }, { z: [1.06, 1.06], x: [70, -70] }, { z: [1.04, 1.13], r: [-0.018, 0.012] }, { z: [1.08, 1.08], y: [45, -45] }, { z: [1.0, 1.15], x: [-30, 40], r: [0.012, -0.01] }, { z: [1.15, 1.03], r: [0.015, 0] }];
-const DIRS = [[1, 0], [0, 1], [-1, 0], [0, -1]];
-
-const canvas = createCanvas(W, H); const ctx = canvas.getContext('2d'); L.K.use(ctx);
+// accent and second light per chapter
+const LIGHTS = { 1: ['#ff8a3d', '#4d6bff'], 2: ['#2fd08a', '#3f7bff'], 3: ['#ff8a3d', '#a04dff'], 4: ['#4dabf7', '#7a4dff'], 5: ['#ff8a3d', '#ff3d7f'], 6: ['#35c9d6', '#4d6bff'], 7: ['#ff8a3d', '#2fd08a'] };
+// transition into each shot: whips and dives in turn, a dive at every new chapter
+const KINDS = ['left', 'zoom', 'up', 'right', 'pull', 'left', 'down', 'zoom']; const T_IN = 0.13; const T_OUT = 0.27;
+const canvas = createCanvas(W, H); const ctx = canvas.getContext('2d'); const cvA = createCanvas(W, H); const cvB = createCanvas(W, H); const cA = cvA.getContext('2d'); const cB = cvB.getContext('2d'); L.K.use(ctx);
 function shotAt(t) { let lo = 0; let hi = timeline.length - 1; while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (timeline[mid].start <= t) lo = mid; else hi = mid - 1; } return timeline[lo]; }
-
-function background(s, def, t, camX, camY) {
-  const [a, b] = def.bg ?? ['#1b1e2b', '#0a0b10']; L.bg(a, b, W / 2, 480, 1250);
-  // moving grid, half the camera's drift for depth
-  ctx.save(); ctx.translate(camX * 0.5, camY * 0.5); ctx.strokeStyle = def.grid ?? 'rgba(255,255,255,0.045)'; ctx.lineWidth = 2; const g = 96; const off = (t * 18) % g;
-  ctx.beginPath(); for (let x = -g * 2 + off; x < W + g * 2; x += g) { ctx.moveTo(x, -200); ctx.lineTo(x, H + 200); } for (let y = -g * 2 + off * 0.5; y < H + g * 2; y += g) { ctx.moveTo(-200, y); ctx.lineTo(W + 200, y); } ctx.stroke(); ctx.restore();
-  // drifting dust
-  for (let i = 0; i < 26; i++) { const x = (L.rnd(i) * W + t * (8 + L.rnd(i + 9) * 16) + camX * 0.3) % W; const y = (L.rnd(i + 3) * H - t * (6 + L.rnd(i + 5) * 10) + H * 10) % H; L.circle(x, y, 2 + L.rnd(i + 1) * 3, `rgba(255,255,255,${0.04 + L.rnd(i + 2) * 0.08})`); }
-}
 // without a voice, a phrase is placed by its share of the line's words
 function memo(s) { const c = {}; const fn = s.at ?? ((p, lead = 0.12) => { const i = s.text.toLowerCase().indexOf(p.toLowerCase()); if (i < 0) throw new Error(`cue "${p}" not in: ${s.text}`); return Math.max(0, (i / s.text.length) * (s.d - 0.4) - lead); }); return (p, lead) => (c[`${p}|${lead}`] ??= fn(p, lead)); }
-function drawFrame(t) {
-  const s = shotAt(t); const local = Math.max(0, t - s.start); L.K.setTime(t);
-  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.filter = 'none'; ctx.shadowBlur = 0;
+// camera: every couple of seconds it re-frames on whatever is on screen (s.frames, measured by survey), so a lone
+// element fills the picture and the view opens up as more arrives. Nothing that is visible is ever cropped.
+const glide = (k) => { k = L.clamp(k); return k < 0.5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2; };
+function camera(s, local) {
+  local = Math.min(local, s.d); const fr = s.frames; const i = Math.min(fr.length - 1, Math.floor(local / s.beat)); const b = fr[i]; const a = fr[Math.max(0, i - 1)];
+  const k = glide((local - i * s.beat) / 0.6); const m = b.map((v, j) => L.lerp(a[j], v, k)); m[0] *= 1 + 0.03 * (local / s.d); return m;
+}
+function drawShot(g, s, local, t) {
+  L.K.use(g); L.K.setTime(t); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.filter = 'none'; g.shadowBlur = 0; g.shadowColor = 'rgba(0,0,0,0)';
   const def = shots[s.id] ?? {}; const draw = typeof def === 'function' ? def : def.draw; const f = { t: local, d: s.d, k: L.clamp(local / s.d), id: s.id, at: s.atMemo ??= memo(s) };
-  const cam = def.cam ?? CAMS[s.n % CAMS.length]; const e = L.ease(f.k); const get = (p, d0 = 0) => (cam[p] ? L.lerp(cam[p][0], cam[p][1], e) : d0);
-  const punch = 0.07 * (1 - L.easeOut(L.prog(local, 0, 0.3)));
-  const [dx, dy] = DIRS[s.n % 4]; const slide = 1 - L.easeOut(L.prog(local, 0, 0.32)); const sx = def.noSlide ? 0 : dx * 160 * slide; const sy = def.noSlide ? 0 : dy * 110 * slide;
-  let shk = 0; for (const h0 of def.hits ?? []) { const h = typeof h0 === 'string' ? f.at(h0) : h0; const k = L.prog(local, h, h + 0.4); if (k > 0 && k < 1) shk = Math.max(shk, 22 * (1 - k)); }
-  const camX = get('x') + sx + Math.sin(t * 61) * shk; const camY = get('y') + sy + Math.cos(t * 53) * shk;
-  background(s, def, t, camX, camY);
-  ctx.save(); ctx.translate(W / 2 + camX, H / 2 + camY); ctx.rotate(get('r')); const z = get('z', 1) + punch; ctx.scale(z, z); ctx.translate(-W / 2, -H / 2);
-  try { if (draw) draw(f); else { L.T(s.id, W / 2, 420, 160, L.CREAM); L.T(s.text.slice(0, 70), W / 2, 600, 40, L.MUTED, { weight: 600 }); } } finally { ctx.restore(); }
-  // chapter tag at the start of each chapter (screen space)
-  if (s.first && s.ch > 1) { const k = L.pop(local, 0.15, 0.3) * (1 - L.prog(local, 2.6, 3.0)); if (k > 0) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); { const str = `0${s.ch - 1}  ${s.chName.replace(/-/g, ' ').toUpperCase()}`; L.label(str, 80 + (L.textWidth(str, 34, false, 6) + 60) / 2, 110, k, L.ORANGE, 34); }; ctx.restore(); } }
-  // whip flash on the cut
-  const fl = 1 - L.prog(local, 0, 0.12); if (fl > 0 && s.n > 0) L.tint('#ffffff', fl * 0.12);
-  // vignette
-  const v = ctx.createRadialGradient(W / 2, H / 2, H * 0.45, W / 2, H / 2, H * 1.05); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,0.55)'); ctx.fillStyle = v; ctx.fillRect(0, 0, W, H);
+  let shk = 0; for (const h0 of def.hits ?? []) { const h = typeof h0 === 'string' ? f.at(h0) : h0; const k = L.prog(local, h, h + 0.4); if (k > 0 && k < 1) shk = Math.max(shk, 12 * (1 - k) ** 2); }
+  const [z, x, y] = camera(s, local); const camX = x + Math.sin(t * 61) * shk; const camY = y + Math.cos(t * 53) * shk;
+  LOOK.setAccent(LIGHTS[s.ch][0]); LOOK.background(def, t, camX * 0.25, camY * 0.25, LIGHTS[s.ch][1]);
+  g.save(); g.translate(W / 2 + camX, H / 2 + camY); g.scale(z, z); g.translate(-W / 2, -H / 2);
+  try { if (draw) draw(f); } finally { g.restore(); }
+  if (s.first && s.ch > 1) { const k = L.pop(local, 0.25, 0.3) * (1 - L.prog(local, 2.4, 2.7)); if (k > 0) { g.setTransform(1, 0, 0, 1, 0, 0); const str = `0${s.ch - 1}  ${s.chName.replace(/-/g, ' ').toUpperCase()}`; L.label(str, 80 + (L.textWidth(str, 34, false, 6) + 60) / 2, 110, k, L.ORANGE, 34); } }
+}
+// Look at every shot once on a tiny canvas. Finds (1) when something first shows: the cut waits for that moment and the
+// old shot stays up, so there is never an empty screen and never text ahead of the voice; (2) the area in use, for the camera.
+function survey() {
+  const pw = 96; const ph = 54; const pc = createCanvas(pw, ph); const p = pc.getContext('2d'); L.K.use(p); L.K.surveying = true; const STEP = 0.1;
+  for (const s of timeline) {
+    const def = shots[s.id]; const draw = typeof def === 'function' ? def : def?.draw; let hold = null; const boxes = [];
+    if (draw) for (let q = 0.1; q <= s.d; q += STEP) {
+      p.setTransform(1, 0, 0, 1, 0, 0); p.clearRect(0, 0, pw, ph); p.save(); p.scale(pw / W, ph / H); L.K.setTime(s.start + q); draw({ t: q, d: s.d, k: q / s.d, id: s.id, at: s.atMemo ??= memo(s) }); p.restore();
+      const px = p.getImageData(0, 0, pw, ph).data; let on = 0; let x0 = pw; let x1 = -1; let y0 = ph; let y1 = -1;
+      for (let y = 0; y < ph; y++) for (let x = 0; x < pw; x++) if (px[(y * pw + x) * 4 + 3] > 60) { on++; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+      if (hold === null && on > pw * ph * 0.012) hold = q; if (on) boxes.push([q, x0, y0, x1 + 1, y1 + 1]);
+    }
+    s.cut = s.start + (s.n > 0 && hold > 0.35 ? Math.min(hold - 0.12, s.d - 0.8, 3.6) : 0);
+    const beats = Math.max(1, Math.round(s.d / 2)); s.beat = s.d / beats; s.frames = [];
+    for (let i = 0; i < beats; i++) {
+      const u = boxes.filter((b) => b[0] >= i * s.beat - 0.05 && b[0] <= (i + 1) * s.beat + 0.4); const last = s.frames[i - 1];
+      if (!u.length) { s.frames.push(last ?? [1, 0, 0]); continue; }
+      const x0 = Math.min(...u.map((b) => b[1])); const y0 = Math.min(...u.map((b) => b[2])); const x1 = Math.max(...u.map((b) => b[3])); const y1 = Math.max(...u.map((b) => b[4]));
+      if (x0 === 0 || y0 === 0 || x1 === pw || y1 === ph || (s.first && s.ch > 1)) { s.frames.push([1, 0, 0]); continue; } // runs off the edge on purpose, or shares the screen with the chapter tag
+      const k = W / pw; const z = L.clamp(Math.min(1660 / ((x1 - x0) * k), 900 / ((y1 - y0) * k)), 0.93, 1.45); const fr = [z, (W / 2 - ((x0 + x1) / 2) * k) * z, (H / 2 - ((y0 + y1) / 2) * k) * z];
+      s.frames.push(last && Math.abs(fr[0] - last[0]) < 0.04 && Math.hypot(fr[1] - last[1], fr[2] - last[2]) < 50 ? last : fr);
+    }
+  }
+  L.K.surveying = false; L.K.use(ctx);
+}
+function shotShown(t) { let i = shotAt(t).n; while (i > 0 && t < timeline[i].cut) i--; return timeline[i]; }
+function drawFrame(t) {
+  const s = shotShown(t); const local = Math.max(0, t - s.start); let a = null; let b = null;
+  if (s.n > 0 && t - s.cut < T_OUT) { a = timeline[s.n - 1]; b = s; } else if (s.n < timeline.length - 1 && timeline[s.n + 1].cut - t < T_IN) { a = s; b = timeline[s.n + 1]; }
+  if (b) {
+    drawShot(cA, a, t - a.start, t); drawShot(cB, b, Math.max(0, t - b.start), t); const span = T_IN + T_OUT;
+    LOOK.transition(ctx, cvA, cvB, (t - b.cut + T_IN) / span, b.first ? 'zoom' : KINDS[b.n % KINDS.length], 0.5 / FPS / span);
+  } else drawShot(ctx, s, local, t);
+  LOOK.finish(ctx, canvas, Math.round(t * FPS)); L.K.use(ctx);
   const fin = 1 - L.prog(t, 0, 0.35); const fout = L.prog(t, END - 0.8, END); if (fin > 0 || fout > 0) L.tint('#000000', Math.max(fin, fout));
 }
 
+// the full picture is split between 4 processes and joined without re-encoding
 async function render(file, from, to) {
-  const ff = spawn('ffmpeg', ['-loglevel', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgba', '-s', `${W}x${H}`, '-r', String(FPS), '-i', '-', '-c:v', 'libx264', '-crf', '24', '-preset', 'slow', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', file], { stdio: ['pipe', 'inherit', 'inherit'] });
-  const total = Math.round((to - from) * FPS);
-  for (let i = 0; i < total; i++) { drawFrame(from + i / FPS); if (!ff.stdin.write(canvas.data())) await new Promise((r) => ff.stdin.once('drain', r)); if (i % 1800 === 0) console.log(`  frame ${i}/${total}`); }
+  const N = 4; const total = Math.round((to - from) * FPS); const parts = [...Array(N).keys()].map((i) => ({ a: Math.floor((total * i) / N), b: Math.floor((total * (i + 1)) / N), f: `${file}.${i}.mp4` }));
+  await Promise.all(parts.map((p) => new Promise((ok, no) => { const c = spawn(process.execPath, [__filename, ...args, '--seg', `${from}:${p.a}:${p.b}`, '--seg-out', p.f], { stdio: ['ignore', 'ignore', 'inherit'] }); c.on('close', (code) => (code ? no(new Error(`segment failed: ${p.f}`)) : ok())); })));
+  const list = `${file}.txt`; fs.writeFileSync(list, parts.map((p) => `file '${p.f}'`).join('\n')); execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', list, '-c', 'copy', '-movflags', '+faststart', file]); [list, ...parts.map((p) => p.f)].forEach((x) => fs.unlinkSync(x));
+}
+async function renderSeg(file, from, fa, fb) {
+  const ff = spawn('ffmpeg', ['-loglevel', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgba', '-s', `${W}x${H}`, '-r', String(FPS), '-i', '-', '-c:v', 'libx264', '-crf', '23', '-preset', 'veryfast', '-threads', '2', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', file], { stdio: ['pipe', 'inherit', 'inherit'] });
+  for (let i = fa; i < fb; i++) { drawFrame(from + i / FPS); if (!ff.stdin.write(canvas.data())) await new Promise((r) => ff.stdin.once('drain', r)); }
   ff.stdin.end(); await new Promise((r) => ff.on('close', r));
 }
 
@@ -131,7 +161,7 @@ function buildAudio(file, from, to) {
   }
   const fx = {}; const sfx = (nm) => (fx[nm] ??= decode(nm === 'clock' ? SLOW_CLOCK : path.join(ASSETS, 'sfx', `${nm}.mp3`), TAIL[nm]));
   timeline.forEach((s, i) => {
-    if (i > 0) add(sfx('whoosh'), s.start - 0.12, LEVEL.whoosh * SFX_GAIN * 0.8);
+    if (i > 0) add(sfx('whoosh'), s.cut - 0.12, LEVEL.whoosh * SFX_GAIN * 0.8);
     for (const [nm, off0 = 0, m = 1] of SFX[s.id] ?? []) { const off = typeof off0 === 'string' ? (s.atMemo ??= memo(s))(off0, 0) : off0; if (!LEVEL[nm]) throw new Error(`unknown sfx ${nm} in ${s.id}`); const g = LEVEL[nm] * SFX_GAIN * m * (SCALE[nm] ?? 1); if (off >= s.d) continue; if (LOOPY.has(nm)) add(sfx(nm), s.start + off, g, 0, Math.max(0.3, s.d - off), 0, 0.2); else add(sfx(nm), s.start + off, g); }
   });
   for (let i = 0; i < len; i++) { const v = mix[i]; mix[i] = Math.abs(v) > 0.7 ? Math.sign(v) * (0.7 + 0.28 * Math.tanh((Math.abs(v) - 0.7) / 0.28)) : v; }
@@ -141,11 +171,13 @@ function buildAudio(file, from, to) {
 
 async function main() {
   fs.mkdirSync(OUT, { recursive: true });
+  survey();
+  if (opt('--seg')) { const [f0, a, b] = opt('--seg').split(':').map(Number); await renderSeg(opt('--seg-out'), f0, a, b); return; }
   const mmss = (t) => `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, '0')}`;
   console.log(`${timeline.length} shots, ${mmss(END)}`);
-  if (args.includes('--list')) { for (const s of timeline) console.log(mmss(s.start).padEnd(7), s.id.padEnd(4), s.d.toFixed(1).padStart(5), s.text.slice(0, 70)); return; }
+  if (args.includes('--list')) { for (const s of timeline) console.log(mmss(s.start).padEnd(7), s.id.padEnd(4), s.d.toFixed(1).padStart(5), `cut +${(s.cut - s.start).toFixed(1)}`, s.text.slice(0, 70)); return; }
   if (args.includes('--sheets')) {
-    const dir = path.join(OUT, 'sheets'); fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true });
+    const dir = path.join(OUT, opt('--dir') ?? 'sheets'); fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true });
     const frac = +(opt('--at') ?? 0.7); const cols = 4; const rows = 4; const tw = 480; const th = 270; const only = opt('--ch'); const list = timeline.filter((s) => !only || String(s.ch) === only);
     for (let p = 0; p * 16 < list.length; p++) {
       const sh = createCanvas(cols * tw, rows * th); const sc = sh.getContext('2d');
@@ -153,6 +185,10 @@ async function main() {
       fs.writeFileSync(path.join(dir, `sheet-${String(p + 1).padStart(2, '0')}.png`), sh.toBuffer('image/png'));
     }
     console.log('wrote', dir); return;
+  }
+  if (args.includes('--cuts')) { // strips of the frames through some transitions: --cuts 1b,1c
+    const ids = opt('--cuts').split(','); const sh = createCanvas(6 * 480, ids.length * 540); const sc = sh.getContext('2d'); ids.forEach((id, r) => { const s = timeline.find((x) => x.id === id); for (let i = 0; i < 12; i++) { drawFrame(s.cut - 0.1 + i / FPS); sc.drawImage(canvas, (i % 6) * 480, r * 540 + Math.floor(i / 6) * 270, 480, 270); } });
+    fs.writeFileSync(path.join(OUT, 'sheets', 'cuts.png'), sh.toBuffer('image/png')); return;
   }
   if (opt('--still')) { const s = timeline.find((x) => x.id === opt('--still')); drawFrame(s.start + s.d * +(opt('--at') ?? 0.7)); fs.writeFileSync(path.join(OUT, `still-${s.id}.png`), canvas.toBuffer('image/png')); return; }
   let from = 0; let to = END; let name = 'silent';

@@ -16,3 +16,5 @@ When the voice is approved and generated, the shots can be re-timed to it with `
 
 How YouTube pays (CPM, RPM, the 55% share, mid-rolls, Partner Program), then how Claude Code made the video, with most of the time on describing and iterating on a style.
 Same builder and helpers as video 02: `narration.js`, `shots-a.js` (ch 1–3), `shots-b.js` (ch 4–7), `sfx.js`, `build.js`. No voice or music yet.
+
+`look.js` holds the upgraded look: material shading, lit characters, coloured studio lights per chapter, motion-blurred transitions, bloom and grain. `build.js` surveys every shot first, so each cut waits for the first element and the camera frames whatever is on screen. `--cuts 1b,1c` writes strips of the frames through those transitions. Rendering is split over 4 processes.
