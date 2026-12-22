@@ -11,3 +11,8 @@ Fast motion-graphics style: a moving camera on every shot, a slide and flash on 
 - `build.js`: renders `out/silent.mp4`. No voice yet, so each line lasts its word count at 175 wpm plus a short breath. `--sheets`, `--list`, `--still <id>`, `--from <id> --to <id>`.
 
 When the voice is approved and generated, the shots can be re-timed to it with `engine/align.js`, as the story channel does.
+
+## Video 03: Click here to give me 0.01$ (`03-click-here/`)
+
+How YouTube pays (CPM, RPM, the 55% share, mid-rolls, Partner Program), then how Claude Code made the video, with most of the time on describing and iterating on a style.
+Same builder and helpers as video 02: `narration.js`, `shots-a.js` (ch 1–3), `shots-b.js` (ch 4–7), `sfx.js`, `build.js`. No voice or music yet.
