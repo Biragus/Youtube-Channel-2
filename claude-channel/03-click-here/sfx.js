@@ -1,7 +1,7 @@
 // Sound effects per shot: [name, offset (seconds or a phrase from the line), multiplier <= 1]. Used once the voice exists.
 // Levels and the 1/5, 1/2 scaling for counter, paper, chime, send and typing live in build.js (episode 02 defaults).
 module.exports = {
-  '1a': [['slam', 'zero point', 0.5], ['cash', 'zero point', 0.5]],
+  '1a': [['slam', 0.62, 0.5], ['cash', 'one cent', 0.5]],
   '1b': [['chime', 0.3], ['cash', 'in the creator', 0.5]],
   '1c': [['chime', 'real money']],
   '1e': [['cash', 'shares that money', 0.4]],

@@ -2,8 +2,8 @@
 // script.md is generated from this file (node make-script.js).
 module.exports = [
   { ch: 1, name: 'one-cent', lines: [
-    ['1a', 'Click here to give me zero point zero one dollars.'],
-    ['1b', "That's one cent. And you don't even need your wallet. On a channel that runs ads, just pressing play can put about that much in the creator's pocket."],
+    ['1a', 'You just gave me one cent.'],
+    ['1b', "And you didn't even need your wallet. On a channel that runs ads, just pressing play can put about that much in the creator's pocket."],
     ['1c', "Not much. Maybe a cent. Maybe less. But it's real money, and it has to come from somewhere."],
     ['1d', "And it's not coming from you. You don't pay a thing to watch this."],
     ['1e', 'It comes from the ads. Companies pay YouTube to show you their stuff, and YouTube shares that money with the creator.'],

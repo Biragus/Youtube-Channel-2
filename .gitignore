@@ -18,3 +18,4 @@ claude-channel/*/out/still-*.png
 claude-channel/*/out/*.picture.mp4
 claude-channel/*/out/*.mp4.[0-9].mp4
 claude-channel/*/out/*.mp4.*txt
+claude-channel/*/out/opening-preview.mp4

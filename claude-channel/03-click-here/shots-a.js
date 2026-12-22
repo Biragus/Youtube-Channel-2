@@ -12,14 +12,14 @@ function cursor(x, y, s, press = 0) { at(x, y, s * (1 - press * 0.15), () => { c
 module.exports = {
   // ---- 1. one cent ------------------------------------------------------------------------
   '1a': { bg: ['#2b1d12', '#0a0b10'], cam: { z: [1.0, 1.12] }, draw(f) {
-    const k = pop(f.t, 0.1, 0.35); if (k > 0) at(960, 470, k, () => { card(-430 + 12, -110 + 16, 860, 220, 'rgba(0,0,0,0.4)', 60); card(-430, -110, 860, 220, f.t > f.at('zero point') + 0.4 ? '#c2410c' : ORANGE, 60); T('CLICK HERE', 0, 6, 110, INK, { spacing: 6 }); });
-    const mv = easeOut(prog(f.t, 0.3, 1.3)); const press = prog(f.t, 1.3, 1.45) * (1 - prog(f.t, 1.5, 1.7)); cursor(lerp(1600, 1080, mv), lerp(1000, 500, mv), 1, press);
-    burst(960, 470, f.t, 1.45, ORANGE, 16, 520);
-    const k2 = pop(f.t, f.at('zero point')); if (k2 > 0) at(960, 800, k2, () => T('$0.01', 0, 0, 150, MINT, { mono: true, glow: MINT, blur: 30 }));
+    const k = pop(f.t, 0, 0.25); if (k > 0) at(960, 470, k, () => { card(-430 + 12, -110 + 16, 860, 220, 'rgba(0,0,0,0.4)', 60); card(-430, -110, 860, 220, f.t > 0.62 ? '#c2410c' : ORANGE, 60); T('CLICK HERE', 0, 6, 110, INK, { spacing: 6 }); });
+    const mv = easeOut(prog(f.t, 0.05, 0.55)); const press = prog(f.t, 0.55, 0.62) * (1 - prog(f.t, 0.68, 0.82)); cursor(lerp(1600, 1080, mv), lerp(1000, 500, mv), 1, press);
+    burst(960, 470, f.t, 0.62, ORANGE, 16, 520);
+    const k2 = pop(f.t, f.at('one cent')); if (k2 > 0) at(960, 800, k2, () => T('+$0.01', 0, 0, 150, MINT, { mono: true, glow: MINT, blur: 30 }));
   } },
   '1b': { draw(f) {
     const k = pop(f.t, 0.1); if (k > 0) coin(960, 420, 1.5 * k, f.t * 0.8);
-    alpha(prog(f.t, 0.2, 0.5), () => T('ONE CENT', 960, 720, 96, CREAM, { spacing: 6 }));
+    const w = pop(f.t, f.at('need your wallet')); if (w > 0) at(960, 720, w, () => T('NO WALLET', 0, 0, 96, CREAM, { spacing: 6 }));
     const p = f.at('pressing play'); const kp = pop(f.t, p); if (kp > 0) player(400, 560, 0.55 * kp, () => faceless(320, 180, 1.4, f.t, 1), { play: f.t < p + 0.5 });
     const m = f.at('in the creator'); const fall = easeOut(prog(f.t, m, m + 0.8)); if (f.t > m) { coin(lerp(960, 1500, fall), lerp(420, 760, fall), lerp(1.5, 0.35, fall), f.t); who(BERRY, { x: 1560, y: 1000, s: 0.85, pose: 'cheer', expr: 'happy' }); }
   } },

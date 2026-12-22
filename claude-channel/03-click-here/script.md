@@ -4,9 +4,9 @@ One paragraph per line; each line is its own shot.
 
 ## 1. One cent
 
-Click here to give me zero point zero one dollars.
+You just gave me one cent.
 
-That's one cent. And you don't even need your wallet. On a channel that runs ads, just pressing play can put about that much in the creator's pocket.
+And you didn't even need your wallet. On a channel that runs ads, just pressing play can put about that much in the creator's pocket.
 
 Not much. Maybe a cent. Maybe less. But it's real money, and it has to come from somewhere.
 
@@ -219,4 +219,4 @@ If you want to see how far one person and Claude can take a channel, subscribe. 
 And if you start your own, tell me in the comments. I'd genuinely love to see what you make.
 
 ---
-1661 words, about 9.5 minutes at 175 words per minute.
+1654 words, about 9.5 minutes at 175 words per minute.
